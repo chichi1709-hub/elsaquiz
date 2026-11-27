@@ -657,3 +657,8 @@ html{scroll-behavior:auto}body{overflow-y:auto;overscroll-behavior-y:auto}.top-n
 .mv-row:not(.mv-pick)>.mv-blank{font-size:clamp(.8rem,4vw,1.5rem);border-width:2px}
 @media(max-width:699px){.math-visual{padding:6px}.mv-row:not(.mv-pick){flex-wrap:wrap;gap:4px}.mv-row:not(.mv-pick)>.mv-token{min-width:30px}.mv-row:not(.mv-pick)>.mv-text,.mv-row:not(.mv-pick)>.mv-emoji{font-size:1.5rem}}
 @media(max-width:699px){.mv-row:not(.mv-pick){justify-content:flex-start}.mv-picgraph .mv-token{width:22px;height:22px;flex-basis:22px}.mv-picgraph th{font-size:.8rem;padding:4px}.mv-picgraph td{min-width:24px}}
+/* Tab "📘 Cambridge" (sách Cambridge Primary Stage 1 & 2, thêm 27/11): 3 tab trong thanh Danh sách. */
+.catalog-tabs{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+@media (max-width:520px){.catalog-tab{font-size:.86rem;padding:4px 2px}.catalog-tab b{margin-left:3px;padding:1px 6px}}
+.catalog-card.cambridge{--catalog-accent:#2f6fd6}
+.summary-subject.cambridge .summary-subject-heading strong{color:#2f6fd6}

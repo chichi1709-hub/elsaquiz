@@ -56,7 +56,9 @@ let bonusReturnId=null;
 const bonusQuizFor=url=>{const key=window.normalizeBonusUrl?window.normalizeBonusUrl(url):url;const id=(window.BONUS_QUIZ_BY_URL||{})[key];return id&&(quizLibrary[id]||quizLibrary[`${id}-p1`])?id:null};
 const quizLibrary=Object.fromEntries(registeredQuizzes.map(entry=>[entry.id,entry]));
 // Bài "Tổng hợp kiến thức tuần": uploadDate bắt đầu bằng "weekly" → nhóm riêng, đứng đầu Danh sách, không ghi ngày.
-const isWeeklyKey=key=>String(key).startsWith("weekly");
+// Bài sách Cambridge (tab "📘 Cambridge", user 27/11): uploadDate "cam-s1-english"… → không hiện ở tab ngày lẫn tab Tổng hợp.
+const isCamKey=key=>String(key).startsWith("cam-");
+const isWeeklyKey=key=>String(key).startsWith("weekly")||isCamKey(key);
 const catalogKeyOrder=(a,b)=>(isWeeklyKey(b)-isWeeklyKey(a))||(isWeeklyKey(a)?a.localeCompare(b):b.localeCompare(a));
 const uploadLabels=Object.fromEntries(quizCatalog.filter(item=>item.uploadLabel).map(item=>[item.uploadDate,item.uploadLabel]));
 // Tab môn học trong màn làm bài trỏ tới bài mới nhất của từng môn.
@@ -593,7 +595,8 @@ function buildTabs(){
   const entry=libraryEntry(active);
   // Đang làm bài bonus: hiện nút quay lại bài trước + các bài cùng ngày của bài trước.
   const home=entry?.hidden?libraryEntry(bonusReturnId):entry;
-  const sameDay=home?catalogGroupsByUploadDate()[home.uploadDate]||[]:[];
+  // Bài sách Cambridge: chỉ hiện các Part của cùng unit (một bộ có tới 30+ bài).
+  const sameDay=home?(catalogGroupsByUploadDate()[home.uploadDate]||[]).filter(item=>!isCamKey(home.uploadDate)||baseQuizId(item.id)===baseQuizId(home.id)):[];
   const back=entry?.hidden&&home?`<button class="active" data-quiz="${escapeHtml(home.id)}" type="button">↩ Back to ${escapeHtml(tabLabel(home))}</button>`:"";
   $("#subjectTabs").innerHTML=back+sameDay.map(item=>`<button class="${item.id===entry.id?"active":""}" data-quiz="${escapeHtml(item.id)}" type="button">${escapeHtml(tabLabel(item))}</button>`).join("");
   document.querySelectorAll("#subjectTabs button").forEach(button=>button.addEventListener("click",()=>openSubject(button.dataset.quiz)));
@@ -830,7 +833,7 @@ function readingCardMarkup(reading){
   const firstNotes=subjectNow?.readings?.find(entry=>entry.mode==="notes"&&Array.isArray(entry.days));
   const linkNotes=firstNotes===reading?[...new Map((subjectNow.readings||[]).filter(entry=>entry.mode==="bonus").flatMap(entry=>entry.links||[])
     .map(link=>[bonusQuizFor(link.url),link]).filter(([id])=>id&&(window.BONUS_REMEMBER||{})[id])).entries()].map(([id,link])=>({title:link.label,items:window.BONUS_REMEMBER[id]})):[];
-  const daysMarkup=days?`<ol class="notes-days">${days.map(day=>`<li><h3>Class Diary ${escapeHtml(day.date)}</h3>${dayMarkup(day.items)}</li>`).join("")}${linkNotes.map(note=>`<li class="notes-link"><h3>${escapeHtml(note.title)}</h3>${dayMarkup(note.items)}</li>`).join("")}</ol>`:"";
+  const daysMarkup=days?`<ol class="notes-days">${days.map(day=>`<li><h3>${day.heading?escapeHtml(day.heading):`Class Diary ${escapeHtml(day.date)}`}</h3>${dayMarkup(day.items)}</li>`).join("")}${linkNotes.map(note=>`<li class="notes-link"><h3>${escapeHtml(note.title)}</h3>${dayMarkup(note.items)}</li>`).join("")}</ol>`:"";
   const listening=reading.mode==="listen";
   // "notes": khối Ghi nhớ quy tắc · "bonus": danh sách link luyện thêm (không tính điểm).
   const notes=reading.mode==="notes",bonus=reading.mode==="bonus";
@@ -1176,7 +1179,7 @@ function buildCatalogDateFilter(){
 // Danh sách chia 2 tab: "Quiz theo ngày" (bài theo ngày, có bộ lọc) và "Tổng hợp" (mỗi đợt tổng hợp một khối;
 // bài nhiều Part gom thành MỘT hàng có ô chọn Part, số Part đã nộp và nút "Làm tiếp").
 let catalogTab=(()=>{try{return localStorage.getItem("grade1-catalog-tab")||"daily"}catch{return "daily"}})();
-function setCatalogTab(tab){if(tab==="summary"){summaryOpen=null;summarySetOpen=null}catalogTab=tab;try{localStorage.setItem("grade1-catalog-tab",tab)}catch{}renderCatalog()}
+function setCatalogTab(tab){if(tab!=="daily"){summaryOpen=null;summarySetOpen=null}catalogTab=tab;try{localStorage.setItem("grade1-catalog-tab",tab)}catch{}renderCatalog()}
 const baseQuizId=id=>String(id).replace(/-p\d+$/,"");
 // Một hàng trong Danh sách. Bài đã nộp (chưa reset) hiện điểm % của lần nộp gần nhất; bài chưa làm giữ nguyên.
 function catalogCardMarkup(item){
@@ -1196,28 +1199,31 @@ function catalogCardMarkup(item){
 const SUMMARY_SUBJECTS=[["language","📖","Language Arts"],["science","🔬","Science"],["math","🧮","Math"]];
 const SUMMARY_LIMIT=3;
 let summaryOpen=null,summarySetOpen=null;const summaryExpanded=new Set();
+// Tab "📘 Cambridge" dùng chung bộ máy này: cấp đầu là 2 tập "Cambridge Stage 1/2" (uploadSet), mỗi tập 3 bộ English/Maths/Science, mỗi bộ = quiz theo unit.
+const camTab=()=>catalogTab==="cambridge";
 function summaryCollections(){
-  const map=new Map();
+  const map=new Map(),cam=camTab();
   quizCatalog.forEach((item,index)=>{
-    if(!isWeeklyKey(item.uploadDate)) return;
+    if(!isWeeklyKey(item.uploadDate)||isCamKey(item.uploadDate)!==cam) return;
     if(!map.has(item.uploadDate)) map.set(item.uploadDate,{key:item.uploadDate,subjectKey:item.subjectKey,set:item.uploadSet||null,first:index,order:index,items:[]});
     const entry=map.get(item.uploadDate);entry.items.push(item);entry.order=Math.max(entry.order,index);if(item.uploadSet) entry.set=item.uploadSet;
   });
   map.forEach(entry=>entry.items.sort((x,y)=>{const bx=baseQuizId(x.id),by=baseQuizId(y.id);return bx===by?x.id.localeCompare(y.id,undefined,{numeric:true}):0}));
   return [...map.values()].sort((x,y)=>y.order-x.order);
 }
-const summarySetId=(subjectKey,set)=>`${subjectKey}::${set}`;
+const summarySetId=(subjectKey,set)=>`${camTab()?"cambridge":subjectKey}::${set}`;
 // Mục cấp đầu của một môn: tập (gom các bộ cùng uploadSet) hoặc bộ lẻ.
+// Tab Cambridge: tập gom theo Stage (không theo môn), xếp Stage 1 trước.
 function summaryEntries(collections){
-  const out=[],sets=new Map();
+  const out=[],sets=new Map(),cam=camTab();
   collections.forEach(entry=>{
     if(!entry.set){out.push({kind:"collection",entry,order:entry.order,subjectKey:entry.subjectKey});return}
     const id=summarySetId(entry.subjectKey,entry.set);
-    if(!sets.has(id)){const set={kind:"set",id,name:entry.set,subjectKey:entry.subjectKey,order:entry.order,collections:[]};sets.set(id,set);out.push(set)}
-    const set=sets.get(id);set.collections.push(entry);set.order=Math.max(set.order,entry.order);
+    if(!sets.has(id)){const set={kind:"set",id,name:entry.set,subjectKey:cam?"cambridge":entry.subjectKey,order:entry.order,first:entry.first,collections:[]};sets.set(id,set);out.push(set)}
+    const set=sets.get(id);set.collections.push(entry);set.order=Math.max(set.order,entry.order);set.first=Math.min(set.first,entry.first);
   });
   sets.forEach(set=>set.collections.sort((x,y)=>x.first-y.first));
-  return out.sort((x,y)=>y.order-x.order);
+  return cam?out.sort((x,y)=>String(x.name).localeCompare(String(y.name),undefined,{numeric:true})):out.sort((x,y)=>y.order-x.order);
 }
 function summaryStats(items){
   const done=items.filter(item=>readState(item.id).submitted);
@@ -1228,9 +1234,10 @@ function summaryStats(items){
 const averageBadge=stats=>stats.average===null?"":`<b class="catalog-score history-score ${scoreBand(stats.average)}" title="Điểm trung bình các bài đã nộp">⭐ ${stats.average}%<small>trung bình</small></b>`;
 function summaryCollectionMarkup(entry){
   const stats=summaryStats(entry.items),percent=Math.round(stats.done/stats.total*100);
-  const subtitle=String(subjectFor(entry.items[0].id).subtitle).replace(/\s*·\s*Part \d+\/\d+.*$/,"");
+  const cam=isCamKey(entry.key),units=new Set(entry.items.map(item=>baseQuizId(item.id))).size;
+  const subtitle=cam?`${units} units · ${String(subjectFor(entry.items[0].id).subtitle).split(/\s+·\s+/)[0]}`:String(subjectFor(entry.items[0].id).subtitle).replace(/\s*·\s*Part \d+\/\d+.*$/,"");
   return `<article class="catalog-card summary-collection ${escapeHtml(entry.subjectKey)}${stats.done===stats.total?" is-done":""}">
-    <div class="catalog-subject-icon" aria-hidden="true">📚</div>
+    <div class="catalog-subject-icon" aria-hidden="true">${cam?escapeHtml(subjectFor(entry.items[0].id).icon):"📚"}</div>
     <div class="catalog-card-copy"><h2>${escapeHtml(formatUploadDate(entry.key))}</h2><p>${escapeHtml(subtitle)}</p>
       <small>${stats.total} bài quiz · ${stats.questions} câu · ✅ ${stats.done}/${stats.total} bài đã nộp</small>
       <div class="summary-progress" aria-hidden="true"><span style="width:${percent}%"></span></div></div>
@@ -1239,36 +1246,43 @@ function summaryCollectionMarkup(entry){
 }
 function summarySetMarkup(set){
   const items=set.collections.flatMap(entry=>entry.items),stats=summaryStats(items),percent=Math.round(stats.done/stats.total*100);
-  const parts=set.collections.map(entry=>`<li>📚 ${escapeHtml(formatUploadDate(entry.key))} <span>· ${entry.items.length} bài</span></li>`).join("");
+  const cam=set.subjectKey==="cambridge";
+  const parts=set.collections.map(entry=>`<li>${cam?escapeHtml(subjectFor(entry.items[0].id).icon):"📚"} ${escapeHtml(formatUploadDate(entry.key))} <span>· ${cam?`${new Set(entry.items.map(item=>baseQuizId(item.id))).size} units · `:""}${entry.items.length} bài</span></li>`).join("");
   return `<article class="catalog-card summary-collection summary-set ${escapeHtml(set.subjectKey)}${stats.done===stats.total?" is-done":""}">
-    <div class="catalog-subject-icon" aria-hidden="true">🗂️</div>
-    <div class="catalog-card-copy"><p class="catalog-version">TẬP TỔNG HỢP · ${set.collections.length} BỘ</p><h2>${escapeHtml(set.name)}</h2>
+    <div class="catalog-subject-icon" aria-hidden="true">${cam?"📘":"🗂️"}</div>
+    <div class="catalog-card-copy"><p class="catalog-version">${cam?`SÁCH CAMBRIDGE · ${set.collections.length} MÔN`:`TẬP TỔNG HỢP · ${set.collections.length} BỘ`}</p><h2>${escapeHtml(set.name)}</h2>
       <ul class="summary-set-list">${parts}</ul>
       <small>${stats.total} bài quiz · ${stats.questions} câu · ✅ ${stats.done}/${stats.total} bài đã nộp</small>
       <div class="summary-progress" aria-hidden="true"><span style="width:${percent}%"></span></div></div>
     <div class="catalog-card-action">${averageBadge(stats)}<button class="check-btn" type="button" data-summary-set="${escapeHtml(set.id)}">Mở tập ▸</button></div>
   </article>`;
 }
-const subjectMetaFor=(subjectKey,item)=>SUMMARY_SUBJECTS.find(([key])=>key===subjectKey)||[subjectKey,subjectFor(item.id).icon,subjectFor(item.id).name];
+const subjectMetaFor=(subjectKey,item)=>subjectKey==="cambridge"?["cambridge","📘","Cambridge"]:SUMMARY_SUBJECTS.find(([key])=>key===subjectKey)||[subjectKey,subjectFor(item.id).icon,subjectFor(item.id).name];
 function renderSummaryCatalog(){
-  const collections=summaryCollections(),entries=summaryEntries(collections);
+  const collections=summaryCollections(),entries=summaryEntries(collections),cam=camTab();
+  const allLabel=cam?"◂ Cambridge Stage 1 & 2":"◂ Tất cả bài tổng hợp",kind=cam?"CAMBRIDGE":"TỔNG HỢP";
   $("#catalogEmpty").hidden=collections.length>0;
-  $("#catalogEmpty").textContent="Chưa có bài tổng hợp nào.";
+  $("#catalogEmpty").textContent=cam?"Chưa có bài quiz sách Cambridge.":"Chưa có bài tổng hợp nào.";
   const open=collections.find(entry=>entry.key===summaryOpen);
   const setKey=open?(open.set?summarySetId(open.subjectKey,open.set):null):summarySetOpen;
   const openSet=entries.find(entry=>entry.kind==="set"&&entry.id===setKey);
   if(open){
     const stats=summaryStats(open.items),meta=subjectMetaFor(open.subjectKey,open.items[0]);
-    const back=openSet?`<button class="summary-back" type="button" data-summary-set="${escapeHtml(openSet.id)}">◂ Tập ${escapeHtml(openSet.name)}</button>`:`<button class="summary-back" type="button" data-summary-back>◂ Tất cả bài tổng hợp</button>`;
+    const back=openSet?`<button class="summary-back" type="button" data-summary-set="${escapeHtml(openSet.id)}">◂ ${cam?"":"Tập "}${escapeHtml(openSet.name)}</button>`:`<button class="summary-back" type="button" data-summary-back>${allLabel}</button>`;
     $("#catalogGroups").innerHTML=`${back}
-      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>TỔNG HỢP · ${escapeHtml(meta[2]).toUpperCase()}${openSet?` · ${escapeHtml(openSet.name).toUpperCase()}`:""}</small><strong class="weekly-title">${escapeHtml(formatUploadDate(open.key))}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
+      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>${kind} · ${escapeHtml(meta[2]).toUpperCase()}${openSet?` · ${escapeHtml(openSet.name).toUpperCase()}`:""}</small><strong class="weekly-title">${escapeHtml(formatUploadDate(open.key))}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
       <div class="catalog-cards">${open.items.map(catalogCardMarkup).join("")}</div></section>`;
   }else if(openSet){
     summaryOpen=null;
     const items=openSet.collections.flatMap(entry=>entry.items),stats=summaryStats(items),meta=subjectMetaFor(openSet.subjectKey,items[0]);
-    $("#catalogGroups").innerHTML=`<button class="summary-back" type="button" data-summary-back>◂ Tất cả bài tổng hợp</button>
-      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>TẬP TỔNG HỢP · ${escapeHtml(meta[2]).toUpperCase()}</small><strong class="weekly-title">${escapeHtml(openSet.name)}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
+    $("#catalogGroups").innerHTML=`<button class="summary-back" type="button" data-summary-back>${allLabel}</button>
+      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>${cam?"SÁCH CAMBRIDGE":`TẬP TỔNG HỢP · ${escapeHtml(meta[2]).toUpperCase()}`}</small><strong class="weekly-title">${escapeHtml(openSet.name)}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
       <div class="catalog-cards">${openSet.collections.map(summaryCollectionMarkup).join("")}</div></section>`;
+  }else if(cam){
+    summaryOpen=null;summarySetOpen=null;
+    // Cấp đầu tab Cambridge: 2 thẻ tập Stage 1, Stage 2.
+    $("#catalogGroups").innerHTML=entries.length?`<section class="summary-subject cambridge"><header class="summary-subject-heading"><span aria-hidden="true">📘</span><strong>Cambridge Primary</strong><small>${entries.length} stage · ${collections.length} bộ sách</small></header>
+      <div class="catalog-cards">${entries.map(entry=>entry.kind==="set"?summarySetMarkup(entry):summaryCollectionMarkup(entry.entry)).join("")}</div></section>`:"";
   }else{
     summaryOpen=null;summarySetOpen=null;
     const extra=[...new Set(collections.map(entry=>entry.subjectKey))].filter(key=>!SUMMARY_SUBJECTS.some(([k])=>k===key))
@@ -1294,12 +1308,15 @@ function renderSummaryCatalog(){
 
 function renderCatalog(){
   const dailyCount=quizCatalog.filter(item=>!isWeeklyKey(item.uploadDate)).length;
-  const summaryCount=new Set(quizCatalog.filter(item=>isWeeklyKey(item.uploadDate)).map(item=>item.uploadDate)).size;
+  const summaryCount=new Set(quizCatalog.filter(item=>isWeeklyKey(item.uploadDate)&&!isCamKey(item.uploadDate)).map(item=>item.uploadDate)).size;
+  const camCount=new Set(quizCatalog.filter(item=>isCamKey(item.uploadDate)).map(item=>baseQuizId(item.id))).size;
   if(catalogTab==="summary"&&!summaryCount) catalogTab="daily";
+  if(catalogTab==="cambridge"&&!camCount) catalogTab="daily";
   $("#catalogCountDaily").textContent=dailyCount;$("#catalogCountSummary").textContent=summaryCount;
+  if($("#catalogCountCambridge")) $("#catalogCountCambridge").textContent=camCount;
   document.querySelectorAll("[data-catalog-tab]").forEach(tab=>{const on=tab.dataset.catalogTab===catalogTab;tab.classList.toggle("active",on);tab.setAttribute("aria-selected",String(on))});
-  $(".catalog-filters").hidden=catalogTab==="summary";
-  if(catalogTab==="summary"){renderSummaryCatalog();return}
+  $(".catalog-filters").hidden=catalogTab!=="daily";
+  if(catalogTab!=="daily"){renderSummaryCatalog();return}
   const items=catalogFilteredItems($("#catalogSubjectFilter").value,$("#catalogDateFilter").value).filter(item=>!isWeeklyKey(item.uploadDate));
   const dateGroups=catalogGroupsByUploadDate(items);
   $("#catalogEmpty").hidden=items.length>0;
