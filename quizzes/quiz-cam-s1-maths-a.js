@@ -39,6 +39,12 @@
   const NEW=(...pages)=>`Source: ${pages.join(" and ")} · new question types`;
   const notes=(id,title,byline,days)=>({id,title,byline,mode:"notes",days});
   const ref=(id,title,byline,images,text)=>({id,title,byline,mode:"reference",images,text});
+  // ───── New words (spec mục 7): bé tự gõ chữ. H() tạo gợi ý chữ cái đầu + số ô, ví dụ "(s _ _ _ _ _)". Không dùng strict.
+  const H=w=>"("+w.split(" ").map(x=>x[0]+[...x.slice(1)].map(ch=>/[a-z0-9]/i.test(ch)?" _":" "+ch).join("")).join("   ")+")";
+  const nw=(id,label,answers,icon)=>({id,label:`${label} ${H(answers[0])}`,type:"fill",answer:answers,icon});
+  const order=(id,words,answers,icon="🔀")=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon});
+  const sent=(id,label,sentence,keys,icon="✍️")=>({id,label,type:"fill",answer:[sentence,keys],flexible:true,icon});
+  const GL="Learner's Book Glossary pages 242–261";
 
   // ═════════ UNIT 1 · Numbers to 10 ═════════ LB tr. 10–35 · WB tr. 8–29
   // Số liệu đã đếm trên ảnh: hà mã 2; robot 4; domino câu 4 = 3/4/5 chấm; kẹo 9, khối 7; công viên: thỏ 7, bướm 5, ếch 7;
@@ -123,12 +129,33 @@
       vis(fixed("gloves","There are 5 gloves. Is 5 odd or even?",["odd","even"],"odd","🧤"),V.ten(5,"red"))
     ],"9 spiders and 7 snails: 2 spiders have no partner, so there are 2 fewer snails. 5 = 2 pairs and 1 left over: odd.")
   ];
+  // New words Unit 1: số 0–10 ↔ chữ; định nghĩa trích nguyên văn Glossary; câu "7 is less than 9." (LB tr. 25).
+  const NW1=[
+    math("New words · Numbers and number words",`${LBp(27)}. zero, one, two, three, four, five, six, seven, eight, nine, ten. Type the word.`,[
+      nw("w7","Write 7 in words.",["seven"],"7️⃣"),
+      nw("w3","Write 3 in words.",["three"],"3️⃣"),
+      nw("w10","Write 10 in words.",["ten"],"🔟"),
+      nw("w0","Write 0 in words.",["zero"],"0️⃣"),
+      fill("n8","Write the number: eight","8","🔢"),
+      fill("n5","Write the number: five","5","🔢"),
+      pic(nw("hippo","How many hippos are there? Write the number in words.",["two"],"🦛"),IMG("u01-lb-hippos")),
+      vis(nw("tf9","How many counters? Write the number in words.",["nine"],"🔴"),V.ten(9,"red"))
+    ],"seven · three · ten · zero · 8 · 5 · two hippos · nine counters"),
+    math("New words · Maths words",`${GL} and ${LBp(25)}. Read the meaning. Type the word.`,[
+      nw("estimate","___: a sensible guess, using what you know",["estimate"],"🤔"),
+      nw("odd","___: one more or one fewer than an even number — 1, 3, 5, 7 and 9 are ___ numbers",["odd"],"1️⃣"),
+      nw("even","___: when a number of objects can be grouped in twos, that number is an ___ number",["even"],"2️⃣"),
+      nw("pair","___: two things that are the same or go together",["pair"],"🧦"),
+      order("less",["less","7","than","is","9"],["7 is less than 9"]),
+      vis(sent("s6","There are 6 counters. Is 6 odd or even? Write a sentence.","6 is even.","even"),V.ten(6,"blue"))
+    ],"estimate · odd · even · pair · “7 is less than 9.” · “6 is even.” (6 counters make 3 pairs)")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u1",title:"Unit 1 · Numbers to 10",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 1 · Learner's Book pp. 10–35 · Workbook pp. 8–29",
       groups:groupsOf([["Getting started","Learner's Book page 10",1],["1.1 Counting sets of objects","Learner's Book",2],["1.2 Numbers to 10","Learner's Book",1],
         ["1.3 Comparing numbers","Learner's Book",1],["1.4 Number words","Learner's Book",1],["1.5 Odd and even numbers","Learner's Book",1],["Check your progress","Learner's Book page 35",1],
-        ["Workbook 1.1–1.5","Workbook pages 9–29",5],["New question types","Ten frames · counters · number track",2]]),
-      questions:U1,
+        ["Workbook 1.1–1.5","Workbook pages 9–29",5],["New question types","Ten frames · counters · number track",2],["New words","Type the words",NW1.length]]),
+      questions:[...U1,...NW1],
       readings:[
         notes("notes-cam-s1-ma-u1","Remember — Unit 1","Primary Mathematics 1 · Unit 1",[
           {date:"",heading:"Learner's Book · Unit 1 · Numbers to 10",items:[
@@ -146,7 +173,8 @@
           {date:"",heading:"Workbook · Unit 1",items:[
             "Tip: put objects in different places and count again — you get the same number.",
             "Tip: you can see smaller sets inside a set: 7 stars can be 3 and 4, or 3 and 2 and 2.",
-            "Tip: zero is an even number — there is nothing left over."]}
+            "Tip: zero is an even number — there is nothing left over."]},
+          {date:"",heading:"New words · Unit 1",items:["New words: zero, one, two, three, four, five, six, seven, eight, nine, ten · estimate, odd, even, pair"]}
         ]),
         ref("u1-we6","Worked example 6 · 6 is the answer","Learner's Book page 34 · 1.5 Odd and even numbers",[IMG("u01-lb-we6")],"6 is the answer. What could the question be? Which number is 2 more than 4? Which number is 4 fewer than 10? What is the next even number after 4?")
       ]}
@@ -224,11 +252,31 @@
       vis(fill("tblSq","Write the number of sides for the square.","4","🔢"),V.table(["Shape","sphere","triangle","square","rectangle"],[["Sides","0","3","?","4"]]))
     ],"Worked example 1: 4 circles, 3 squares, 5 triangles. A triangle has 3 sides; a square and a rectangle have 4 sides.")
   ];
+  // New words Unit 2: tên hình (vẽ bằng code / ảnh không in tên), định nghĩa Glossary, câu "I can't hold a 2D shape." (LB tr. 42).
+  const NW2=[
+    math("New words · Shape names",`${LBp(38)}–44. What is it? Type the word.`,[
+      vis(nw("circle","What is it? Write the word.",["circle"],"⚪"),V.row(["circle:yellow"])),
+      vis(nw("square","What is it? Write the word.",["square"],"🟦"),V.row(["square:blue"])),
+      vis(nw("triangle","What is it? Write the word.",["triangle"],"🔺"),V.row(["triangle:green"])),
+      pic(nw("cube","What is the pink shape? Write the word.",["cube"],"🧊"),IMG("u02-lb-edges-faces")),
+      pic(nw("sphere","What is the blue shape? Write the word.",["sphere"],"🔵"),IMG("u02-lb-edges-faces")),
+      pic(nw("cylinder","What is the orange shape? Write the word.",["cylinder"],"🥫"),IMG("u02-lb-edges-faces")),
+      vis(sent("sCircle","Write a sentence about this shape.","It is a circle.","circle"),V.row(["circle:red"]))
+    ],"circle · square · triangle · cube · sphere · cylinder · “It is a circle.”"),
+    math("New words · Geometry words",`${GL} and ${LBp(42)}. Read the meaning. Type the word.`,[
+      nw("rect","___: a 2D shape with 4 sides, the opposite sides are equal in length",["rectangle"],"▭"),
+      nw("face","___: a flat surface on a 3D shape",["face"],"⬛"),
+      nw("edge","___: where two surfaces meet",["edge"],"📐"),
+      nw("curved","___: not straight — a circle has ___ sides",["curved"],"〰️"),
+      nw("straight","___: not curved or bending",["straight"],"📏"),
+      order("hold",["can't","I","a","hold","2D","shape"],["I can't hold a 2D shape","I cannot hold a 2D shape"])
+    ],"rectangle · face · edge · curved · straight · “I can't hold a 2D shape.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u2",title:"Unit 2 · Geometry",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 2 · Learner's Book pp. 36–47 · Workbook pp. 30–42",
       groups:groupsOf([["Getting started","Learner's Book page 36",1],["2.1 3D shapes","Learner's Book pages 38–41",3],["2.2 2D shapes","Learner's Book pages 42–44",2],
-        ["Check your progress","Learner's Book page 47",1],["Workbook 2.1–2.2","Workbook pages 30–41",3],["New question types","Shapes · table",1]]),
-      questions:U2,
+        ["Check your progress","Learner's Book page 47",1],["Workbook 2.1–2.2","Workbook pages 30–41",3],["New question types","Shapes · table",1],["New words","Type the words",NW2.length]]),
+      questions:[...U2,...NW2],
       readings:[
         notes("notes-cam-s1-ma-u2","Remember — Unit 2","Primary Mathematics 1 · Unit 2",[
           {date:"",heading:"Learner's Book · Unit 2 · Geometry",items:[
@@ -243,7 +291,8 @@
           {date:"",heading:"Workbook · Unit 2",items:[
             "Tip: a flat face won't roll but it will slide.",
             "Tip: square — 4 straight sides all the same length; rectangle — two sides longer than the other two sides.",
-            "Tip: some shapes fit together with no spaces, like squares."]}
+            "Tip: some shapes fit together with no spaces, like squares."]},
+          {date:"",heading:"New words · Unit 2",items:["New words: circle, square, triangle, rectangle, cube, sphere, cylinder, face, edge, curved, straight"]}
         ]),
         ref("u2-we1","Worked example 1 · How many shapes?","Learner's Book page 43 · 2.2 2D shapes",[IMG("u02-lb-we1")],"How many circles are there? How many squares are there? How many triangles are there? Answer: There are 4 circles. There are 3 squares. There are 5 triangles. Squares have 4 sides. Triangles have 3 sides. A circle has one curved side.")
       ]}
@@ -302,11 +351,31 @@
       tap("tapHalf","Colour half of this shape: tap the boxes to colour 4 of the 8 squares.",4,{cols:4,cells:8,color:"blue"})
     ],"Two shoes make a pair, so one shoe is half. Half of 8 squares is 4 squares.")
   ];
+  // New words Unit 3: equal, fraction, half, pair, part, whole (Key words + Glossary); câu mẫu LB tr. 49–50.
+  const NW3=[
+    math("New words · Fraction words",`${GL}. Key words: equal, fraction, half, pair, part. Read the meaning. Type the word.`,[
+      nw("fraction","___: a part of a whole",["fraction"],"🧩"),
+      nw("half","___: one of two equal parts",["half"],"🌗"),
+      nw("whole","___: all the parts of something",["whole"],"🟠"),
+      nw("part","___: a piece of a whole",["part"],"🍕"),
+      nw("equal","___: the same as — these glasses contain an ___ amount of juice",["equal"],"🟰"),
+      nw("pair","Two shoes make a ___.",["pair"],"👟"),
+      pic(nw("cookie","The cookie is cut into 2 equal parts. Each part is a ___.",["half"],"🍪"),IMG("u03-lb-gs")),
+      nw("two","How many halves make a whole? Write the number in words.",["two"],"2️⃣")
+    ],"fraction · half · whole · part · equal · pair · half · two halves make a whole"),
+    math("New words · Sentences",`${LBp(49)}–50. Put the words in order or write a sentence.`,[
+      order("shoes",["a","Two","make","shoes","pair"],["Two shoes make a pair"]),
+      order("oneShoe",["is","a","One","of","shoe","half","pair","that"],["One shoe is half of that pair"]),
+      order("size",["same","Both","the","size","are","parts"],["Both parts are the same size"]),
+      pic(sent("sPizza","Look at the first pizza. Write a sentence about how it is cut.","It is cut in half.","half"),IMG("u03-wb-pizza")),
+      sent("sFraction","What is a fraction? Write a sentence.","A fraction is part of a whole.","part whole")
+    ],"“Two shoes make a pair.” · “One shoe is half of that pair.” · “Both parts are the same size.” · “It is cut in half.” · “A fraction is part of a whole.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u3",title:"Unit 3 · Fractions",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 3 · Learner's Book pp. 48–55 · Workbook pp. 43–48",
       groups:groupsOf([["Getting started","Learner's Book page 48",1],["3.1 Fractions","Learner's Book pages 49–53",4],["Check your progress","Learner's Book pages 54–55",1],
-        ["Workbook 3.1","Workbook pages 45–48",2],["New question types","Shoes · tap to colour half",1]]),
-      questions:U3,
+        ["Workbook 3.1","Workbook pages 45–48",2],["New question types","Shoes · tap to colour half",1],["New words","Type the words",NW3.length]]),
+      questions:[...U3,...NW3],
       readings:[
         notes("notes-cam-s1-ma-u3","Remember — Unit 3","Primary Mathematics 1 · Unit 3",[
           {date:"",heading:"Learner's Book · Unit 3 · Fractions",items:[
@@ -320,7 +389,8 @@
           {date:"",heading:"Workbook · Unit 3",items:[
             "Key words: fraction, half, part",
             "Tip: a shape can be cut in half in different ways — side to side, top to bottom, corner to corner.",
-            "Tip: a piece bigger than the other piece is more than half."]}
+            "Tip: a piece bigger than the other piece is more than half."]},
+          {date:"",heading:"New words · Unit 3",items:["New words: fraction, half, whole, part, equal, pair"]}
         ]),
         ref("u3-we","Worked examples 1 and 2 · Half or not?","Learner's Book page 50 · 3.1 Fractions",[IMG("u03-lb-we")],"Worked example 1: Find half of a square. Answer: Each part is a half. Both parts are the same size. They are equal. Worked example 2: Is this shape cut in half? Answer: I can see a line through this shape. Both parts are different, so this isn't a half.")
       ]}
@@ -390,11 +460,32 @@
       vis(fixed("catRow","This caterpillar has 4 circles. The other caterpillar has 6 circles. Is this caterpillar longer or shorter?",["longer","shorter"],"shorter","🐛"),V.row(rep(["circle:green"],4)))
     ],"Tower B (8 blocks) is the tallest; tower C (3 blocks) is the shortest. Boy in green: 15 cubes — the tallest. Rabbit 7 − mouse 4 = 3 cubes taller. 4 circles is shorter than 6 circles.")
   ];
+  // New words Unit 4: long/short/tall/thin/wide và 3 cấp so sánh (bảng từ LB tr. 57), Glossary; câu "The bus is longer than the car." (LB tr. 62).
+  const NW4=[
+    math("New words · Length words",`${GL} and ${LBp(57)}. Read the meaning. Type the word.`,[
+      nw("length","___: how long something is",["length"],"📏"),
+      nw("tall","___: a ___ object has a large height",["tall"],"🦒"),
+      nw("thin","___: a ___ object has a small width",["thin"],"🍭"),
+      nw("wide","___: a ___ object has a large length from side to side",["wide"],"🚪"),
+      nw("short","___: a ___ object has a small length or height",["short"],"🐸"),
+      nw("longest","long, longer, ___",["longest"],"🐊"),
+      nw("shorter","short, ___, shortest",["shorter"],"✏️"),
+      nw("widest","wide, wider, ___",["widest"],"🌊")
+    ],"length · tall · thin · wide · short · longest · shorter · widest"),
+    math("New words · Compare",`${LBp(56)}–65. Look at the picture. Type the word or write a sentence.`,[
+      pic(nw("giraffe","The giraffe on the left is ___ than the giraffe on the right.",["taller"],"🦒"),IMG("u04-lb-giraffes")),
+      pic(nw("croc","The crocodile is ___ than the cat.",["longer"],"🐊"),IMG("u04-lb-longer-shorter")),
+      pic(nw("river","The river on the left is ___ than the river on the right.",["wider"],"🌊"),IMG("u04-lb-rivers")),
+      vis(nw("towerB","Gray = tower A, red = tower B, blue = tower C. Tower B is the ___.",["tallest"],"🗼"),TOWERS),
+      order("bus",["bus","The","longer","is","than","car","the"],["The bus is longer than the car"]),
+      pic(sent("sOstrich","Look at the last ostrich. Write a sentence.","It is the tallest.","tallest"),IMG("u04-lb-cyp-ostriches"))
+    ],"taller · longer · wider · tallest · “The bus is longer than the car.” · “It is the tallest.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u4",title:"Unit 4 · Measures",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 4 · Learner's Book pp. 56–66 (Project 1) · Workbook pp. 49–55",
       groups:groupsOf([["Getting started","Learner's Book page 56",1],["4.1 Length","Learner's Book pages 57–63",3],["Check your progress","Learner's Book page 65",1],
-        ["Project 1 · Snakes","Learner's Book page 66",1],["Workbook 4.1","Workbook pages 50–53",2],["New question types","Towers · table · caterpillar",1]]),
-      questions:U4,
+        ["Project 1 · Snakes","Learner's Book page 66",1],["Workbook 4.1","Workbook pages 50–53",2],["New question types","Towers · table · caterpillar",1],["New words","Type the words",NW4.length]]),
+      questions:[...U4,...NW4],
       readings:[
         notes("notes-cam-s1-ma-u4","Remember — Unit 4","Primary Mathematics 1 · Unit 4",[
           {date:"",heading:"Learner's Book · Unit 4 · Measures",items:[
@@ -408,7 +499,8 @@
           {date:"",heading:"Workbook · Unit 4",items:[
             "Key words: length, long, short, tall, thin, wide",
             "Tip: the shoe is longer than the pencil because the two ends of the shoe are further away from each other.",
-            "Tip: the longer caterpillar has more circles than the shorter caterpillar."]}
+            "Tip: the longer caterpillar has more circles than the shorter caterpillar."]},
+          {date:"",heading:"New words · Unit 4",items:["New words: length · long, longer, longest · short, shorter, shortest · tall, taller, tallest · thin · wide, wider, widest"]}
         ]),
         ref("u4-we1","Worked example 1 · Towers of blocks","Learner's Book page 58 · 4.1 Length",[IMG("u04-lb-we1")],"Colour the tallest tower of blocks red. Colour the shortest tower of blocks blue. Answer: Tower B is higher than the others, so it is the tallest. Tower C is lower than the others, so it is the shortest."),
         ref("u4-project1","Project 1 · Snakes","Learner's Book page 66",[IMG("u04-lb-project1")],"Your first challenge is to make a snake! You could use card, paper, dough, pipe cleaners, ribbon, glue, tape, cubes, blocks... anything that you can find. Put your snake near other people's snakes. 1 What is the same about your snakes? What is different? 2 Who has made the longest snake? Who has made the shortest snake? How do you know? 3 Whose snake is widest? Whose snake is thinnest? How do you know? 4 What else could you say about your snakes?")
@@ -489,11 +581,31 @@
       vis(fill("beads7","7 beads. Cross out 1 bead. How many are left?","6","📿"),V.row(rep(["circle:red"],7)))
     ],"5 + 1 = 6. 3 + 2 = 5. 6 + 2 = 8. 4 + 6 = 10. 7 − 1 = 6.")
   ];
+  // New words Unit 5: số 0–10 ↔ chữ; add, take away, total, altogether (Glossary); câu mẫu "3 add 2 equals 5", "5 take away 2 equals 3".
+  const NW5=[
+    math("New words · Numbers to 10",`${LBp(67)}–85. Type the number word or the number.`,[
+      nw("w6","Write 6 in words.",["six"],"6️⃣"),
+      nw("w9","Write 9 in words.",["nine"],"9️⃣"),
+      nw("w4","Write 4 in words.",["four"],"4️⃣"),
+      fill("n10","Write the number: ten","10","🔢"),
+      fill("n7","Write the number: seven","7","🔢"),
+      vis(nw("tf8","How many counters? Write the number in words.",["eight"],"🔴"),V.ten(8,"red"))
+    ],"six · nine · four · 10 · 7 · eight"),
+    math("New words · Add and take away",`${GL} and ${LBp(71)}–79. Read the meaning. Type the word.`,[
+      nw("add","___: put amounts together to find how many altogether",["add"],"➕"),
+      nw("takeaway","___: remove one or more things from a set",["take away"],"➖"),
+      nw("total","___: how many altogether",["total"],"🧮"),
+      nw("altogether","___: the total",["altogether"],"🟰"),
+      order("add325",["add","3","equals","2","5"],["3 add 2 equals 5"]),
+      order("take523",["take","5","away","equals","2","3"],["5 take away 2 equals 3"]),
+      vis(sent("s42","Blue counters and red counters. Write the number sentence in words, like “3 add 2 equals 5”.","4 add 2 equals 6.","4 add 2 equals 6"),V.counters([["blue",4],["red",2]],6))
+    ],"add · take away · total · altogether · “3 add 2 equals 5.” · “5 take away 2 equals 3.” · “4 add 2 equals 6.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u5",title:"Unit 5 · Working with numbers to 10",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 5 · Learner's Book pp. 67–86 (Project 2) · Workbook pp. 56–69",
       groups:groupsOf([["Getting started","Learner's Book pages 67–68",1],["5.1 Addition as combining","Learner's Book pages 69–77",4],["5.2 Subtraction as take away","Learner's Book pages 78–83",2],
-        ["Check your progress","Learner's Book page 85",1],["Project 2 · Compare the rows","Learner's Book page 86",1],["Workbook 5.1–5.2","Workbook pages 57–69",1],["New question types","Ten frames · counters · table",1]]),
-      questions:U5,
+        ["Check your progress","Learner's Book page 85",1],["Project 2 · Compare the rows","Learner's Book page 86",1],["Workbook 5.1–5.2","Workbook pages 57–69",1],["New question types","Ten frames · counters · table",1],["New words","Type the words",NW5.length]]),
+      questions:[...U5,...NW5],
       readings:[
         notes("notes-cam-s1-ma-u5","Remember — Unit 5","Primary Mathematics 1 · Unit 5",[
           {date:"",heading:"Learner's Book · Unit 5 · Working with numbers to 10",items:[
@@ -510,7 +622,8 @@
           {date:"",heading:"Workbook · Unit 5",items:[
             "Key words: add, altogether, number bond, whole, subtract, take away",
             "Tip: in an addition wall, two numbers next to each other add up to the number above them.",
-            "Tip: odd number − odd number = even number."]}
+            "Tip: odd number − odd number = even number."]},
+          {date:"",heading:"New words · Unit 5",items:["New words: add, take away, total, altogether, equals"]}
         ]),
         ref("u5-we2","Worked example 2 · A number story","Learner's Book page 71 · 5.1 Addition as combining",[IMG("u05-lb-we2")],"Write a number sentence for the story. First: There are 3 children playing football. Then: 2 more children join them. Now: There are 5 children playing football. 3 add 2 equals 5. The number sentence is 3 + 2 = 5."),
         ref("u5-we4","Worked example 4 · Ducks in the pond","Learner's Book page 79 · 5.2 Subtraction as take away",[IMG("u05-lb-we4")],"Write a sentence for the story. First: There were 5 ducks in the pond. Then: 2 ducks left the pond. Now: There are 3 ducks left in the pond. 5 take away 2 equals 3. The number sentence is 5 − 2 = 3."),
@@ -590,11 +703,31 @@
       vis(select("clues","Use the clues: Red is above yellow. Green is between red and orange. Purple is below green. Blue is below orange. Which colour is the missing square?",["purple","blue","yellow","green"],"purple","🟪"),V.table(["","Left","Middle","Right"],[["Top","red","green","orange"],["Bottom","yellow","?","blue"]]))
     ],"10 apples: 4 before the 5th apple, 2 after the 8th apple. The different cake is 4th. Purple is below green, so purple goes in the middle of the bottom row.")
   ];
+  // New words Unit 6: ordinal words (LB tr. 90), position words (Glossary), câu "I put my ball under the chair." (LB tr. 89).
+  const NW6=[
+    math("New words · Ordinal numbers",`${LBp(90)}. 1st first, 2nd second, 3rd third, 4th fourth, 5th fifth … Type the word.`,[
+      nw("third","Write 3rd in words.",["third"],"🥉"),
+      nw("fifth","Write 5th in words.",["fifth"],"5️⃣"),
+      nw("eighth","Write 8th in words.",["eighth"],"8️⃣"),
+      nw("first","Write 1st in words.",["first"],"🥇"),
+      nw("ordinal","___ numbers: numbers that tell the position of things: 1st, 2nd, 3rd …",["ordinal"],"🔢"),
+      nw("position","___: where something is",["position"],"📍")
+    ],"third · fifth · eighth · first · ordinal · position"),
+    math("New words · Position words",`${GL} and ${LBp(93)}. Type the position word.`,[
+      nw("above","___: over the top of something else — the chicken is ___ the box",["above"],"⬆️"),
+      nw("between","___: in the middle — the chicken is ___ the boxes",["between"],"↔️"),
+      nw("nextto","___: beside — the chicken is ___ the box",["next to"],"➡️"),
+      pic(nw("under","The ball is ___ the table.",["under"],"⚽"),IMG("u06-lb-room")),
+      pic(nw("in","The flowers are ___ the vase.",["in"],"💐"),IMG("u06-lb-room")),
+      order("ball",["my","I","put","under","ball","the","chair"],["I put my ball under the chair"]),
+      pic(sent("sMouse","Where is the mouse? Write a sentence.","The mouse is under the table.","mouse under table"),IMG("u06-lb-cyp-room"))
+    ],"above · between · next to · under · in · “I put my ball under the chair.” · “The mouse is under the table.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u6",title:"Unit 6 · Position",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 6 · Learner's Book pp. 87–96 · Workbook pp. 70–78",
       groups:groupsOf([["Getting started","Learner's Book page 87",1],["6.1 Position","Learner's Book pages 89–94",4],["Check your progress","Learner's Book pages 95–96",1],
-        ["Workbook 6.1","Workbook pages 70–78",2],["New question types","Rows · clue table",1]]),
-      questions:U6,
+        ["Workbook 6.1","Workbook pages 70–78",2],["New question types","Rows · clue table",1],["New words","Type the words",NW6.length]]),
+      questions:[...U6,...NW6],
       readings:[
         notes("notes-cam-s1-ma-u6","Remember — Unit 6","Primary Mathematics 1 · Unit 6",[
           {date:"",heading:"Learner's Book · Unit 6 · Position",items:[
@@ -606,7 +739,8 @@
             "Balloons: the green balloon flew the highest, so it was 1st. The yellow balloon was 7th — lower than all the others."]},
           {date:"",heading:"Workbook · Unit 6",items:[
             "Tip: count from the 1st object to find the position.",
-            "Tip: up, down, left and right help us follow a route on a grid."]}
+            "Tip: up, down, left and right help us follow a route on a grid."]},
+          {date:"",heading:"New words · Unit 6",items:["New words: first, second, third, fourth, fifth, sixth, seventh, eighth · above, below, between, next to, in, on, under · ordinal, position"]}
         ]),
         ref("u6-we1","Worked example 1 · Hot air balloons","Learner's Book pages 89–90 · 6.1 Position",[IMG("u06-lb-balloons")],"There is a hot air balloon competition. The balloon that flies the highest gets first prize. Which balloon was 1st? Which balloon was 7th? Answer: The green balloon flew the highest. It's above the others. The yellow balloon was 7th. It was lower than all the others.")
       ]}
@@ -685,11 +819,31 @@
       vis(fill("bearsMore","Orange counters are the orange bears, gray counters are the other bears. How many more orange bears than other bears?","2","🧸"),V.counters([["orange",6],["gray",4]],6))
     ],"On foot 5 is the most; 4 children come by bike. 3 people like zebras, 1 likes lions: 2 more. 6 orange bears and 4 other bears: 2 more orange bears.")
   ];
+  // New words Unit 7: data, group, set, sort, Venn diagram, fewer, more, label (Glossary); câu mẫu LB tr. 98–99.
+  const NW7=[
+    math("New words · Sorting words",`${GL}. Key words: data, group, set, sort, fewer, more, Venn diagram. Type the word.`,[
+      nw("group","___: a collection of objects",["group"],"🧺"),
+      nw("sort","___: to arrange a group in a special way",["sort"],"🗂️"),
+      nw("set","___: a collection of objects that have something that is the same",["set"],"⭕"),
+      nw("venn","___: a diagram used for sorting",["Venn diagram"],"🔵"),
+      nw("fewer","___: a smaller amount",["fewer"],"➖"),
+      nw("more","___: a bigger amount",["more"],"➕"),
+      nw("label","___: writing showing what something is",["label"],"🏷️")
+    ],"group · sort · set · Venn diagram · fewer · more · label"),
+    math("New words · Count and compare",`${LBp(97)}–100. Type the number word or write a sentence.`,[
+      pic(nw("orange","How many orange bears? Write the number in words.",["six"],"🧸"),IMG("u07-lb-gs-bears")),
+      pic(nw("other","How many other bears? Write the number in words.",["four"],"🐻"),IMG("u07-lb-gs-bears")),
+      pic(nw("red","How many vegetables are red? Write the number in words.",["three"],"🍅"),IMG("u07-lb-veg")),
+      order("sortSame",["is","When","we","sort","look","for","something","that","the","same","we"],["When we sort we look for something that is the same"]),
+      order("girls",["the","label","girls","We","circle"],["We label the circle girls"]),
+      pic(sent("sMore","Compare the bears. Write a sentence with the word more.","There are more orange bears than other bears.","more orange"),IMG("u07-lb-gs-bears"))
+    ],"six · four · three · “When we sort we look for something that is the same.” · “We label the circle girls.” · “There are more orange bears than other bears.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u7",title:"Unit 7 · Statistics",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 7 · Learner's Book pp. 97–109 · Workbook pp. 79–96",
       groups:groupsOf([["Getting started","Learner's Book page 97",1],["7.1 Sets","Learner's Book pages 98–100",2],["7.2 Venn diagrams","Learner's Book pages 102–107",2],
-        ["Check your progress","Learner's Book pages 108–109",1],["Workbook 7.1–7.2","Workbook pages 81–94",2],["New question types","Pictograms · counters",1]]),
-      questions:U7,
+        ["Check your progress","Learner's Book pages 108–109",1],["Workbook 7.1–7.2","Workbook pages 81–94",2],["New question types","Pictograms · counters",1],["New words","Type the words",NW7.length]]),
+      questions:[...U7,...NW7],
       readings:[
         notes("notes-cam-s1-ma-u7","Remember — Unit 7","Primary Mathematics 1 · Unit 7",[
           {date:"",heading:"Learner's Book · Unit 7 · Statistics",items:[
@@ -703,7 +857,8 @@
             "Inside or outside: the stars that don't have 5 points go outside the circle. All the stars in the circle have 5 points."]},
           {date:"",heading:"Workbook · Unit 7",items:[
             "Tip: count the objects in each set and compare — more, fewer, most, least.",
-            "Tip: don't forget to write your labels."]}
+            "Tip: don't forget to write your labels."]},
+          {date:"",heading:"New words · Unit 7",items:["New words: data, group, set, sort, label, Venn diagram, fewer, more"]}
         ]),
         ref("u7-we1","Worked example 1 · Girls and boys","Learner's Book page 99 · 7.1 Sets",[IMG("u07-lb-we1")],"Here is a group of children. Sort them into two sets. Some of the children are girls. We label the circle girls. All the girls belong in this circle. Some of the children are boys. We label the circle boys. All the boys belong in this circle."),
         ref("u7-we-stars","Worked example 1 · Stars with 5 points","Learner's Book page 103 · 7.2 Venn diagrams",[IMG("u07-lb-we-stars")],"Look at the stars. Some have 5 points. Some do not. Sort the stars by writing the letters in the correct part of the Venn diagram. What do you notice? Answer: The stars that don't have 5 points go outside the circle. All the stars in the circle have 5 points.")
@@ -784,11 +939,31 @@
       vis(fill("closedN","How many days in a week is the cafe closed?","4","🚪"),V.row(["text:Tuesday","text:Wednesday","text:Thursday"]))
     ],"Monday, Tuesday, Wednesday, Thursday… The cafe opens 3 days, so it is closed 7 − 3 = 4 days.")
   ];
+  // New words Unit 8: clock, hour, minute, week, today/tomorrow/yesterday, half past (Glossary); câu mẫu LB tr. 111.
+  const NW8=[
+    math("New words · Time words",`${GL}. Key words: clock, hour, minute, half past, o'clock, week, tomorrow, yesterday. Type the word.`,[
+      nw("clock","___: an object that shows the time",["clock"],"🕰️"),
+      nw("hour","___: 60 minutes",["hour"],"⏳"),
+      nw("minute","___: a short amount of time",["minute"],"⏱️"),
+      nw("tomorrow","___: the day following today",["tomorrow"],"➡️"),
+      nw("yesterday","___: the day before today",["yesterday"],"⬅️"),
+      nw("week","___: seven days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",["week"],"🗓️"),
+      nw("halfpast","___: 30 minutes past the hour",["half past"],"🕧")
+    ],"clock · hour · minute · tomorrow · yesterday · week · half past"),
+    math("New words · Days and times",`${LBp(111)}–115. Type the word or write a sentence.`,[
+      pic(nw("two","Look at the middle clock. Write the time in words.",["two o'clock","two oclock","two o clock"],"🕑"),IMG("u08-lb-times3")),
+      nw("tue","Which day comes after Monday?",["Tuesday"],"📅"),
+      nw("sat","Which day comes before Sunday?",["Saturday"],"📅"),
+      order("minuteHand",["hand","The","long","is","minute","the","hand"],["The long hand is the minute hand"]),
+      order("sevenDays",["7","There","days","are","in","a","week"],["There are 7 days in a week","There are seven days in a week"]),
+      pic(sent("sHalf8","Write the time on this clock in a sentence.","It is half past 8.","half past 8"),IMG("u08-lb-half8"))
+    ],"two o'clock · Tuesday · Saturday · “The long hand is the minute hand.” · “There are 7 days in a week.” · “It is half past 8.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u8",title:"Unit 8 · Time",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 8 · Learner's Book pp. 110–117 · Workbook pp. 97–104",
       groups:groupsOf([["8.1 Clocks and days","Learner's Book pages 111–113",2],["8.1 O'clock and half past","Learner's Book pages 112–115",3],["Check your progress","Learner's Book pages 116–117",1],
-        ["Workbook 8.1","Workbook pages 97–104",3],["New question types","Days of the week",1]]),
-      questions:U8,
+        ["Workbook 8.1","Workbook pages 97–104",3],["New question types","Days of the week",1],["New words","Type the words",NW8.length]]),
+      questions:[...U8,...NW8],
       readings:[
         notes("notes-cam-s1-ma-u8","Remember — Unit 8","Primary Mathematics 1 · Unit 8",[
           {date:"",heading:"Learner's Book · Unit 8 · Time",items:[
@@ -802,7 +977,8 @@
           {date:"",heading:"Workbook · Unit 8",items:[
             "Tip: the long minute hand pointing to 12 and the short hour hand pointing to 2 → 2 o'clock.",
             "Tip: when the minute hand has moved to 6, the clock says half past.",
-            "Tip: 8 o'clock in the evening + 3 hours = 11 o'clock — it is still today."]}
+            "Tip: 8 o'clock in the evening + 3 hours = 11 o'clock — it is still today."]},
+          {date:"",heading:"New words · Unit 8",items:["New words: clock, hour, minute, o'clock, half past, week, today, tomorrow, yesterday · Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"]}
         ]),
         ref("u8-we1","Worked example 1 · O'clock","Learner's Book page 112 · 8.1 Time",[IMG("u08-lb-we1")],"What is the same about all of these clocks? Answer: All of the clocks have the long hand pointing to the top.")
       ]}

@@ -20,6 +20,15 @@
   const bonus=(id,links,day="17/11")=>({id,title:"Bonus · Video & game",byline:`Links from the Class Diary ${day}`,mode:"bonus",links,text:""});
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
 
+  // ── Bổ sung 27/11 (CAM-QUIZ-SPEC mục 7–8): helper cho "New words" (bé tự gõ) và "Use it / Think deeper" ──
+  const fillA=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,icon});
+  const H=w=>"("+w.split(" ").map(x=>x[0]+" _".repeat(x.length-1)).join("   ")+")";   // gợi ý chữ đầu + số ô
+  const word=(id,label,w,alts=[],icon)=>fillA(id,`${label} ${H(w)}`,[w,...alts],icon);
+  const pw=(id,img,w,alts=[],label="What is it? Write the word.")=>pic(word(id,label,w,alts),img);
+  const order=(id,words,answers,icon="🧩")=>fillA(id,`Put the words in order: ${words}`,answers,icon);
+  const flex=(id,label,model,keys,icon="✏️")=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
+  const xg=arr=>{const w=arr.filter(c=>c.section.startsWith("New words")).length,d=arr.length-w;return [...(d?[["Use it · Think deeper","Grammar, words and stories in new sentences",d]]:[]),["New words","Type the words",w]]};
+
   // Thẻ REMEMBER theo mẫu CAM-QUIZ-SPEC (days, không dùng text)
   const remember=(unit,label,lbHeading,lbItems,wbItems)=>({id:`notes-cam-s2-en-${unit}`,title:`Remember — ${label}`,byline:`Global English 2 · ${label}`,mode:"notes",
     days:[{date:"",heading:lbHeading,items:lbItems},...(wbItems?[{date:"",heading:`Workbook · ${label}`,items:wbItems}]:[])]});
@@ -78,9 +87,46 @@
       multi("look","How can you look up a new word? Choose 3.",["a computer","a mobile phone","a dictionary","a football","an ice cream"],["a computer","a mobile phone","a dictionary"],"🔎")
     ],"What does dictionary mean? · What's a mobile phone? · How do you say … in English? — Volcano. Look it up with a computer, a mobile phone or a dictionary.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const ST_X=[
+    la("Use it · he/his, she/her · likes","Learner's Book pages 10–11: Use the words in new sentences.",[
+      choice("kira","Kira is a girl. ___ name is Kira.",["Her","His"],"Her","👧"),
+      choice("partner","This is my partner. He ___ football.",["likes","like","liking"],"likes","⚽")
+    ],"She is a girl → Her name is … · He/She + likes: He likes football."),
+    la("Think deeper · The birthday chart","Learner's Book pages 12–13: Look at the birthday chart again.",[
+      pic(choice("same","Whose birthday is in the same month as Kira's?",["Jonah","Ajay","Sami","Diego"],"Jonah","🎂"),IMG("starter-birthday-chart")),
+      pic(choice("dec","How many children have birthdays in December?",["2","1","3","0"],"2","🎄"),IMG("starter-birthday-chart")),
+      choice("between","Which month comes between April and June?",["May","March","July"],"May","📅")
+    ],"Kira (21st April) and Jonah (3rd April) both have April birthdays. December: Demi and Diego = 2. April, May, June."),
+    la("Think deeper · How do you say it in English?","Learner's Book page 13: What can you say or do when you don't understand a word?",[
+      choice("do","You want to say a new word in English. What can you do?",["Look it up in a dictionary.","Say goodbye softly.","Count the days."],"Look it up in a dictionary.","📖")
+    ],"Look it up! Use a computer, a mobile phone or a dictionary. Then practise saying it."),
+    la("New words · Months and dates","Starter unit: Write the word.",[
+      word("apr","The month after March:","April",[],"📅"),
+      word("sep","The calendar on page 12 shows this month. It has 30 days:","September",[],"📅"),
+      word("dec","The last month of the year:","December",[],"📅"),
+      word("first","Write 1st in words:","first",[],"🥇"),
+      word("second","Write 2nd in words:","second",[],"🥈"),
+      word("third","Write 3rd in words:","third",[],"🥉")
+    ],"April · September · December · first · second · third."),
+    la("New words · Things we like","Learner's Book page 11: Things we like.",[
+      pw("ice",IMG("starter-icecream"),"ice cream",["icecream"]),
+      pw("ball",IMG("starter-football"),"football"),
+      pw("flow",IMG("starter-flowers"),"flowers",["flower"])
+    ],"ice cream · football · flowers."),
+    la("New words · Sentences","Learner's Book pages 10–11: Put the words in order. Then write about you.",[
+      order("o1","partner / This / my / is",["This is my partner"]),
+      order("o2","name / Her / Rani / is",["Her name is Rani"]),
+      order("o3","likes / She / trees",["She likes trees"]),
+      order("o4","spell / How / you / do / your name",["How do you spell your name"]),
+      flex("f1","Write about something you like: I like …","I like flowers.",["like"]),
+      flex("f2","When is your birthday? Write: My birthday is …","My birthday is on 5th January.",["birthday"])
+    ],"This is my partner. Her name is Rani. She likes trees. How do you spell your name? I like … My birthday is …")
+  ];
   reg("cam-s2-en-starter","Starter unit · Welcome! · The calendar","Global English 2 · Starter unit · Learner's Book pp. 10–13",
-    [["Welcome!","Spell and introduce · he/his, she/her · I like …",5],["The calendar","Dates · months · birthday chart · classroom language",4]],ST_Q,[
+    [["Welcome!","Spell and introduce · he/his, she/her · I like …",5],["The calendar","Dates · months · birthday chart · classroom language",4],...xg(ST_X)],[...ST_Q,...ST_X],[
       remember("starter","Starter unit","Learner's Book · Starter unit · Welcome! · The calendar",[
+        "New words: April, September, December, first, second, third, ice cream, football, flowers",
         "Spell your name: How do you spell your name?",
         "Introduce a friend: This is my partner. Her name is Rani. She likes trees.",
         "he / his: He is a boy. His name is …",
@@ -189,9 +235,49 @@
       free("subject","What's your favourite school subject? (Science, Maths, English, Music, Art …)","⭐")
     ],"How old are you? — Your partner's favourite subject can be Science, Maths, English, Music or Art.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U1_X=[
+    la("Use it · There is / There are · Marco sings","Learner's Book pages 15–16: Choose the correct word for the new sentence.",[
+      choice("is","There ___ one ruler.",["is","are"],"is","📏"),
+      choice("chairs","How many chairs ___ there?",["are","is"],"are","🪑"),
+      choice("tue","What does Marco do on Tuesday? He ___.",["sings","sing","singing"],"sings","🎵")
+    ],"There is + one thing; there are + two or more. He/She + sings."),
+    la("Use it · Possessions · a or an","Learner's Book page 20 · Workbook pages 16 and 19.",[
+      choice("one","Which backpack is Lucy's? The red ___.",["one","mine","yours"],"one","🎒"),
+      choice("yours","Point to your partner's box: “That box is ___.”",["yours","mine"],"yours","📦"),
+      choice("an","It's ___ umbrella.",["an","a"],"an","☂️"),
+      choice("vowel","Which word has the same middle sound as cat?",["catch","cut","pen"],"catch","🐱")
+    ],"The red backpack = the red one. This box is mine. That box is yours. an + vowel: an umbrella. cat and catch have the same short a sound."),
+    la("Think deeper · Books","Learner's Book pages 17–18: Real or make-believe? Parts of a book.",[
+      choice("rasha","Rasha likes learning new things with her dad. Which book is better for her?",["Animals in Winter","The Snowy Day"],"Animals in Winter","📗"),
+      choice("contents","Where do you look to find the chapters of a book?",["the contents page","the cover","the author"],"the contents page","📑")
+    ],"Animals in Winter gives real information, so it is good for Rasha. The contents page tells you what is in the book."),
+    la("Think deeper · My school · Being responsible","Learner's Book pages 24–26: Think about Fernando's school.",[
+      choice("safe","Why does Fernando's class follow safety rules in science class?",["To use science materials carefully and safely.","To finish break time.","To go home at 2:00."],"To use science materials carefully and safely.","🔋"),
+      choice("resp","What does Fernando do that shows he is responsible?",["He tidies up his desk and puts his homework in his backpack.","He eats dried mango.","He goes outside for break time."],"He tidies up his desk and puts his homework in his backpack.","✅")
+    ],"Being responsible: use science materials carefully and safely, tidy up after yourself, remember to do your homework."),
+    la("New words · Classroom things","Learner's Book pages 15 and 21: What is it? Write the word.",[
+      pw("book",IMG("u01-kw-book"),"book"),
+      pw("map",IMG("u01-kw-map"),"map"),
+      pw("cal",IMG("u01-kw-calendar"),"calendar"),
+      pw("clock",IMG("u01-kw-clock"),"clock"),
+      pw("tab",IMG("u01-kw-tablet"),"tablet"),
+      pw("sung",IMG("u01-sunglasses"),"sunglasses"),
+      pw("key",IMG("u01-key"),"keys",["key"]),
+      pw("oct",IMG("u01-octopus"),"octopus")
+    ],"book · map · calendar · clock · tablet · sunglasses · keys · octopus."),
+    la("New words · Key words and sentences","Learner's Book pages 15, 18 and 20.",[
+      word("title","___: name of a book or story","title",[],"📘"),
+      word("author","___: the writer","author",[],"✍️"),
+      order("o1","backpack / Is / your / this",["Is this your backpack"]),
+      order("o2","three / There / jackets / are",["There are three jackets"]),
+      flex("f1","Write about your classroom. Use There is or There are.","There is a map on the wall.",["there"])
+    ],"title · author · Is this your backpack? · There are three jackets. · There is a map on the wall.")
+  ];
   reg("cam-s2-en-u1","Unit 1 · A day at school","Global English 2 · Unit 1 · Learner's Book pp. 14–29 · Workbook pp. 10–23",
-    [["Words around us","Key words · days · There is/are · poem",3],["Our busy classroom","Time · Marco sings · real or make-believe",2],["Inside a book","title · author · contents page",2],["Talking about possessions","mine · yours · 's",3],["Short vowels","vowels · sh, ch, th, tch · a/an",3],["My school","Read and respond · being responsible",3],["Project challenge","Survey · introduce your partner",1]],U1_Q,[
+    [["Words around us","Key words · days · There is/are · poem",3],["Our busy classroom","Time · Marco sings · real or make-believe",2],["Inside a book","title · author · contents page",2],["Talking about possessions","mine · yours · 's",3],["Short vowels","vowels · sh, ch, th, tch · a/an",3],["My school","Read and respond · being responsible",3],["Project challenge","Survey · introduce your partner",1],...xg(U1_X)],[...U1_Q,...U1_X],[
       remember("u1","Unit 1","Learner's Book · Unit 1 · A day at school",[
+        "New words: book, map, calendar, clock, tablet, sunglasses, keys, octopus, title, author",
         "Key words: book, map, calendar, clock, tablet",
         "Days of the week: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
         "Grammar: There is one ruler. There are three jackets.",
@@ -309,9 +395,45 @@
       pic(select("diver","Who is it?",["beekeeper","hockey player","sea diver"],"sea diver"),IMG("u02-diver"))
     ],"beekeeper · hockey player · sea diver. Special clothes keep them safe.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U2_X=[
+    la("Use it · Jobs that end in -er and -or · un-","Learner's Book pages 38 and 42: Use the rules with words from the unit.",[
+      choice("baker","I bake bread. I am a ___.",["baker","bakeor","bakker"],"baker","🍞"),
+      choice("sailor","I sail boats. I am a ___.",["sailor","sailer","sailar"],"sailor","⛵"),
+      choice("unfr","not friendly = ___",["unfriendly","refriendly","friendlyun"],"unfriendly","🙁")
+    ],"bake → baker, sail → sailor (book spellings). un- means not: friendly → unfriendly."),
+    la("Use it · Saying where things are · Floors","Workbook page 30 · Learner's Book page 35.",[
+      pic(choice("next","The bus driver is ___ the nurse.",["next to","under","on"],"next to","🚌"),IMG("u02-wb-workers")),
+      pic(choice("tenth","Silvia presses button 10. Which floor is it?",["the tenth floor","the first floor","the twelfth floor"],"the tenth floor","🛗"),IMG("u02-lift"))
+    ],"The bus driver is next to the nurse. Button 10 → the tenth floor."),
+    la("Think deeper · Firefighters · Letters · Neighbours","Learner's Book pages 32, 34 and 43.",[
+      choice("helmet","Why do firefighters wear helmets?",["If something falls on a firefighter's head, the helmet keeps the firefighter safe.","To see in the dark.","To keep their hands warm."],"If something falls on a firefighter's head, the helmet keeps the firefighter safe.","⛑️"),
+      choice("gloves","Why can firefighters touch hot things?",["They wear heavy gloves.","They wear a mask.","They ride on the fire engine."],"They wear heavy gloves.","🧤"),
+      choice("end","How does Silvia end her letter?",["Your friend, Silvia","Dear unknown friend,","My name is Silvia Lopez."],"Your friend, Silvia","✉️"),
+      choice("neigh","Why are people in other countries also our neighbours?",["We all need to work together to take care of Planet Earth.","They live on our street.","They are all firefighters."],"We all need to work together to take care of Planet Earth.","🌍")
+    ],"The helmet keeps the firefighter safe; heavy gloves let them touch hot things. A letter begins Dear … and ends Your friend, … We all need to work together to take care of Planet Earth."),
+    la("New words · People in the neighbourhood","Learner's Book pages 31 and 44: Who is it? Write the job.",[
+      pw("wc",IMG("u02-kw-window-cleaner"),"window cleaner",[],"Who is it? Write the job."),
+      pw("po",IMG("u02-kw-police-officer"),"police officer",[],"Who is it? Write the job."),
+      pw("rep",IMG("u02-kw-reporter"),"reporter",[],"Who is it? Write the job."),
+      pw("nur",IMG("u02-kw-nurse"),"nurse",[],"Who is it? Write the job."),
+      pw("bus",IMG("u02-kw-bus-driver"),"bus driver",[],"Who is it? Write the job."),
+      pw("bee",IMG("u02-beekeeper"),"beekeeper",["bee keeper"],"Who is it? Write the job.")
+    ],"window cleaner · police officer · reporter · nurse · bus driver · beekeeper."),
+    la("New words · Words and sentences","Learner's Book pages 35 and 38.",[
+      word("cont","Key word: Africa is a ___.","continent",[],"🌍"),
+      word("singer","sing + er =","singer",[],"🎤"),
+      word("teacher","teach + er =","teacher",[],"👩‍🏫"),
+      word("actor","act + or =","actor",[],"🎭"),
+      word("twelfth","Write the floor in words: 12th =","twelfth",[],"🛗"),
+      order("o1","the gift shop / Excuse me / where / is",["Excuse me where is the gift shop"]),
+      flex("f1","Write a sentence: When I grow up, I would like to be a …","When I grow up, I would like to be a doctor.",["grow up"])
+    ],"continent · singer · teacher · actor · twelfth · Excuse me, where is the gift shop?")
+  ];
   reg("cam-s2-en-u2","Unit 2 · Good neighbours","Global English 2 · Unit 2 · Learner's Book pp. 30–45 · Workbook pp. 24–37",
-    [["People in your neighbourhood","Key words · poem",3],["Jobs","Firefighters · who uses it?",2],["Where do you live?","Letter · map · continents · floors",3],["Saying where things are","behind · in front of · on · under · between",2],["Vowels followed by r","-er, -or · er, ir, or, ur",3],["A lot of kids","Poem · un- · letter · song",4],["Project challenge","Survey · special clothes",2]],U2_Q,[
+    [["People in your neighbourhood","Key words · poem",3],["Jobs","Firefighters · who uses it?",2],["Where do you live?","Letter · map · continents · floors",3],["Saying where things are","behind · in front of · on · under · between",2],["Vowels followed by r","-er, -or · er, ir, or, ur",3],["A lot of kids","Poem · un- · letter · song",4],["Project challenge","Survey · special clothes",2],...xg(U2_X)],[...U2_Q,...U2_X],[
       remember("u2","Unit 2","Learner's Book · Unit 2 · Good neighbours",[
+        "New words: window cleaner, police officer, reporter, nurse, bus driver, beekeeper, continent, singer, teacher, actor, twelfth",
         "Key words: window cleaner, police officer, reporter, nurse, bus driver",
         "Questions: What is the police officer doing? Who is the nurse helping?",
         "Firefighters: They wear heavy boots, heavy jackets, helmets, a mask and an air pack, and heavy gloves.",
@@ -434,9 +556,51 @@
       pic(choice("legs","1 frog has 2 eyes and 4 legs. How many legs do 2 frogs have?",["8","4","6","2"],"8","🐸"),IMG("u03-frogs"))
     ],"The answer to the riddle is a turtle. 2 frogs have 4 eyes and 8 legs.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U3_X=[
+    la("Use it · can / can't · and, but, or","Learner's Book page 51 · Workbook page 43.",[
+      choice("but","A penguin can swim, ___ it can't fly.",["but","and","or"],"but","🐧"),
+      choice("or","A bird can't read ___ ride a bike.",["or","and","but"],"or","🚲"),
+      choice("all","___ birds lay eggs.",["All","Some"],"All","🥚")
+    ],"but joins two different ideas (can / can't). or after can't. All birds have feathers and all birds lay eggs."),
+    la("Use it · Describing ongoing actions · like + -ing","Learner's Book page 52 · Workbook pages 44–45.",[
+      choice("are","They ___ playing a game.",["are","is","am"],"are","🎲"),
+      choice("cut","She is ___ the paper.",["cutting","cuting","cut"],"cutting","✂️"),
+      choice("dance","I like ___.",["dancing","danceing","dance"],"dancing","💃")
+    ],"They are playing. cut → cutting (repeat the consonant). dance → dancing (the e disappears)."),
+    la("Use it · Long a sound","Workbook page 47: On rainy days, the snails come out to play. Take a train or a plane today.",[
+      choice("train","Which word has the long a sound?",["train","cat","hat"],"train","🚆")
+    ],"train has the long a sound (ai)."),
+    la("Think deeper · Bear and Turtle have a race","Learner's Book pages 56–59: Think about the play.",[
+      choice("why","Why do the turtles want to teach Bear a lesson?",["Bear is always boasting.","Bear can't swim.","Bear is very slow."],"Bear is always boasting.","🐻"),
+      choice("fair","Was the race fair?",["No. There were four turtles in the race, not one.","Yes. Bear ran very fast."],"No. There were four turtles in the race, not one.","⚖️"),
+      choice("feel","How does Bear feel at the end of the race?",["sad","excited","happy"],"sad","😢")
+    ],"Bear is always boasting. Four turtles took turns coming up, so the race was not fair. Bear felt sad; Deer and Fox said: Don't feel sad. It's just a silly race."),
+    la("New words · Actions and food","Learner's Book pages 47 and 49: What is it? Write the word.",[
+      pw("wave",IMG("u03-wave"),"wave",["waving"],"What is the child doing? Write the action word."),
+      pw("hop",IMG("u03-hop"),"hop",["hopping"],"What is the child doing? Write the action word."),
+      pw("nod",IMG("u03-nod"),"nod",["nodding"],"What is the child doing? Write the action word."),
+      pw("carrot",IMG("u03-carrots"),"carrots",["carrot"]),
+      pw("soup",IMG("u03-soup"),"soup")
+    ],"wave · hop · nod · carrots · soup."),
+    la("New words · Long vowels and feelings","Learner's Book pages 54–55: Write the word.",[
+      pw("kite",IMG("u03-kite"),"kite"),
+      pw("cake",IMG("u03-cake"),"cake"),
+      pw("rope",IMG("u03-rope"),"rope"),
+      pw("tired",IMG("u03-tired"),"tired",[],"How is the child feeling? Write the word."),
+      pw("angry",IMG("u03-angry"),"angry",[],"How is the child feeling? Write the word."),
+      pw("excited",IMG("u03-excited"),"excited",[],"How is the child feeling? Write the word.")
+    ],"kite · cake · rope (silent e) · tired · angry · excited."),
+    la("New words · Sentences","Learner's Book pages 50 and 52: Put the words in order. Then write about you.",[
+      order("o1","waving / I'm / it",["I'm waving it","I am waving it","I’m waving it"]),
+      order("o2","An ostrich / very fast / can / run",["An ostrich can run very fast"]),
+      flex("f1","What do you like doing? Write: I like …","I like dancing.",["like"])
+    ],"I'm waving it. An ostrich can run very fast. I like …ing.")
+  ];
   reg("cam-s2-en-u3","Unit 3 · Ready, steady, go!","Global English 2 · Unit 3 · Learner's Book pp. 46–61 · Workbook pp. 38–51",
-    [["Different ways to move","Actions · body · poem",3],["Healthy and strong","Commands · activities and food · some milk",3],["What can birds do?","Amazing birds · all, most, some · can/can't",4],["Describing ongoing actions","-ing words",3],["Long vowel sounds","silent e · long a · feelings",3],["Bear and Turtle have a race","Play · feelings",2],["Project challenge","Riddle · frog maths",1]],U3_Q,[
+    [["Different ways to move","Actions · body · poem",3],["Healthy and strong","Commands · activities and food · some milk",3],["What can birds do?","Amazing birds · all, most, some · can/can't",4],["Describing ongoing actions","-ing words",3],["Long vowel sounds","silent e · long a · feelings",3],["Bear and Turtle have a race","Play · feelings",2],["Project challenge","Riddle · frog maths",1],...xg(U3_X)],[...U3_Q,...U3_X],[
       remember("u3","Unit 3","Learner's Book · Unit 3 · Ready, steady, go!",[
+        "New words: wave, hop, nod, carrots, soup, kite, cake, rope, tired, angry, excited",
         "Action words: wave, stand, hop, fall, flap, wiggle, nod",
         "Body: head, nose, arm, hand, fingers, tummy, leg, foot, toes",
         "Commands: Wave your hands. Hop on one foot. Shake your head.",
@@ -549,9 +713,48 @@
       choice("lastnight","What did you do last night?",["Last night I played with my brother.","Last night I play with my brother.","Last night I playing with my brother."],"Last night I played with my brother.","🌙")
     ],"Past tense: played, talked, learned, used, touched, walked, watched, listened. Last night I played with my brother.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U4_X=[
+    la("Use it · Past simple · was / were","Learner's Book page 71: Choose the correct word.",[
+      choice("walked","Yesterday, Peng ___ to the park.",["walked","walks","walk"],"walked","🚶"),
+      choice("was","Where ___ Paco this afternoon?",["was","were"],"was","🏠"),
+      choice("were","Where ___ you last night?",["were","was"],"were","🌙"),
+      choice("fly","Which word has the long i sound at the end?",["fly","rainy","sunny"],"fly","🪰")
+    ],"Yesterday, Peng walked to the park. He was … / You were … -y says long i in one-syllable words (fly, cry, dry, sky)."),
+    la("Think deeper · Shadows","Learner's Book pages 64–65: Why?",[
+      choice("long","Why is your shadow long in the evening?",["Because the Sun is low in the sky.","Because the Sun is high in the sky.","Because it is raining."],"Because the Sun is low in the sky.","🌇"),
+      choice("light","To make a shadow, you need ___.",["light","water","a sundial"],"light","💡")
+    ],"Sun low (morning, evening) → long shadow. Sun high (midday) → short shadow. To make a shadow, you need light."),
+    la("Think deeper · Our trip to the Moon","Learner's Book pages 74–77: Think about the story.",[
+      choice("jump","Why could the children jump very high on the Moon?",["There is less gravity on the Moon.","The soil was dry and dusty.","They had spacesuits."],"There is less gravity on the Moon.","🦘"),
+      choice("bright","Why does Earth look so bright from the Moon?",["It is lit by the light of the Sun.","It is a star.","It is very small."],"It is lit by the light of the Sun.","🌍"),
+      choice("sci","Values: What do good scientists do?",["They look carefully, ask questions, and search for the answers.","They count all the stars.","They never ask questions."],"They look carefully, ask questions, and search for the answers.","🔭")
+    ],"Less gravity → you weigh less and jump high. Earth is lit by the light of the Sun. Good scientists look carefully, ask questions, and search for the answers."),
+    la("New words · Sky words","Learner's Book pages 65 and 72: What is it? Write the word.",[
+      pw("shadow",IMG("u04-kw-shadow"),"shadow"),
+      pw("kite",IMG("u04-kite"),"kite"),
+      pw("night",IMG("u04-night"),"night"),
+      pw("line",IMG("u04-line"),"line"),
+      word("planet","Key word: 8 ___s circle around our Sun.","planet",["planets"],"🪐")
+    ],"shadow · kite · night · line · planet."),
+    la("New words · Compound words","Learner's Book page 73: Read the meaning. Write the compound word.",[
+      word("sunrise","when the sun rises in the morning:","sunrise",["sun rise"],"🌅"),
+      word("sailboat","a boat with a sail:","sailboat",["sail boat"],"⛵"),
+      word("raincoat","a coat to wear in the rain:","raincoat",["rain coat"],"🧥"),
+      word("sunglasses","dark glasses to wear in the sunlight:","sunglasses",["sun glasses"],"🕶️")
+    ],"sunrise · sailboat · raincoat · sunglasses."),
+    la("New words · Past simple","Learner's Book pages 70–71: Write the past simple. Then write about you.",[
+      word("travel","travel →","travelled",["traveled"],"🚀"),
+      word("watch","watch →","watched",[],"👀"),
+      word("climb","climb →","climbed",[],"🧗"),
+      order("o1","you / did / What / yesterday / do",["What did you do yesterday"]),
+      flex("f1","What did you do yesterday? Write: Yesterday, I …","Yesterday, I played with my sister.",["yesterday"])
+    ],"travelled (US: traveled) · watched · climbed · What did you do yesterday?")
+  ];
   reg("cam-s2-en-u4","Unit 4 · The big sky","Global English 2 · Unit 4 · Learner's Book pp. 64–79 · Workbook pp. 52–65",
-    [["Shadows","Sally's shadow · key words · poem",3],["Light and shadow","Sundial · torch experiment",2],["The Sun, Earth, Moon and stars","Facts · day and night",3],["Using the past simple","-ed · was/were",3],["Long i","-ite, -ine, -ight · compound words",4],["Our trip to the Moon","Read and respond",2],["Project challenge","What did you do yesterday?",1]],U4_Q,[
+    [["Shadows","Sally's shadow · key words · poem",3],["Light and shadow","Sundial · torch experiment",2],["The Sun, Earth, Moon and stars","Facts · day and night",3],["Using the past simple","-ed · was/were",3],["Long i","-ite, -ine, -ight · compound words",4],["Our trip to the Moon","Read and respond",2],["Project challenge","What did you do yesterday?",1],...xg(U4_X)],[...U4_Q,...U4_X],[
       remember("u4","Unit 4","Learner's Book · Unit 4 · The big sky",[
+        "New words: shadow, kite, night, line, planet, sunrise, sailboat, raincoat, sunglasses, travelled, watched, climbed",
         "Key words: sky, low, high, shadow, long, short",
         "Shadows: In the morning the Sun is low and the shadow is long. At midday the Sun is high and the shadow is short.",
         "Sundial: A sundial is like a clock. A clock uses hands to point at the numbers. A sundial uses a shadow.",
@@ -652,9 +855,46 @@
       choice("hundred","10 sets of 10 shapes. How many shapes is that?",["100","20","10"],"100","🔷")
     ],"10 sets of 10 shapes = 100 shapes (count in tens: 10, 20, 30 … 100).")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U5_X=[
+    la("Use it · Size before colour · Measuring","Learner's Book pages 83–85.",[
+      choice("order","Which is correct?",["a big green rectangle","a green big rectangle"],"a big green rectangle","🟩"),
+      choice("leaf","What would you use to measure a leaf?",["centimetres","metres"],"centimetres","🍃"),
+      choice("feet","You and your teacher measure the classroom in footsteps. Why are the answers different?",["Our feet are different sizes.","The classroom changes size.","We count in tens."],"Our feet are different sizes.","👣")
+    ],"Size first, then colour: a big green rectangle. Centimetres for small things like a leaf. Footsteps are not all the same size, so today we use the metric system."),
+    la("Use it · Irregular past · Words that sound the same","Learner's Book pages 86–88.",[
+      choice("ate","He ___ an apple.",["ate","eated","eight"],"ate","🍎"),
+      choice("drew","King Akbar ___ a line on the floor.",["drew","drawed","draws"],"drew","✏️"),
+      choice("for","These four are ___ you.",["for","four"],"for","🎁")
+    ],"eat → ate, draw → drew. four (4) and for sound the same: These four are for you."),
+    la("Think deeper · Clever Birbal · Many ways to count to ten","Learner's Book pages 87 and 90–92.",[
+      choice("laugh","Why did King Akbar laugh?",["Birbal's answer was clever.","Birbal rubbed out the line.","Birbal drew a circle."],"Birbal's answer was clever.","😄"),
+      choice("eleph","Why didn't the elephant win the contest?",["The spear hit the ground before he said “ten”.","He didn't throw the spear.","He counted in twos."],"The spear hit the ground before he said “ten”.","🐘"),
+      choice("king","Why is Little Antelope a good king?",["He is very clever.","He is the biggest animal.","He is very loud."],"He is very clever.","👑")
+    ],"Birbal made the king's line shorter by drawing a longer line: a clever answer. The elephant only counted to 5 before the spear hit the ground. Little Antelope counted in twos: a new and very clever king."),
+    la("New words · Shapes","Learner's Book page 82: What shape is it? Write the word.",[
+      vis(word("circle","What shape is it? Write the word.","circle"),{kind:"row",items:["circle:orange"]}),
+      vis(word("square","What shape is it? Write the word.","square"),{kind:"row",items:["square:green"]}),
+      pw("tri",IMG("u05-triangle"),"triangle",[],"What shape is it? Write the word."),
+      pw("rect",IMG("u05-rectangle"),"rectangle",[],"What shape is it? Write the word."),
+      pw("heart",IMG("u05-heart"),"heart",[],"What shape is it? Write the word.")
+    ],"circle · square · triangle · rectangle · heart."),
+    la("New words · Numbers and words that sound the same","Learner's Book pages 81 and 88.",[
+      word("forty","Write 40 in words:","forty",[],"🔢"),
+      word("ninety","Write 90 in words:","ninety",[],"🔢"),
+      word("hundred","Write 100 in words:","one hundred",["a hundred"],"💯"),
+      word("one","Write the number word that sounds the same as won:","one",[],"🔤"),
+      word("eight","Write the number word that sounds the same as ate:","eight",[],"🔤"),
+      word("two","Write the number word that sounds the same as too:","two",[],"🔤"),
+      word("measure","Key word: ___: find the exact size or amount","measure",[],"📏"),
+      order("o1","a bear / He / saw",["He saw a bear"]),
+      flex("f1","Describe the qualities you like in friends: I like friends who are …","I like friends who are kind and funny.",["friends"])
+    ],"forty · ninety · one hundred · one/won · eight/ate · two/too · measure · He saw a bear.")
+  ];
   reg("cam-s2-en-u5","Unit 5 · Let's measure","Global English 2 · Unit 5 · Learner's Book pp. 80–95 · Workbook pp. 66–79",
-    [["Using numbers","Count in tens",1],["Shapes, patterns and numbers","Shapes · describe · size before colour",2],["How did people measure long ago?","measure · centimetres and metres",1],["Past simple (irregular verbs)","saw, went, thought · Clever Birbal",3],["Words that sound the same","Homophones · clever, fast, heavy · count in twos",4],["Many ways to count to ten","Read and respond",2],["Project challenge","100 shapes",1]],U5_Q,[
+    [["Using numbers","Count in tens",1],["Shapes, patterns and numbers","Shapes · describe · size before colour",2],["How did people measure long ago?","measure · centimetres and metres",1],["Past simple (irregular verbs)","saw, went, thought · Clever Birbal",3],["Words that sound the same","Homophones · clever, fast, heavy · count in twos",4],["Many ways to count to ten","Read and respond",2],["Project challenge","100 shapes",1],...xg(U5_X)],[...U5_Q,...U5_X],[
       remember("u5","Unit 5","Learner's Book · Unit 5 · Let's measure",[
+        "New words: circle, square, triangle, rectangle, heart, forty, ninety, one hundred, measure",
         "Count in tens: ten, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred",
         "Shapes: circle, square, triangle, rectangle, heart",
         "Language detective: We say the size word first, then the colour word: big red shapes, little yellow shapes.",
@@ -758,9 +998,48 @@
       pic(choice("becomes","Fuzzy little caterpillar … Now she's a ___!",["butterfly","chrysalis","cricket"],"butterfly","🦋"),IMG("u06-lifecycle"))
     ],"Life cycle: caterpillar → chrysalis → butterfly.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U6_X=[
+    la("Use it · Question words","Workbook page 86 · Learner's Book page 102.",[
+      choice("where","Bee: ___ do butterflies sleep? Butterfly: In trees or shrubs.",["Where","What","How many"],"Where","🦋"),
+      choice("howmany","Bee: ___ wings do butterflies have? Butterfly: 4.",["How many","Where","What"],"How many","🔢"),
+      choice("ears","Do crickets have ears?",["No, they don't.","Yes, they do."],"No, they don't.","🦗")
+    ],"Where → a place. How many → a number. Crickets don't have ears; they hear through special spots on their legs."),
+    la("Think deeper · Insects and spiders","Learner's Book pages 98–101.",[
+      choice("spider","A spider is not an insect. Why?",["It has eight legs.","It has six legs.","It can climb."],"It has eight legs.","🕷️"),
+      choice("trail","Why do ants leave a smell trail?",["So they can carry their food home, following the trail.","So spiders can find them.","To make a web."],"So they can carry their food home, following the trail.","🐜")
+    ],"Insects have 6 legs; spiders have 8 legs, so a spider is not an insect. Ants follow their smell trail to carry food home."),
+    la("Use it · Long e and rhymes","Learner's Book pages 104–105.",[
+      choice("notlong","Which word does NOT have the long e sound?",["bread","feet","leaf","she"],"bread","🍞"),
+      choice("rhyme","Which word rhymes with bee?",["tea","bed","head"],"tea","🐝")
+    ],"bread has the short e sound. bee, tea, flea, me rhyme."),
+    la("Think deeper · Little Ant","Learner's Book pages 106–109: Think about the story.",[
+      choice("busy","Why did the mouse, the cat and the dog not help Little Ant?",["They said they were very busy.","They were scared of the leaf.","They were asleep."],"They said they were very busy.","⏰"),
+      choice("scare","Why did the dog scare the cat?",["The flea bit the dog.","The cat chased the mouse.","The wind blew."],"The flea bit the dog.","🐕"),
+      choice("value","Values: Who was helpful in the story?",["Cousin Flea","the mouse at the start","the dog at the start"],"Cousin Flea","🤝")
+    ],"The mouse, cat and dog said they were very busy. The flea bit the dog → the dog scared the cat → the cat chased the mouse → the mouse lifted the leaf. Everyone needs a little help sometimes."),
+    la("New words · Garden animals","Learner's Book page 97: What is it? Write the word.",[
+      pw("bee",IMG("u06-bee"),"bee"),
+      pw("cricket",IMG("u06-cricket"),"cricket"),
+      pw("worm",IMG("u06-worm"),"worm"),
+      pw("spider",IMG("u06-spider"),"spider")
+    ],"bee · cricket · worm · spider."),
+    la("New words · Facts and past simple","Learner's Book pages 100–108.",[
+      word("fact","Key word: ___: a true piece of information","fact",[],"✅"),
+      word("honey","Bees make it. People like eating it:","honey",[],"🍯"),
+      word("silk","A spider makes a web from ___ in its body.","silk",[],"🕸️"),
+      word("bit","bite →","bit",[],"🦟"),
+      word("blew","blow →","blew",[],"🌬️"),
+      word("ran","run →","ran",[],"🏃"),
+      order("o1","legs / How many / does / a spider / have",["How many legs does a spider have"]),
+      order("o2","crickets / What / eat / do",["What do crickets eat"]),
+      flex("f1","Write a fact about an insect: An ant has …","An ant has six legs.",["legs"])
+    ],"fact · honey · silk · bit · blew · ran · How many legs does a spider have? · What do crickets eat?")
+  ];
   reg("cam-s2-en-u6","Unit 6 · All about bugs","Global English 2 · Unit 6 · Learner's Book pp. 96–111 · Workbook pp. 80–93",
-    [["Bugs and other garden animals","Key words · where are they?",3],["Crickets and other insects","What is an insect?",2],["Ants and spiders","Facts · same and different",3],["Writing questions","How? What? Where?",2],["Rhyming words, long e","Rhymes · ee, ea, e",2],["Little Ant","Read and respond · past tense",2],["Project challenge","Life cycle",1]],U6_Q,[
+    [["Bugs and other garden animals","Key words · where are they?",3],["Crickets and other insects","What is an insect?",2],["Ants and spiders","Facts · same and different",3],["Writing questions","How? What? Where?",2],["Rhyming words, long e","Rhymes · ee, ea, e",2],["Little Ant","Read and respond · past tense",2],["Project challenge","Life cycle",1],...xg(U6_X)],[...U6_Q,...U6_X],[
       remember("u6","Unit 6","Learner's Book · Unit 6 · All about bugs",[
+        "New words: bee, cricket, worm, spider, fact, honey, silk, bit, blew, ran",
         "Key words: web, butterfly, bee, cricket, ant, worm, spider",
         "Prepositions: above, between, in front of, on",
         "Insects: An insect has 6 legs. A cricket is an insect. It has antennae and wings.",
@@ -871,9 +1150,48 @@
       choice("bird","Malaysia: Our national bird is the ___.",["rhinoceros hornbill","merbau","bunga raya"],"rhinoceros hornbill","🐦")
     ],"Malaysia: national tree — merbau tree (it is very tall); national flower — bunga raya; national bird — rhinoceros hornbill.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U7_X=[
+    la("Use it · this, these, that, those · one · with","Learner's Book pages 114–121 · Workbook page 100.",[
+      choice("those","What are ___? Those are flowers.",["those","that"],"those","🌸"),
+      choice("this","___ is a potato plant.",["This","These"],"This","🥔"),
+      choice("one","How about that ___? (a pineapple)",["one","ones"],"one","🍍"),
+      choice("with","My brother is picking up litter ___ his friends.",["with","for"],"with","🧹"),
+      choice("is","Dad ___ planting trees.",["is","are"],"is","🌳")
+    ],"this/that = one thing; these/those = two or more. that one = that pineapple. with = together with someone. Dad is planting trees."),
+    la("Use it · Sounds of ow","Learner's Book page 123.",[
+      choice("owl","Which word has the ow sound you hear in cow?",["owl","snow","grow"],"owl","🦉")
+    ],"owl and cow have the same ow sound; snow and grow have the long o sound."),
+    la("Think deeper · Trees","Learner's Book pages 118–119.",[
+      choice("cut","What happens when trees are cut down?",["Animals lose their homes.","There are more trees to clean the air.","We get more fruit."],"Animals lose their homes.","🪓"),
+      choice("recycle","How does recycling paper help trees?",["A recycling factory uses old paper instead of wood, so fewer trees are cut down.","It makes the trees grow taller.","It makes new fruit."],"A recycling factory uses old paper instead of wood, so fewer trees are cut down.","♻️")
+    ],"When trees are cut down, animals lose their homes and there are fewer trees to clean the air. When we recycle paper, fewer trees are cut down."),
+    la("Think deeper · Wangari Maathai","Learner's Book pages 124–127.",[
+      choice("sad","Why did Wangari feel very sad?",["The trees were gone and the little river was dry.","She had to go to school.","She lost her seeds."],"The trees were gone and the little river was dry.","😢"),
+      choice("little","‘Little things make a big difference.’ What was Wangari's little thing?",["planting trees","picking figs","going to Germany"],"planting trees","🌱")
+    ],"When she came back, the trees were gone and the river was dry. Her little thing was planting trees, and people all over Africa planted millions of trees."),
+    la("New words · Caring for planet Earth","Learner's Book pages 115, 119 and 122: What is it? Write the word.",[
+      pw("plant",IMG("u07-planting"),"planting",[],"What are they doing? Write the word."),
+      pw("water",IMG("u07-watering"),"watering",[],"What is she doing? Write the word."),
+      pw("rec",IMG("u07-recycle"),"recycle",["recycling"],"What can we do with bottles and paper here? Write the word."),
+      pw("boxes",IMG("u07-boxes"),"boxes",["box"]),
+      pw("cards",IMG("u07-cards"),"cards",["card"]),
+      pw("soap",IMG("u07-soap"),"soap"),
+      pw("snow",IMG("u07-snow"),"snow"),
+      pw("stone",IMG("u07-stone"),"stone")
+    ],"planting · watering · recycle · boxes · cards · soap · snow · stone."),
+    la("New words · Plants and sentences","Learner's Book pages 116–124.",[
+      pic(word("roots","Write the name of the part of the plant under the soil.","roots",["root"]),IMG("u07-plant")),
+      word("bio","Reading tip: A ___ is the true story of a person's life.","biography",[],"📖"),
+      order("o1","these / Are / OK",["Are these OK"]),
+      order("o2","two mangoes / Can I / please / have",["Can I have two mangoes please"]),
+      flex("f1","How do you plant a tree? Write the first step: First, …","First, dig a hole.",["hole"])
+    ],"roots · biography · Are these OK? · Can I have two mangoes, please? · First, dig a hole.")
+  ];
   reg("cam-s2-en-u7","Unit 7 · The world around us","Global English 2 · Unit 7 · Learner's Book pp. 114–129 · Workbook pp. 94–107",
-    [["Caring for planet Earth","Key words · who is doing what?",3],["Plants and flowers","Parts of a plant · poem",2],["The importance of trees","Gifts from trees · recycling",3],["this, these, that, those","At the market · planting steps",3],["Long o","oa, ow, o_e · sounds of ow",3],["Wangari Maathai","Biography",2],["Project challenge","National tree, flower and bird",1]],U7_Q,[
+    [["Caring for planet Earth","Key words · who is doing what?",3],["Plants and flowers","Parts of a plant · poem",2],["The importance of trees","Gifts from trees · recycling",3],["this, these, that, those","At the market · planting steps",3],["Long o","oa, ow, o_e · sounds of ow",3],["Wangari Maathai","Biography",2],["Project challenge","National tree, flower and bird",1],...xg(U7_X)],[...U7_Q,...U7_X],[
       remember("u7","Unit 7","Learner's Book · Unit 7 · The world around us",[
+        "New words: planting, watering, recycle, boxes, cards, soap, snow, stone, roots, biography",
         "Key words: planting, bin, watering, picking up, recycle",
         "with: Dad is planting trees with … · My brother is picking up litter with his friends.",
         "Plants: Outside, the green leaves of trees clean the dirty air. Green plants can help clean the air inside too.",
@@ -983,9 +1301,46 @@
       free("playroom","Write a sentence: In the playroom, there will be …","✏️")
     ],"Example: You could put a huge TV, a ping-pong table, ropes and slides.")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U8_X=[
+    la("Use it · will / won't","Learner's Book page 137 · Workbook page 115.",[
+      pic(choice("three","Look at the chart. Will the paper clip slide with 3 books? Prediction: No, it ___.",["won't","will"],"won't","📎"),IMG("u08-slide-chart")),
+      choice("seeds","Now I have three seeds. In a few weeks, I ___ three plants.",["will have","have"],"will have","🌱")
+    ],"The chart says: 3 books — No, it won't. In the future we use will: I will have three plants."),
+    la("Use it · Rooms and homes","Workbook pages 110 and 113.",[
+      choice("teeth","Where do you brush your teeth?",["in the bathroom","in the kitchen","in the garden"],"in the bathroom","🪥"),
+      choice("dry","I live somewhere very hot and dry. Which house is best?",["an adobe house","a stilt house","a skyscraper"],"an adobe house","🏜️"),
+      choice("oo","Which word has the same oo sound as book?",["foot","moon","food"],"foot","👣")
+    ],"Brush your teeth in the bathroom. Adobe houses are built in hot, dry places; the thick mud walls keep them cool. book and foot have the same oo sound."),
+    la("Think deeper · Homes around the world · Animal homes","Learner's Book pages 134 and 140–143.",[
+      choice("stilt","Why are stilt houses cool?",["The air blows under the houses.","They have thick mud walls.","They are inside a mountain."],"The air blows under the houses.","🌬️"),
+      choice("beaver","Why do beavers enter their home through underwater tunnels?",["To keep their home safe from wolves and other enemies.","To find mushrooms.","To keep the water warm."],"To keep their home safe from wolves and other enemies.","🦫"),
+      choice("air","Why do termites build air holes?",["To keep their home cool when the weather is hot.","To let the queen out.","To catch rabbits."],"To keep their home cool when the weather is hot.","🐜"),
+      choice("team","Values: Each person read about a different animal home. What did they do next?",["They shared the information they learned.","They read the same page again.","They went home."],"They shared the information they learned.","🤝")
+    ],"Air blows under stilt houses. Underwater tunnels keep beavers safe from wolves. Air holes keep termite homes cool. Working together: each person shared what they learned."),
+    la("New words · Home words","Learner's Book pages 131–136: What is it? Write the word.",[
+      pw("roof",IMG("u08-roof"),"roof"),
+      pw("stairs",IMG("u08-stairs"),"stairs"),
+      pw("ladder",IMG("u08-ladder"),"ladder"),
+      pw("basket",IMG("u08-basket"),"basket"),
+      pw("shower",IMG("u08-shower"),"shower"),
+      pw("bed",IMG("u08-bed"),"bed"),
+      pw("table",IMG("u08-table"),"table"),
+      pw("swings",IMG("u08-swings"),"swings",["swing"]),
+      pw("bridge",IMG("u08-bridge"),"bridge")
+    ],"roof · stairs · ladder · basket · shower · bed · table · swings · bridge."),
+    la("New words · Riddles and sentences","Workbook page 111 · Learner's Book pages 136–137.",[
+      word("lamp","Riddle: I light up the room. What am I?","lamp",[],"💡"),
+      word("fridge","Riddle: I keep food cold. What am I?","refrigerator",["fridge"],"🧊"),
+      word("wont","Language detective: will not =","won't",["won’t","wont","will not"],"🔤"),
+      order("o1","a tunnel / Will / we / have",["Will we have a tunnel"]),
+      flex("f1","Write about your dream home: My dream home will have …","My dream home will have a slide.",["will"])
+    ],"lamp · refrigerator · won't · Will we have a tunnel? · My dream home will have …")
+  ];
   reg("cam-s2-en-u8","Unit 8 · Home, sweet home","Global English 2 · Unit 8 · Learner's Book pp. 130–145 · Workbook pp. 108–121",
-    [["Different kinds of homes","Key words · poem",2],["Inside a home","Rooms · chores · riddles",3],["Homes around the world","Adobe, stilt, cave houses, skyscrapers",2],["Using future form will","Playground · Will it slide?",3],["Long u","oo, ue, ew, u_e",2],["Where do animals build homes?","Rabbits, termites, beavers",3],["Project challenge","Playroom",1]],U8_Q,[
+    [["Different kinds of homes","Key words · poem",2],["Inside a home","Rooms · chores · riddles",3],["Homes around the world","Adobe, stilt, cave houses, skyscrapers",2],["Using future form will","Playground · Will it slide?",3],["Long u","oo, ue, ew, u_e",2],["Where do animals build homes?","Rabbits, termites, beavers",3],["Project challenge","Playroom",1],...xg(U8_X)],[...U8_Q,...U8_X],[
       remember("u8","Unit 8","Learner's Book · Unit 8 · Home, sweet home",[
+        "New words: roof, stairs, ladder, basket, shower, bed, table, swings, bridge, lamp, refrigerator, won't",
         "Key words: roof, wall, stairs, ladder, railing, basket",
         "Homes poem: A nest is a home for a bird. A hive is a home for a bee. A hole is a home for a rabbit.",
         "Rooms: kitchen (table), bathroom (shower, toilet), bedroom (bed)",
@@ -1093,9 +1448,49 @@
       choice("order","One person is the waiter. What can the waiter say?",["Can I take your order, please?","Walk one more block.","I'm so happy to be home!"],"Can I take your order, please?","📝")
     ],"The waiter says: Can I take your order, please?")
   ];
+  // Bổ sung 27/11: Use it / Think deeper + New words
+  const U9_X=[
+    la("Use it · The past, present and future","Learner's Book pages 152–153.",[
+      choice("will","Tomorrow, we ___ ride a Ferris wheel!",["will","did"],"will","🎡"),
+      choice("ate","Yesterday, we ___ at the Rooftop Cafe.",["ate","will eat"],"ate","🍽️"),
+      choice("are","Now the brother and sister ___ going to the Rooftop Cafe.",["are","were"],"are","🚶")
+    ],"Tomorrow → will. Yesterday → past (ate). Now → present continuous (are going)."),
+    la("Use it · that, those, one, ones · describing words · -ly","Learner's Book pages 148–149 · Workbook page 131.",[
+      choice("those","Can I have ___ gloves, please?",["those","that"],"those","🧤"),
+      choice("ones","The red ___, please.",["ones","one"],"ones","🔴"),
+      choice("danger","It has big teeth. It is scary and ___.",["dangerous","cute"],"dangerous","🦈"),
+      choice("slowly","He doesn't want to go to school today. He's walking ___.",["slowly","quickly"],"slowly","🐢")
+    ],"those gloves → the red ones. A shark is scary and dangerous. Not wanting to go → walking slowly."),
+    la("Think deeper · City Mouse and Country Mouse","Learner's Book pages 156–159: Think about the story.",[
+      choice("callie","Why did Callie go back to the country?",["A cat scared her. The city was too scary for her.","She didn't like the party food.","The bus was late."],"A cat scared her. The city was too scary for her.","🐈"),
+      choice("cindy","What did Cindy like about the country?",["The picnic, the birds and the stars.","The cat and the taxi.","The tall buildings."],"The picnic, the birds and the stars.","⭐"),
+      choice("home","Values: Why are both mice happy at the end?",["They are home. East, west, home is best.","They won a prize.","They are on TV."],"They are home. East, west, home is best.","🏡")
+    ],"A cat scared Callie, so she went home to the country. Cindy loved the picnic, the birds and the stars, but an owl scared her. East, west, home is best: we like the places that we know best."),
+    la("New words · City words","Learner's Book page 147: What is making the sound? Write the word.",[
+      pw("traffic",IMG("u09-traffic"),"traffic"),
+      pw("heli",IMG("u09-helicopter"),"helicopter"),
+      pw("ferry",IMG("u09-ferry"),"ferry"),
+      pw("music",IMG("u09-musicians"),"musicians",["musician"])
+    ],"traffic · helicopter · ferry · musicians."),
+    la("New words · Opposites and -ly words","Learner's Book pages 154–155: Write the opposite.",[
+      word("night","the opposite of day:","night",[],"🌙"),
+      word("down","the opposite of up:","down",[],"⬇️"),
+      word("found","the opposite of lost:","found",[],"🔍"),
+      word("strong","the opposite of weak:","strong",[],"💪"),
+      word("frown","the opposite of smile:","frown",[],"😠"),
+      word("quickly","the opposite of slowly:","quickly",[],"🐇"),
+      word("quietly","the opposite of loudly:","quietly",[],"🤫")
+    ],"day — night · up — down · lost — found · weak — strong · smile — frown · slowly — quickly · loudly — quietly."),
+    la("New words · Sentences","Learner's Book page 151 · Workbook page 129.",[
+      order("o1","your order / Can I / please / take",["Can I take your order please"]),
+      order("o2","the Moon / won't / I / go to",["I won't go to the Moon","I won’t go to the Moon","I will not go to the Moon"]),
+      flex("f1","Which do you like better, the city or the country? Write: I like …","I like the country better.",["like"])
+    ],"Can I take your order, please? · I won't go to the Moon. · I like the city/the country better.")
+  ];
   reg("cam-s2-en-u9","Unit 9 · Let's explore the city!","Global English 2 · Unit 9 · Learner's Book pp. 146–161 · Workbook pp. 122–135",
-    [["Things in a city","Key words · I do too! · poem",3],["At the aquarium","Describing words · the aquarium shop",2],["Going places","Directions · cafe menu",2],["The past, present and future","Brochure · will · won't",2],["Opposites","Song · -ly words",2],["City Mouse and Country Mouse","Read and respond · fable",3],["Project challenge","Your own cafe",1]],U9_Q,[
+    [["Things in a city","Key words · I do too! · poem",3],["At the aquarium","Describing words · the aquarium shop",2],["Going places","Directions · cafe menu",2],["The past, present and future","Brochure · will · won't",2],["Opposites","Song · -ly words",2],["City Mouse and Country Mouse","Read and respond · fable",3],["Project challenge","Your own cafe",1],...xg(U9_X)],[...U9_Q,...U9_X],[
       remember("u9","Unit 9","Learner's Book · Unit 9 · Let's explore the city!",[
+        "New words: traffic, helicopter, ferry, musicians, night, down, found, strong, frown, quickly, quietly",
         "Key words: traffic, helicopter, ferry, musicians, underground train",
         "Likes: I like looking at sharks. — I do too! / I like shopping. — I don't!",
         "Describing words: amazing, beautiful, clever, clumsy, cute, dangerous, fast, gentle, graceful, huge, little, scary, strange",

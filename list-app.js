@@ -95,7 +95,9 @@ let active=null;
 const memory={};
 const storageKey=key=>`grade1-review-list-v4-${resolveQuizId(key)}`;
 const escapeHtml=value=>String(value).replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[char]));
-const normalize=value=>String(value??"").trim().toLowerCase().replace(/[’]/g,"'").replace(/[.!?]/g,"").replace(/\s+/g," ");
+// Ô tự gõ (fill không strict): không phân biệt hoa/thường; bỏ qua dấu . , ! ? ; : ngoặc kép, ngoặc đơn; gạch nối = khoảng trắng
+// (user 27/11: "twenty-one" = "twenty one", "This is my bag" = "this is my bag."). Ô strict (viết lại câu đúng chữ hoa/dấu) giữ nguyên.
+const normalize=value=>String(value??"").toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”()]/g," ").replace(/[-–]/g," ").replace(/\s+/g," ").trim();
 const normalizeSentence=value=>String(value??"").trim().replace(/[’]/g,"'").replace(/\s+/g," ");
 const normalizeChoice=value=>String(value??"").trim().toLowerCase().replace(/[’]/g,"'").replace(/\s+/g," ");
 const semanticStopWords=new Set(["a","an","the","am","are","is","was","were","be","been","being","do","does","did","to","of","at","in","on","with","and","or","but","it","its","he","she","they","them","his","her","their","this","that"]);
@@ -226,7 +228,7 @@ function correctFor(item,given){
 }
 
 function fieldHasAnswer(field,given){
-  if(field.type==="multi"||field.type==="wordsearch"||field.type==="tapframe"||field.type==="pick") return Array.isArray(given)&&given.length>0;
+  if(field.type==="multi"||field.type==="connect"||field.type==="wordsearch"||field.type==="tapframe"||field.type==="pick") return Array.isArray(given)&&given.length>0;
   if(field.type==="multi-any") return Array.isArray(given)&&given.length>=field.min;
   if(field.type==="draw") return Boolean(given&&Array.isArray(given.strokes)&&given.strokes.some(stroke=>Array.isArray(stroke)&&stroke.length>1));
   return String(given??"").trim().length>0;
@@ -267,12 +269,21 @@ function fieldCorrect(field,given){
     const picked=(Array.isArray(given)?given:[]).map(Number).sort((a,b)=>a-b),unit=field.answer;
     return picked.length===unit&&picked[0]%unit===0&&picked.every((cell,index)=>cell===picked[0]+index)&&picked[unit-1]<field.items.length;
   }
-  if(field.type==="multi"||field.type==="wordsearch"){
+  if(field.type==="multi"||field.type==="connect"||field.type==="wordsearch"){
     const expected=field.answer.map(normalizeChoice).sort();
     const actual=(Array.isArray(given)?given:[]).map(normalizeChoice).sort();
     return expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
   }
   if(field.type==="fill"&&!field.strict&&!field.flexible){const numeric=numericAnswerMatch(field.answer,given);if(numeric!==null) return numeric}
+  // Câu tự viết của quiz Cam (field.cover, vd. 0.5): đúng khi viết y câu mẫu, HOẶC câu có ≥2 từ, chứa đủ một cụm từ khoá
+  // (answer[1…]) VÀ chứa ≥ cover phần các từ chính của câu mẫu answer[0] — tránh trường hợp chỉ cần 1 từ là đúng.
+  if(field.type==="fill"&&field.flexible&&field.cover){
+    if(field.answer.some(answer=>normalize(answer)===normalize(given))||flexibleSentenceMatch(given,field.answer[0])) return true;
+    const words=semanticWords(given),model=semanticWords(field.answer[0]),keys=field.answer.slice(1);
+    if(words.length<2||!model.length) return false;
+    const keyOk=!keys.length||keys.some(key=>semanticWords(key).every(word=>words.includes(word)));
+    return keyOk&&model.filter(word=>words.includes(word)).length/model.length>=field.cover;
+  }
   if(field.type==="fill") return field.answer.some(answer=>{
     if(field.flexible) return normalize(answer)===normalize(given)||flexibleSentenceMatch(given,answer);
     return (field.strict?normalizeSentence(answer):normalize(answer))===(field.strict?normalizeSentence(given):normalize(given));
@@ -698,6 +709,14 @@ function compoundFieldMarkup(field,value,index,showResult,disabled){
   if(field.type==="draw"){
     return `<div class="compound-field drawing-field" data-field="${fieldId}"><div class="drawing-label"><strong>${label}</strong><button class="clear-drawing" type="button"${disabled}>Clear drawing</button></div><canvas class="drawing-canvas" data-field="${fieldId}" width="720" height="260" aria-label="${label}"></canvas>${result}</div>`;
   }
+  // Dạng NỐI (user 27/11, Science Cam): hình ở giữa (field.center {img,label}), các hình lựa chọn 2 bên (choiceImages),
+  // bé chạm vào mọi hình đúng → kẻ đường nối tới hình giữa. Chấm như multi (đúng và đủ).
+  if(field.type==="connect"){
+    const picked=Array.isArray(value)?value:[],half=Math.ceil(field.choices.length/2);
+    const option=(choice,i,side)=>`<label class="answer-option connect-option ${side}${picked.includes(choice)?" selected":""}"><input class="compound-choice" data-field="${fieldId}" type="checkbox" name="q-${active}-${index}-${fieldId}" value="${escapeHtml(choice)}"${picked.includes(choice)?" checked":""}${disabled}>${field.choiceImages?.[choice]?`<img class="connect-img" src="${escapeHtml(field.choiceImages[choice])}" alt="" loading="lazy">`:""}<span class="connect-text"><b>${"ABCDEFGHIJKL"[i]}</b>${escapeHtml(choice)}</span><i class="connect-dot" aria-hidden="true"></i></label>`;
+    const center=`<div class="connect-center">${field.center?.img?`<img src="${escapeHtml(field.center.img)}" alt="" loading="lazy">`:""}<strong>${escapeHtml(field.center?.label||"")}</strong></div>`;
+    return `<fieldset class="compound-field connect-field${visualClass}" data-field="${fieldId}" aria-label="${label}"><div class="compound-field-content"><strong>${label}</strong><small class="multi-select-hint">Tap every picture that matches to draw a line. Tap again to undo.</small><div class="connect-board"><svg class="connect-lines" aria-hidden="true"></svg><div class="connect-col">${field.choices.slice(0,half).map((c,i)=>option(c,i,"left")).join("")}</div>${center}<div class="connect-col">${field.choices.slice(half).map((c,i)=>option(c,half+i,"right")).join("")}</div></div>${result}</div></fieldset>`;
+  }
   const isMulti=field.type==="multi"||field.type==="multi-any"||field.type==="wordsearch";
   const selected=isMulti?(Array.isArray(value)?value:[]):[value];
   const type=isMulti?"checkbox":"radio";
@@ -705,6 +724,20 @@ function compoundFieldMarkup(field,value,index,showResult,disabled){
   const wordGrid=field.type==="wordsearch"?`<div class="word-search-grid" role="img" aria-label="Letter grid with hidden Science words">${field.grid.map(row=>row.map(letter=>`<span>${escapeHtml(letter)}</span>`).join("")).join("")}</div>`:"";
   return `<fieldset class="compound-field compound-options${field.type==="wordsearch"?" word-search-field":""}${visualClass}" data-field="${fieldId}" aria-label="${label}">${fieldImage}<div class="compound-field-content"><strong>${label}</strong>${selectionHint}${wordGrid}<div class="choice-list">${field.choices.map(choice=>`<label class="answer-option${selected.includes(choice)?" selected":""}"><input class="compound-choice" data-field="${fieldId}" type="${type}" name="q-${active}-${index}-${fieldId}" value="${escapeHtml(choice)}"${selected.includes(choice)?" checked":""}${disabled}>${field.choiceImages?.[choice]?`<img class="compound-choice-image" src="${escapeHtml(field.choiceImages[choice])}" alt="" loading="lazy">`:""}${field.choiceShapes?.[choice]?`<span class="mv-choice">${[].concat(field.choiceShapes[choice]).map(mvToken).join("")}</span>`:""}<span>${escapeHtml(choice)}</span></label>`).join("")}</div>${result}</div></fieldset>`;
 }
+
+// Kẻ đường nối từ chấm của mỗi hình đã chọn tới cạnh hình ở giữa (dạng connect).
+function drawConnectLines(board){
+  const svg=board?.querySelector(".connect-lines"),center=board?.querySelector(".connect-center");
+  if(!svg||!center) return;
+  const b=board.getBoundingClientRect(),c=center.getBoundingClientRect();
+  svg.setAttribute("width",b.width);svg.setAttribute("height",b.height);svg.setAttribute("viewBox",`0 0 ${b.width} ${b.height}`);
+  svg.innerHTML=[...board.querySelectorAll(".connect-option")].filter(option=>option.querySelector("input").checked).map(option=>{
+    const d=option.querySelector(".connect-dot").getBoundingClientRect(),x1=d.left+d.width/2-b.left,y1=d.top+d.height/2-b.top;
+    const x2=(option.classList.contains("left")?c.left:c.right)-b.left,y2=Math.min(Math.max(y1,c.top-b.top+14),c.bottom-b.top-14);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x2}" cy="${y2}" r="5"/><circle cx="${x1}" cy="${y1}" r="5"/>`;
+  }).join("");
+}
+window.addEventListener("resize",()=>document.querySelectorAll(".connect-board").forEach(drawConnectLines));
 
 function questionMarkup(item,index){
   const state=readState(active),record=state.answers[index]||{};
@@ -1070,12 +1103,14 @@ function attachQuestionEvents(){
       card.querySelectorAll(".compound-select").forEach(select=>select.addEventListener("change",event=>{event.currentTarget.classList.toggle("has-value",Boolean(event.currentTarget.value));values[event.currentTarget.dataset.field]=event.currentTarget.value;persist(values)}));
       card.querySelectorAll(".compound-choice").forEach(input=>input.addEventListener("change",event=>{
         const fieldId=event.currentTarget.dataset.field,field=item.fields.find(entry=>entry.id===fieldId),container=event.currentTarget.closest(".compound-field");
-        values[fieldId]=field.type==="multi"||field.type==="multi-any"||field.type==="wordsearch"
+        values[fieldId]=field.type==="multi"||field.type==="connect"||field.type==="multi-any"||field.type==="wordsearch"
           ? [...container.querySelectorAll('input[type="checkbox"]:checked')].map(option=>option.value)
           : container.querySelector('input[type="radio"]:checked')?.value||"";
         container.querySelectorAll(".answer-option").forEach(option=>option.classList.toggle("selected",option.querySelector("input").checked));
+        if(field.type==="connect") drawConnectLines(container.querySelector(".connect-board"));
         persist(values);
       }));
+      card.querySelectorAll(".connect-board").forEach(board=>{drawConnectLines(board);board.querySelectorAll("img").forEach(img=>img.addEventListener("load",()=>drawConnectLines(board)))});
       card.querySelectorAll(".drawing-canvas").forEach(canvas=>bindDrawingCanvas(canvas,canvas.dataset.field,values,persist,false));
       card.querySelectorAll(".tap-cell,.pick-item").forEach(button=>button.addEventListener("click",()=>{
         const fieldId=button.dataset.field,cell=Number(button.dataset.cell);

@@ -39,6 +39,13 @@
   const notes=(id,unit,lbHeading,lbItems,wbItems)=>({id,title:`Remember — Unit ${unit}`,byline:`Primary Mathematics 1 · Unit ${unit}`,mode:"notes",
     days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${lbHeading}`,items:lbItems},{date:"",heading:`Workbook · Unit ${unit}`,items:wbItems}]});
   const ref=(id,title,byline,images,text)=>({id,title,byline,mode:"reference",images,text});
+  // ── "New words" (spec mục 7, 27/11): bé tự gõ chữ. Gợi ý chữ cái đầu + số ô, vd "(f _ _ _ _ _ _)". Không dùng strict.
+  const H=w=>"("+w.split(" ").map(x=>[...x].map((c,i)=>i===0||!/[a-z]/i.test(c)?c:"_").join(" ")).join("   ")+")";
+  const word=(id,label,w,icon,alts=[])=>({...fill(id,`${label} ${H(w)}`,w,icon),answer:[w,...alts]});
+  const order=(id,words,sentence,alts=[])=>({...fill(id,`Put the words in order: ${words}`,sentence,"🧩"),answer:[sentence,...alts]});
+  const sentence=(id,label,text,keys,icon="✍️")=>({...fill(id,label,text,icon),flexible:true,answer:[text,...keys]});
+  const nw=(title,text,fields,explain)=>math(`New words · ${title}`,text,fields,explain);
+  const GLOSS="Learner's Book Key words and Glossary (pages 242–261)";
 
   // ═════════ UNIT 9 · Numbers to 20 ═════════ (LB tr. 118–137 · WB tr. 105–124)
   // Ghi chú: bi trong đĩa (LB 128 Q4) chồng lên nhau, không đếm chắc được → chỉ hỏi số sticker. Bướm/chuồn chuồn (LB 131, WB 115), thỏ/cà rốt (WB 114), vợt (WB 117) quá dày → bỏ.
@@ -123,12 +130,35 @@
       vis(fill("lolcount","10 lollipops (red) and 12 children (blue). How many children do not get a lollipop?","2","🍭"),V.counters([["red",10],["blue",12]],12))
     ],"12 = 10 and 2. 14 = 10 and 4. 14 is greater than 11. 12 children − 10 lollipops = 2 children without a lollipop.")
   ];
+  // New words Unit 9: số ↔ chữ 11–20 (LB 119–122) + định nghĩa Glossary (teen numbers, digit, even, odd, counting on)
+  const NW9=[
+    nw("Numbers 11 to 20","Learner's Book pages 119–122 · Say each number. Write the word.",[
+      word("w11","Write 11 in words.","eleven","🔢"),
+      word("w13","Write 13 in words.","thirteen","🔢"),
+      word("w15","Write 15 in words. 15 sounds like fif and teen.","fifteen","🔢"),
+      word("w20","Write 20 in words.","twenty","🔢"),
+      vis(word("w14","How many counters? Write the number in words.","fourteen"),V.ten2(14,"red")),
+      vis(word("w18","How many counters? Write the number in words.","eighteen"),V.ten2(18,"blue")),
+      fill("n17","Write the number: seventeen","17","🔢"),
+      fill("n19","Write the number: nineteen","19","🔢")
+    ],"eleven (11) · thirteen (13) · fifteen (15) · twenty (20) · fourteen (14) · eighteen (18) · seventeen = 17 · nineteen = 19."),
+    nw("Key words",`${GLOSS} and Learner's Book pages 120, 127.`,[
+      word("teen","___: the numbers 11, 12, 13, 14, 15, 16, 17, 18, 19","teen numbers","📖"),
+      word("digit","0, 1, 2, 3, 4, 5, 6, 7, 8, 9 are all ___s.","digit","📖",["digits"]),
+      word("even","When a number of objects can be grouped in twos, that number is an ___ number.","even","📖"),
+      word("odd","One more or one fewer than an even number — 1, 3, 5, 7 and 9 are ___ numbers.","odd","📖"),
+      word("con","___: counting forwards from any number — 12, 13, 14, 15","counting on","📖"),
+      order("ord","than / 15 / greater / 13 / is","15 is greater than 13"),
+      sentence("sen","Write a sentence about 20. Use the words two tens.","20 is the name for two tens.",["20 two tens","twenty two tens"])
+    ],"teen numbers · digit · even · odd · counting on. “15 is greater than 13.” “20 is the name for two tens.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u9",title:"Unit 9 · Numbers to 20",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 9 · Learner's Book pp. 118–137 · Workbook pp. 105–124",
-      groups:groupsOf([["Getting started","Unit 9",1],["9.1 Counting to 20","Teen numbers, place value cards, number words",3],["9.2 Counting, comparing, ordering and estimating","Learner's Book",3],["9.3 Number patterns","Odd and even, count in twos and tens",2],["Check your progress and Project 3","Counting fish",2],["Workbook","Exercises 9.1–9.3",4],["New question types","Ten-frames to 20",2]]),
-      questions:U9,
+      groups:groupsOf([["Getting started","Unit 9",1],["9.1 Counting to 20","Teen numbers, place value cards, number words",3],["9.2 Counting, comparing, ordering and estimating","Learner's Book",3],["9.3 Number patterns","Odd and even, count in twos and tens",2],["Check your progress and Project 3","Counting fish",2],["Workbook","Exercises 9.1–9.3",4],["New question types","Ten-frames to 20",2],["New words","Type the words",NW9.length]]),
+      questions:[...U9,...NW9],
       readings:[
         notes("notes-cam-s1-ma-u9",9,"Numbers to 20",[
+          "New words: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty; teen numbers, digit, even, odd, counting on.",
           "teen numbers: 11 to 19 are made up of a ten and some ones. 17 = 10 + 7.",
           "20: 20 is the name for two tens.",
           "place value cards: the 10 card and the 7 card together make 17. There is no card for 0.",
@@ -225,12 +255,35 @@
       vis(fill("rowsq","Colour the squares blue. How many squares are in this row?","5","🟦"),V.row(["square","circle","square","triangle","square","square","square"]))
     ],"The pattern unit is ▽ △ △, so after ▽ △ comes △. The row has 5 squares, 1 circle and 1 triangle.")
   ];
+  // New words Unit 10: tên hình theo ảnh sách (ảnh không in chữ) + hình vẽ code; định nghĩa Glossary
+  const NW10=[
+    nw("Shapes","Learner's Book page 138 and Workbook page 125 · What is it? Write the word.",[
+      pic(word("cube","What is it? Write the word.","cube","🧊"),IMG("u10-gs-cube")),
+      pic(word("cyl","What is it? Write the word.","cylinder","🥫"),IMG("u10-gs-cylinder")),
+      pic(word("sph","What is it? Write the word.","sphere","⚪"),IMG("u10-wb-dot-sphere")),
+      pic(word("pyr","What is it? Write the word.","pyramid","🔺"),IMG("u10-wb-dot-pyramid")),
+      pic(word("cub","What is it? Write the word.","cuboid","📦"),IMG("u10-wb-dot-cuboid")),
+      vis(word("tri","What is it? Write the word.","triangle"),V.row(["triangle:blue"])),
+      vis(word("cir","What is it? Write the word.","circle"),V.row(["circle:yellow"]))
+    ],"cube · cylinder · sphere · pyramid · cuboid · triangle · circle."),
+    nw("Key words",`${GLOSS} and Learner's Book pages 140, 141.`,[
+      word("hex","___: a 6-sided shape","hexagon","📖"),
+      word("pent","___: a shape with 5 sides","pentagon","📖"),
+      word("face","___: a flat surface on a 3D shape","face","📖"),
+      word("edge","___: where two surfaces meet","edge","📖"),
+      word("rot","___: to turn around a fixed point","rotate","📖"),
+      word("rect","___: a 2D shape with 4 sides, the opposite sides are equal in length","rectangle","📖"),
+      order("ord","a 3D shape / with 6 faces / A cube / is","A cube is a 3D shape with 6 faces"),
+      pic(sentence("sen","Look at the sphere. Write a sentence about it. Use the word curved.","The sphere has a curved surface.",["sphere curved"]),IMG("u10-wb-dot-sphere"))
+    ],"hexagon · pentagon · face · edge · rotate · rectangle. “A cube is a 3D shape with 6 faces.” “The sphere has a curved surface.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u10",title:"Unit 10 · Geometry 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 10 · Learner's Book pp. 138–155 · Workbook pp. 125–143",
-      groups:groupsOf([["Getting started","Unit 10",1],["10.1 3D shapes","Faces, edges, What shape am I?",2],["10.2 2D shapes","Triangles, pentagon, hexagon, 2D or 3D",2],["Check your progress and Project 4","Which one doesn't belong?",2],["Workbook","Exercises 10.1–10.2",2],["New question types","Tables and patterns",2]]),
-      questions:U10,
+      groups:groupsOf([["Getting started","Unit 10",1],["10.1 3D shapes","Faces, edges, What shape am I?",2],["10.2 2D shapes","Triangles, pentagon, hexagon, 2D or 3D",2],["Check your progress and Project 4","Which one doesn't belong?",2],["Workbook","Exercises 10.1–10.2",2],["New question types","Tables and patterns",2],["New words","Type the words",NW10.length]]),
+      questions:[...U10,...NW10],
       readings:[
         notes("notes-cam-s1-ma-u10",10,"Geometry (2)",[
+          "New words: cube, cylinder, sphere, pyramid, cuboid, triangle, circle, hexagon, pentagon, rectangle, face, edge, rotate.",
           "2D shapes: 2D shapes have straight or curved lines. A 2D shape is flat.",
           "3D shapes: 3D shapes are solid objects. We can see length, height and width. A 3D shape has depth.",
           "cube: a 3D shape with 6 faces. Each face is a square. All the edges of a cube are the same length.",
@@ -317,12 +370,33 @@
       vis(fill("cnt12","12 balls are halved into two equal groups. How many balls are in each group?","6"),V.counters([["blue",6],["blue",6]],6))
     ],"Half of 18 is 9. Half of 14 is 7. Half of 10 is 5. Half of 16 is 8. Half of 12 is 6: 6 + 6 = 12.")
   ];
+  // New words Unit 11: Key words 11.1 (equal, half, halve, the same) + Glossary; half of → chữ số
+  const NW11=[
+    nw("Key words",`${GLOSS} · Key words: equal, half, halve, the same.`,[
+      word("half","___: one of two equal parts","half","📖"),
+      word("halve","___: to cut a whole into two equal parts","halve","📖"),
+      word("whole","___: all the parts of something","whole","📖"),
+      word("equal","The same as — these glasses contain an ___ amount of juice.","equal","📖"),
+      word("frac","___: a part of a whole","fraction","📖"),
+      word("part","___: a piece of a whole","part","📖")
+    ],"half · halve · whole · equal · fraction · part."),
+    nw("Halves and numbers","Learner's Book page 158 and Workbook pages 145–146 · Write the numbers in words.",[
+      vis(word("h10","Half of 10 is ___. Write the number in words.","five"),V.ten(10,"green")),
+      vis(word("h16","Half of 16 is ___. Write the number in words.","eight"),V.ten2(16,"yellow")),
+      word("h20","Half of 20 is ___. Write the number in words.","ten","½"),
+      word("w18","Write 18 in words.","eighteen","🔢"),
+      word("w14","Write 14 in words.","fourteen","🔢"),
+      order("ord","10 / of / is / Half / 5","Half of 10 is 5"),
+      pic(sentence("sen","Here is ½ of a cake. Here is ½ of another cake. Do the two halves make a whole cake? Write a sentence.","No, they are halves of two different cakes.",["no different cakes","not whole cake"]),IMG("u11-cakes"))
+    ],"five · eight · ten · eighteen · fourteen. “Half of 10 is 5.” “No, they are halves of two different cakes.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u11",title:"Unit 11 · Fractions 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 11 · Learner's Book pp. 156–165 · Workbook pp. 144–155",
-      groups:groupsOf([["Getting started","Unit 11",1],["11.1 Halves","Objects, sets, numbers",3],["Check your progress and Project 5","Fair fruit",2],["Workbook","Exercise 11.1",3],["New question types","Halves on ten-frames",1]]),
-      questions:U11,
+      groups:groupsOf([["Getting started","Unit 11",1],["11.1 Halves","Objects, sets, numbers",3],["Check your progress and Project 5","Fair fruit",2],["Workbook","Exercise 11.1",3],["New question types","Halves on ten-frames",1],["New words","Type the words",NW11.length]]),
+      questions:[...U11,...NW11],
       readings:[
         notes("notes-cam-s1-ma-u11",11,"Fractions (2)",[
+          "New words: half, halve, whole, equal, fraction, part.",
           "fraction: a fraction is a part of a whole. This can be numbers or objects or sets of objects.",
           "half: when you cut something into two parts and both are the same size, each one is a half. We can write it as ½.",
           "whole: two halves of the same thing make a whole.",
@@ -406,12 +480,33 @@
       vis(fill("twoapples","How many apples will balance 20 cubes?","2"),V.ten2(20,"gray"))
     ],"7 cubes are heavier than 5 cubes. 4 + 7 = 11 cubes. Half of 10 cubes is 5. 20 cubes = 10 + 10, so 2 apples.")
   ];
+  // New words Unit 12: Glossary (heavy, light, capacity, mass, full, empty, thermometer, temperature, balance scales) + tranh
+  const NW12=[
+    nw("Key words",`${GLOSS} · Key words: capacity, empty, full, heavy, light, mass, temperature, thermometer.`,[
+      word("heavy","Weighs a lot — an elephant is ___.","heavy","📖"),
+      word("light","Weighs very little — a feather is ___.","light","📖"),
+      word("cap","___: the amount that something can hold","capacity","📖"),
+      word("mass","___: the quantity of matter in an object","mass","📖"),
+      word("full","When an object cannot hold any more — this jug is ___ of juice.","full","📖"),
+      word("empty","___: an object with nothing inside","empty","📖"),
+      word("therm","___: an instrument used to measure temperature","thermometer","📖"),
+      word("temp","___: a measured amount of heat","temperature","📖"),
+      word("bal","___: an instrument used to measure mass","balance scales","📖")
+    ],"heavy · light · capacity · mass · full · empty · thermometer · temperature · balance scales."),
+    nw("Pictures and sentences","Learner's Book pages 166, 168, 174, 176.",[
+      pic(word("eleph","Draw a ring around the heaviest animal. Write its name.","elephant","🐘"),IMG("u12-gs-animals")),
+      pic(word("ruler","What is it? We use it to measure length. Write the word.","ruler","📏"),IMG("u12-rulers")),
+      order("ord","the cube / heavier than / is / The shoe","The shoe is heavier than the cube"),
+      sentence("sen","Write a sentence about the elephant and the snake. Use the word heavier.","The elephant is heavier than the snake.",["elephant heavier snake"])
+    ],"elephant · ruler. “The shoe is heavier than the cube.” “The elephant is heavier than the snake.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u12",title:"Unit 12 · Measures 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 12 · Learner's Book pp. 166–177 · Workbook pp. 156–169",
-      groups:groupsOf([["Getting started","Unit 12",1],["12.1 Mass and capacity","Heavier, lighter, balance",2],["12.2 How do we measure?","Ruler, thermometer, measuring jug",1],["Check your progress","Unit 12",1],["Workbook","Exercises 12.1–12.2",2],["New question types","Cubes on the balance",1]]),
-      questions:U12,
+      groups:groupsOf([["Getting started","Unit 12",1],["12.1 Mass and capacity","Heavier, lighter, balance",2],["12.2 How do we measure?","Ruler, thermometer, measuring jug",1],["Check your progress","Unit 12",1],["Workbook","Exercises 12.1–12.2",2],["New question types","Cubes on the balance",1],["New words","Type the words",NW12.length]]),
+      questions:[...U12,...NW12],
       readings:[
         notes("notes-cam-s1-ma-u12",12,"Measures (2)",[
+          "New words: heavy, light, capacity, mass, full, empty, thermometer, temperature, balance scales, ruler.",
           "length: length looks at how long, short or high something is. It can also be used to measure distance.",
           "mass: mass looks at how heavy something is. The mass of an object never changes. The more mass an object has, the heavier it is.",
           "capacity: capacity looks at how much something can hold. It looks at the space inside a container.",
@@ -500,12 +595,34 @@
       vis(fill("coinrow","Design a coin worth the same as all of these 2 coins together. What is it worth?","20","🪙"),V.row(rep(["text:2"],10)))
     ],"The pattern unit is 1, 10. After 10 comes 1. Ten coins of 2: 2, 4, 6, … 20, so the new coin is worth 20.")
   ];
+  // New words Unit 13: số ↔ chữ + Key words 13.1–13.4 / Glossary (add, subtract, double, total, coin, banknote, price, value, method)
+  const NW13=[
+    nw("Numbers and calculation words",`${GLOSS} and Learner's Book pages 180–196.`,[
+      word("w17","Write 17 in words.","seventeen","🔢"),
+      fill("n12","Write the number: twelve","12","🔢"),
+      vis(word("w19","How many counters? Write the number in words.","nineteen"),V.ten2(19,"red")),
+      word("add","___: put amounts together to find how many altogether","add","📖"),
+      word("sub","___: take a number or amount from another number or amount","subtract","📖"),
+      word("dbl","___: two lots of the same amount","double","📖"),
+      word("tot","___: how many altogether","total","📖")
+    ],"seventeen · 12 · nineteen · add · subtract · double · total."),
+    nw("Money and method words",`${GLOSS} · Key words: banknote, coin, money, price, value, method.`,[
+      word("coin","___: thin metal disc used as money","coin","📖"),
+      word("note","___: paper or plastic notes used as money","banknote","📖"),
+      word("price","___: how much you need to pay to buy an item","price","📖"),
+      word("value","The amount marked on a coin or banknote is its ___.","value","📖"),
+      word("meth","___: how you do something, for example counting on using a number line","method","📖"),
+      order("ord","3 / complements to 10 / are / 7 and","7 and 3 are complements to 10"),
+      sentence("sen","There were 16 cookies on a plate. 9 were eaten. Write a sentence: how many cookies were left?","There were 7 cookies left.",["7 cookies left","seven cookies left"])
+    ],"coin · banknote · price · value · method. “7 and 3 are complements to 10.” 16 − 9 = 7: “There were 7 cookies left.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u13",title:"Unit 13 · Working with numbers to 20",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 13 · Learner's Book pp. 178–202 · Workbook pp. 170–188",
-      groups:groupsOf([["Getting started","Unit 13",1],["13.1 Addition by counting on","Number line, complements to 10",1],["13.2 Subtraction by counting back","Decompose, difference",1],["13.3 Using the number line","Word problems",1],["13.4 Money","Coins and value",1],["Check your progress","Unit 13",1],["Workbook","Exercises 13.1–13.4",2],["New question types","Doubles, ten-frames, coin patterns",2]]),
-      questions:U13,
+      groups:groupsOf([["Getting started","Unit 13",1],["13.1 Addition by counting on","Number line, complements to 10",1],["13.2 Subtraction by counting back","Decompose, difference",1],["13.3 Using the number line","Word problems",1],["13.4 Money","Coins and value",1],["Check your progress","Unit 13",1],["Workbook","Exercises 13.1–13.4",2],["New question types","Doubles, ten-frames, coin patterns",2],["New words","Type the words",NW13.length]]),
+      questions:[...U13,...NW13],
       readings:[
         notes("notes-cam-s1-ma-u13",13,"Working with numbers to 20",[
+          "New words: add, subtract, double, total, coin, banknote, price, value, method.",
           "counting on: if you have 9 marbles and win 4, count on 4 from 9 to see that you have 13.",
           "Method 1: draw a ring around 11. Count on 6: 12, 13, 14, 15, 16, 17. 11 + 6 = 17.",
           "Method 2: draw 1 jump. Drawing one jump is quicker than drawing 7 jumps! 12 + 7 = 19.",
@@ -605,12 +722,33 @@
       vis(fill("colall","2 children like yellow, 5 like red, 6 like blue and 3 like green. How many children are there altogether?","16","🎨"),COLOURS)
     ],"Breakfast 9, lunch 5, dinner 7: 4 more chose breakfast than lunch. 2 + 5 + 6 + 3 = 16 children.")
   ];
+  // New words Unit 14: Key words 14.1–14.2 / Glossary + đọc biểu đồ màu (COLOURS)
+  const NW14=[
+    nw("Key words",`${GLOSS} · Key words: Carroll diagram, data, label, pictogram, title, block graph, list, table.`,[
+      word("picto","___: a graph that is made using pictures, each picture represents the same amount of something","pictogram","📖"),
+      word("block","___: a graph that is made using blocks, each block represents the same amount of something","block graph","📖"),
+      word("title","___: the name of a graph, chart, diagram or book","title","📖"),
+      word("table","___: an arrangement of facts and numbers in rows or blocks","table","📖"),
+      word("list","___: more than one object written in an order","list","📖"),
+      word("carroll","___: a diagram that sorts objects into two groups","Carroll diagram","📖"),
+      word("label","___: writing showing what something is","label","📖"),
+      word("sort","___: to arrange a group in a special way","sort","📖")
+    ],"pictogram · block graph · title · table · list · Carroll diagram · label · sort."),
+    nw("Read the graph","Workbook pages 189, 202 and Learner's Book page 219.",[
+      vis(word("most","Which colour do most children like? Write the colour.","blue"),COLOURS),
+      vis(word("fewest","Which colour do the fewest children like? Write the colour.","yellow"),COLOURS),
+      vis(word("six","How many children like blue? Write the number in words.","six"),COLOURS),
+      order("ord","than ducks / more / There are / chickens","There are more chickens than ducks"),
+      pic(sentence("sen","Look at the sock pictogram. Write a sentence about the white socks. Use the word most.","White was the most popular colour of socks.",["white most"]),IMG("u14-cyp-socks"))
+    ],"blue · yellow · six. “There are more chickens than ducks.” “White was the most popular colour of socks.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u14",title:"Unit 14 · Statistics 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 14 · Learner's Book pp. 203–220 · Workbook pp. 189–207",
-      groups:groupsOf([["Getting started","Unit 14",1],["14.1 Venn diagrams, Carroll diagrams and pictograms","Learner's Book",2],["14.2 Lists, tables and block graphs","Learner's Book",2],["Check your progress","Unit 14",1],["Workbook","Exercises 14.1–14.2",2],["New question types","Pictograms",2]]),
-      questions:U14,
+      groups:groupsOf([["Getting started","Unit 14",1],["14.1 Venn diagrams, Carroll diagrams and pictograms","Learner's Book",2],["14.2 Lists, tables and block graphs","Learner's Book",2],["Check your progress","Unit 14",1],["Workbook","Exercises 14.1–14.2",2],["New question types","Pictograms",2],["New words","Type the words",NW14.length]]),
+      questions:[...U14,...NW14],
       readings:[
         notes("notes-cam-s1-ma-u14",14,"Statistics (2)",[
+          "New words: pictogram, block graph, title, table, list, Carroll diagram, label, sort.",
           "pictogram: a pictogram is a chart that uses pictures to show data. Pictograms use columns or rows of pictures to show the numbers involved.",
           "title: a pictogram must have a title to show what each picture means.",
           "Carroll diagram: a Carroll diagram is used to organise data using a set of rules. Example: has legs and arms / does not have legs and arms.",
@@ -699,12 +837,35 @@
       vis(select("tabmonth","Complete the table.",MONTHS,"May","🗓️"),V.table(["last month","this month","next month"],[["?","June","July"]]))
     ],"Monday, Tuesday, Wednesday, Thursday, Friday. July, August, September, October. Today Friday: yesterday Thursday. This month June: last month May.")
   ];
+  // New words Unit 15: o'clock / half past theo đồng hồ sách + Key words (month, tomorrow, year, yesterday) + Glossary
+  const NW15=[
+    nw("Clocks",`${GLOSS} and Learner's Book page 224.`,[
+      pic(word("oc","What time is it? It is 12 ___.","o'clock","🕛",["oclock","o clock"]),IMG("u15-clock-a")),
+      pic(word("hp","This clock has one hand. It is ___ 4.","half past","🕓"),IMG("u15-onehand-a")),
+      word("hour","___: 60 minutes","hour","📖"),
+      word("min","___: a short amount of time","minute","📖"),
+      word("clock","___: an object that shows the time","clock","📖"),
+      word("hands","A clock has two ___ which show the time, an hour hand and a minute hand.","hands","📖")
+    ],"o'clock · half past · hour · minute · clock · hands."),
+    nw("Days and months",`${GLOSS} · Key words: month, tomorrow, year, yesterday.`,[
+      word("month","___: one of the 12 parts of the year","month","📖"),
+      word("week","___: seven days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday","week","📖"),
+      word("year","___: 12 months","year","📖"),
+      word("yest","___: the day before today","yesterday","📖"),
+      word("tom","___: the day following today","tomorrow","📖"),
+      word("tue","Today is Monday. Tomorrow is ___.","Tuesday","📅"),
+      word("may","It is April. The next month is ___.","May","🗓️"),
+      order("ord","May / will be / The next month","The next month will be May"),
+      sentence("sen","Today is Friday. Write a sentence about tomorrow.","Tomorrow will be Saturday.",["tomorrow Saturday"])
+    ],"month · week · year · yesterday · tomorrow · Tuesday · May. “The next month will be May.” “Tomorrow will be Saturday.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u15",title:"Unit 15 · Time 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 15 · Learner's Book pp. 221–229 · Workbook pp. 208–215",
-      groups:groupsOf([["Getting started","Unit 15",1],["15.1 Time","Clocks, days of the week, months of the year",3],["Check your progress","Unit 15",1],["Workbook","Exercise 15.1",2],["New question types","Days and months in order",1]]),
-      questions:U15,
+      groups:groupsOf([["Getting started","Unit 15",1],["15.1 Time","Clocks, days of the week, months of the year",3],["Check your progress","Unit 15",1],["Workbook","Exercise 15.1",2],["New question types","Days and months in order",1],["New words","Type the words",NW15.length]]),
+      questions:[...U15,...NW15],
       readings:[
         notes("notes-cam-s1-ma-u15",15,"Time (2)",[
+          "New words: o'clock, half past, hour, minute, clock, hands, week, month, year, yesterday, tomorrow.",
           "Clocks: look more closely at the position of the hands on a clock. Many years ago, clocks only had one hand.",
           "o'clock: the long hand points to 12. half past: the long hand points to 6.",
           "one hand: when there is only one hand, it is an hour hand. The hand is halfway between the 7 and the 8: half past 7.",
@@ -783,12 +944,33 @@
       vis(select("rule16b","Above black is white. Right of white is red. Above yellow is grey. What colour is the square marked “?”",["grey","white","red","yellow"],"grey"),V.table(["left","middle","right"],[["?","white","red"],["yellow","black",""],["red","green",""]]))
     ],"The pattern unit is red square, blue triangle, yellow triangle; a red square comes next. Above red is yellow; above yellow is grey.")
   ];
+  // New words Unit 16: Key words 16.1 (above, below, between, left, next to, pattern, position, right, sequence) + Glossary
+  const NW16=[
+    nw("Position words",`${GLOSS} and Learner's Book page 236.`,[
+      word("above","Over the top of something else — the chicken is ___ the box.","above","📖"),
+      pic(word("below","The green square is ___ the red square.","below","⬇️"),IMG("u16-q5-squares")),
+      word("betw","In the middle — the chicken is ___ the boxes.","between","📖"),
+      word("next","Beside — the chicken is ___ the box.","next to","📖"),
+      word("left","The shoe is to the ___ of the duck.","left","📖"),
+      word("right","The duck is to the ___ of the shoe.","right","📖")
+    ],"above · below · between · next to · left · right."),
+    nw("Pattern and order words",`${GLOSS} and Learner's Book pages 230–232.`,[
+      word("seq","___: a list of objects or numbers in a special order","sequence","📖"),
+      word("pat","___: a regular arrangement, often repeated","pattern","📖"),
+      word("pos","___: where something is","position","📖"),
+      word("ordn","___: numbers that tell the position of things: 1st, 2nd, 3rd, 4th, 5th, 6th, 7th, 8th, 9th, 10th","ordinal","📖"),
+      pic(word("sixth","Where is the elephant in the queue? Write the word.","sixth","🐘",["6th"]),IMG("u16-queue")),
+      order("ord","a sequence / is / of numbers / 1, 2, 3, 4, 5","1, 2, 3, 4, 5 is a sequence of numbers"),
+      pic(sentence("sen","Where is the bird? Write a sentence.","The bird is between the flower and the house.",["bird between flower house"]),IMG("u16-wb-house"))
+    ],"sequence · pattern · position · ordinal · sixth. “1, 2, 3, 4, 5 is a sequence of numbers.” “The bird is between the flower and the house.”")
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u16",title:"Unit 16 · Position, direction and patterns",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 16 · Learner's Book pp. 230–241 · Workbook pp. 216–227",
-      groups:groupsOf([["Getting started","Unit 16",1],["16.1 Position, direction and patterns","Learner's Book",4],["Project 6","Finding drawers",1],["Workbook","Exercise 16.1",2],["New question types","Patterns and rules",1]]),
-      questions:U16,
+      groups:groupsOf([["Getting started","Unit 16",1],["16.1 Position, direction and patterns","Learner's Book",4],["Project 6","Finding drawers",1],["Workbook","Exercise 16.1",2],["New question types","Patterns and rules",1],["New words","Type the words",NW16.length]]),
+      questions:[...U16,...NW16],
       readings:[
         notes("notes-cam-s1-ma-u16",16,"Position, direction and patterns",[
+          "New words: above, below, between, next to, left, right, sequence, pattern, position, ordinal.",
           "sequence: a sequence is a list of objects or numbers that are in a special order. This order could be going forwards or backwards.",
           "Example: 1, 2, 3, 4, 5 is a sequence of numbers. So is 5, 4, 3, 2, 1.",
           "rule: a sequence has a rule. Sometimes it can have two rules.",

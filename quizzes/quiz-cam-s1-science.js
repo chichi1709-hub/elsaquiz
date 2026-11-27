@@ -24,6 +24,13 @@
   const remember=(id,unit,title,lb,wb)=>({id,title:`Remember — Unit ${unit}`,byline:`Primary Science 1 · Unit ${unit} · ${title}`,mode:"notes",
     days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${title}`,items:lb},{date:"",heading:`Workbook · Unit ${unit}`,items:wb}]});
   const LN=["living","non-living"];
+  // Bổ sung 27/11: câu NỐI (connect), ô gõ chữ có gợi ý, câu viết tự do chấm theo từ khoá.
+  const connect=(id,label,center,items,answer)=>({id,label,type:"connect",center,choices:items.map(([name])=>name),choiceImages:Object.fromEntries(items),answer});
+  const hint=w=>"("+w.split(" ").map(x=>x[0]+" _".repeat(x.length-1)).join("   ")+")";
+  const word=(id,label,answers,icon)=>({id,label:`${label} ${hint(answers[0])}`,type:"fill",answer:answers,icon});
+  const order=(id,words,answers,icon)=>({id,label:`Put the words in order: ${words}`,type:"fill",answer:answers,icon});
+  const flex=(id,label,sample,keys,icon)=>({id,label,type:"fill",answer:[sample,...keys],flexible:true,icon});
+  const C=(name,img)=>[name,IMG(img)];
 
   // ───────── UNIT 1 · LIVING THINGS ───────── (LB tr. 2–19, WB tr. 2–14)
   // Ghi chú: Check your progress câu 3 có ảnh cây màu đỏ (không rõ cần gì) → chỉ dùng ảnh cánh đồng ngô khô.
@@ -113,11 +120,47 @@
       pic(choice("alive","Look at the picture. What is alive?",["the plant","the rocks"],"the plant","🌱"),IMG("u01-cyp-plant")),
       pic(choice("field","What do these plants need?",["water","a box","more rocks"],"water","🌾"),IMG("u01-cyp-field")),
       pic(multi("amy","Help Amy. What do the seeds need to grow? Choose 2.",["water","light","a dark box","toys"],["water","light"],"🌻"),IMG("u01-amy"))
-    ],"The plant is alive; the rocks are not alive. The dry plants need water. Seeds need water and light to grow.")
+    ],"The plant is alive; the rocks are not alive. The dry plants need water. Seeds need water and light to grow."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Living or non-living?","Learner's Book pages 2–4 and Workbook page 3",[
+      connect("c-living","Connect “Living” to all the living things.",{img:IMG("c01-living"),label:"Living"},
+        [C("Lion","c01-lion"),C("Sun","c01-sun"),C("Tree","c01-tree"),C("Water","c01-water"),C("Butterfly","c01-butterfly"),C("Chair","c01-chair")],["Lion","Tree","Butterfly"]),
+      choice("odd","Odd one out: lion · tree · butterfly · chair. Which one is NOT alive?",["chair","lion","tree","butterfly"],"chair","🔎"),
+      choice("watermove","Water moves. Is water alive?",["No. Water moves but it is not alive.","Yes, because it moves."],"No. Water moves but it is not alive.","💧"),
+      choice("teddy","Zara's teddy is in the non-living group. Which reason is right?",["It does not grow, need food or make waste.","It is too small to be alive.","It is brown."],"It does not grow, need food or make waste.","🧸")
+    ],"Living: the lion, the tree and the butterfly. The Sun, water and the chair are non-living. Living things grow, need food, make waste, use air and reproduce. Water moves but it is not alive."),
+    sci("Think deeper · What do plants need?","Learner's Book pages 9–19 and Workbook pages 6–14",[
+      connect("c-plant","Connect the plant to all the things it needs to grow well.",{img:IMG("u01-tomato-plant"),label:"Plant"},
+        [C("Sun","c01-sun"),C("Watering can","c01-watering-can"),C("Teddy","c01-teddy"),C("Book","c01-book"),C("Chair","c01-chair")],["Sun","Watering can"]),
+      pic(choice("nolight","Marcus covers one plant with a box. Predict: what will the plant with no light look like?",["It will have small, yellow leaves.","It will have big, green leaves.","It will grow flowers."],"It will have small, yellow leaves.","📦"),IMG("u01-box-test")),
+      pic(choice("bag","Zara puts a plastic bag around the leaves of one plant and waters the roots. Why the bag?",["So the water can only get to the roots.","To keep the plant warm.","So the plant cannot grow."],"So the water can only get to the roots.","🛍️"),IMG("u01-zara-water")),
+      pic(choice("day4","Read the table. Day 4 had rain. What does the plant look like on day 4?",["healthy, with flowers","dry and drooping"],"healthy, with flowers","🌧️"),IMG("u01-wb-rain-table")),
+      choice("rootfirst","There is a root and a stem in each picture of the growing plant because:",["the roots grow first, then the stem.","you can't draw a picture without them."],"the roots grow first, then the stem.","🌱"),
+      choice("toomuch","Fix the wrong sentence: “Plants can never have too much water.”",["If plants have too much water they can die.","Plants need water every minute."],"If plants have too much water they can die.","✏️"),
+      choice("wash","Safety: what must you do after touching plants?",["Wash your hands.","Eat a leaf.","Put the plant in a box."],"Wash your hands.","🧼")
+    ],"Plants need light (Sun) and water (watering can). A plant with no light gets small, yellow leaves. The bag keeps the water off the leaves, so only the roots get water. With rain the plant is healthy. Roots grow first. Too much water can kill a plant. Wash your hands after touching plants."),
+    sci("New words · Living things","Read the clue. Type the word. Glossary, Learner's Book pages 145–152.",[
+      word("w-leaf","part of a plant which makes food",["leaf","leaves"],"🍃"),
+      word("w-flower","part of a plant which makes fruit and seeds",["flower","flowers"],"🌸"),
+      word("w-root","the part of a plant that grows down into the soil",["root","roots"],"🌱"),
+      word("w-stem","Leaves and flowers grow from the plant ___.",["stem"],"🌿"),
+      word("w-seeds","what plants grow from",["seeds","seed"],"🌰"),
+      word("w-plant","a living thing that can make its own food",["plant"],"🪴"),
+      word("w-animal","a living thing that eats other living things",["animal"],"🦁"),
+      word("w-predict","when we say what we think will happen",["predict"],"🔮"),
+      pic(word("p-lion","What is it? Is it a plant or an animal? Write the word.",["animal","lion"],"❓"),IMG("c01-lion")),
+      pic(word("p-tree","What is it? Is it a plant or an animal? Write the word.",["plant","tree"],"❓"),IMG("c01-tree"))
+    ],"leaf · flower · root · stem · seeds · plant · animal · predict. The lion is an animal; the tree is a plant."),
+    sci("New words · Sentences","Learner's Book pages 3, 11 and 13: write the book's sentences.",[
+      order("o-food","food / make / Plants / own / their",["Plants make their own food"],"🧩"),
+      order("o-need","need / living / All / food / things",["All living things need food"],"🧩"),
+      flex("f-water","Write a sentence: what do plants need? Use the word water.","Plants need water.",["water"],"✍️"),
+      pic(flex("f-cave","Write a sentence: why can't plants grow in the cave? Use the word light.","There is no light.",["light"],"✍️"),IMG("u01-cave"))
+    ],"Plants make their own food. All living things need food. Plants need water. Plants can't grow in the cave because there is no light.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u1",title:"Unit 1 · Living things",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 1 · Learner's Book pp. 2–19 · Workbook pp. 2–14",scoreByField:true,
-      groups:groupsOf([["Animals and plants alive!","Topic 1.1 · living and non-living",5],["Parts of a plant","Topic 1.2 · flower, leaf, stem, root",3],["Plants and light","Topic 1.3 · light and dark",3],["Plants need water","Topic 1.4 · predict and record",3],["Project and Check your progress","Gardens and gardeners · Unit 1 review",2]]),
+      groups:groupsOf([["Animals and plants alive!","Topic 1.1 · living and non-living",5],["Parts of a plant","Topic 1.2 · flower, leaf, stem, root",3],["Plants and light","Topic 1.3 · light and dark",3],["Plants need water","Topic 1.4 · predict and record",3],["Project and Check your progress","Gardens and gardeners · Unit 1 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U1,
       readings:[
         remember("notes-cam-s1-sc-u1",1,"Living things",[
@@ -237,11 +280,44 @@
       pic(select("cyp-left","Which words go with the LEFT picture (the boy stands by the door)?",["far away · quieter","near · louder"],"far away · quieter","⬅️"),IMG("u02-cyp-near-far")),
       pic(select("cyp-right","Which words go with the RIGHT picture (the boy stands next to the piano)?",["near · louder","far away · quieter"],"near · louder","➡️"),IMG("u02-cyp-near-far")),
       pic(choice("ben","Ben can't hear the music. What can he do?",["Move near to the radio.","Cover his ears.","Move far away from the radio."],"Move near to the radio.","🎶"),IMG("u02-cyp-ben"))
-    ],"Sound sources: car, trumpet, TV, phone, aeroplane. Very loud sounds can damage your ears. Far away: quieter; near: louder. Ben can move near to the sound source (or hold his hand by his ear).")
+    ],"Sound sources: car, trumpet, TV, phone, aeroplane. Very loud sounds can damage your ears. Far away: quieter; near: louder. Ben can move near to the sound source (or hold his hand by his ear)."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Sound sources and loud sounds","Learner's Book pages 21–31 and Workbook pages 18–20",[
+      connect("c-sources","Connect the ear to all the sound sources.",{img:IMG("c02-ear"),label:"Ear"},
+        [C("Car","c02-car"),C("Flower","c02-flower"),C("Book","c02-book"),C("Trumpet","c02-trumpet"),C("TV","c02-tv"),C("Fruit","c02-fruit"),C("Painting","c02-painting"),C("Phone","c02-phone")],["Car","Trumpet","TV","Phone"]),
+      connect("c-loud","Connect “Loud sounds” to all the things that make a loud sound.",{img:IMG("c02-speakers"),label:"Loud sounds"},
+        [C("Lion","c02-lion"),C("Mouse","c02-mouse"),C("Volcano","c02-volcano"),C("Train","c02-train"),C("Curtains","c02-curtains"),C("Dripping tap","c02-tap"),C("Bulldozer","c02-bulldozer"),C("Ant","c02-ant")],["Lion","Volcano","Train","Bulldozer"]),
+      choice("noelec","Which sound source does NOT use electricity?",["the trumpet","the TV","the mobile phone"],"the trumpet","🎺"),
+      choice("blind","Find that sound! Why does Zara wear a blindfold?",["So she must use her sense of hearing, not her eyes.","So the sound is louder.","So she can sleep."],"So she must use her sense of hearing, not her eyes.","🙈")
+    ],"Sound sources: the car, trumpet, TV and phone. Loud: the lion, volcano, train and bulldozer; quiet: the mouse, curtains, dripping tap and ant. A trumpet needs no electricity. With a blindfold Zara can only use her hearing."),
+    sci("Think deeper · Hearing and sound moving","Learner's Book pages 28–35",[
+      pic(choice("tableread","Read Arun's table. He predicted the clock ‘will be louder’. Was his prediction right?",["Yes. The tick is under ‘It was louder’.","No. It was the same."],"Yes. The tick is under ‘It was louder’.","📋"),IMG("u02-ears-table")),
+      choice("bigears","Why do big ears (or a hand by your ear) help you hear quiet sounds?",["They help you hear more sound.","They stop all the sound.","They make the sound source move."],"They help you hear more sound.","👂"),
+      pic(choice("closer","Sofia is bringing the sound source closer to Arun. How does the sound change?",["It gets louder.","It gets quieter.","It stays the same."],"It gets louder.","🔊"),IMG("u02-near-far")),
+      choice("fixfar","Fix the wrong sentence: “When you are far away from a sound source the sound is louder.”",["When you are far away from a sound source the sound is quieter.","When you are far away there is no sound source."],"When you are far away from a sound source the sound is quieter.","✏️"),
+      choice("stick","Why should you not stick things into your ears?",["It can hurt or damage your ears.","It makes sounds louder.","It keeps your ears clean."],"It can hurt or damage your ears.","⚠️")
+    ],"The tick is under ‘It was louder’, so Arun was right. Big ears and a hand by your ear help you hear more sound. Near a sound source the sound is louder; far away it is quieter. Don't stick things into your ears."),
+    sci("New words · Sound","Read the clue. Type the word. Glossary, Learner's Book pages 145–152.",[
+      word("w-sound","something you hear",["sound"],"🔉"),
+      word("w-source","a place where something starts",["source"],"📍"),
+      word("w-ears","our organs with which we hear things",["ears","ear"],"👂"),
+      word("w-loud","a big sound",["loud"],"📢"),
+      word("w-quiet","less sound",["quiet"],"🤫"),
+      word("w-instrument","something we use to make music",["instrument"],"🎸"),
+      word("w-near","a short distance away (not far away)",["near"],"📏"),
+      word("w-results","what we found out",["results","result"],"📋"),
+      pic(word("p-ear","What is it? Write the word.",["ear","ears"],"❓"),IMG("c02-ear")),
+      pic(word("p-trumpet","What musical instrument is it? Write the word.",["trumpet"],"❓"),IMG("c02-trumpet"))
+    ],"sound · source · ears · loud · quiet · instrument · near · results · ear · trumpet."),
+    sci("New words · Sentences","Learner's Book pages 21 and 27: write the book's sentences.",[
+      order("o-hear","hear / We / sounds / our / with / ears",["We hear sounds with our ears"],"🧩"),
+      order("o-damage","can / damage / Very / sounds / your / loud / ears",["Very loud sounds can damage your ears"],"🧩"),
+      flex("f-safe","Write a sentence: how can you keep your ears safe? Use the word loud.","Do not listen to very loud sounds.",["loud"],"✍️")
+    ],"We hear sounds with our ears. Very loud sounds can damage your ears. Do not listen to very loud sounds.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u2",title:"Unit 2 · Sound",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 2 · Learner's Book pp. 20–40 · Workbook pp. 15–22",scoreByField:true,
-      groups:groupsOf([["Sound sources","Topic 2.1 · sources, electricity, results",4],["Loud and quiet","Topic 2.2 · hearing, big ears, ear care",7],["Sound moves","Topic 2.3 · near and far, keep safe",3],["Project and Check your progress","Musical instruments · Unit 2 review",2]]),
+      groups:groupsOf([["Sound sources","Topic 2.1 · sources, electricity, results",4],["Loud and quiet","Topic 2.2 · hearing, big ears, ear care",7],["Sound moves","Topic 2.3 · near and far, keep safe",3],["Project and Check your progress","Musical instruments · Unit 2 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U2,
       readings:[
         remember("notes-cam-s1-sc-u2",2,"Sound",[
@@ -363,11 +439,45 @@
       pic(select("cyp-ball","Which of these has been stretched, compressed, twisted and bent? The football has been ___.",["stretched","compressed","twisted","bent"],"compressed","⚽"),IMG("u03-cyp-shapes")),
       pic(select("cyp-hanger","The wire coat hanger has been ___.",["stretched","compressed","twisted","bent"],"bent","🪝"),IMG("u03-cyp-shapes")),
       pic(choice("cyp-band","Look at these rubber bands. Which rubber band has stretched the longest?",["B","A","C"],"B","📏"),IMG("u03-cyp-bands"))
-    ],"Newspaper → paper bin; glass bottle → glass bin. Tyres are rubber because it grips well. The football is compressed; the coat hanger is bent. Rubber band B stretched the longest.")
+    ],"Newspaper → paper bin; glass bottle → glass bin. Tyres are rubber because it grips well. The football is compressed; the coat hanger is bent. Rubber band B stretched the longest."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Sorting materials","Learner's Book pages 42–52 and Workbook pages 31–33",[
+      connect("c-metal","Connect the METAL bin to all the things made of metal.",{img:IMG("c03-metal-bin"),label:"Metal bin"},
+        [C("Keys","c03-keys"),C("Scissors","c03-scissors"),C("Coins","c03-coins"),C("Tin can","c03-tin-can"),C("Dice","c03-dice"),C("Plastic bottle","c03-plastic-bottle"),C("Newspaper","c03-newspaper"),C("Glass bottle","c03-glass-bottle")],["Keys","Scissors","Coins","Tin can"]),
+      connect("c-flex","Connect “Flexible” to all the flexible things.",{img:IMG("c03-flexible-girl"),label:"Flexible"},
+        [C("Scarf","c03-scarf"),C("Rubber bands","c03-rubber-band"),C("Balloon","c03-balloon"),C("Metal key","c03-key"),C("Toy bricks","c03-toy-bricks"),C("Rock","c03-rock"),C("Glass bottle","c03-glass")],["Scarf","Rubber bands","Balloon"]),
+      choice("notprop","Odd one out: strong · shiny · rough · plastic. Which one is a material, NOT a property?",["plastic","strong","shiny","rough"],"plastic","🔎"),
+      choice("whyfabric","Why are clothes made from fabric?",["Many fabrics are soft and flexible.","Fabric is hard and rigid.","Fabric is shiny like metal."],"Many fabrics are soft and flexible.","👕"),
+      pic(choice("testing","The boy tries to bend a spoon to find out if it is flexible. Is he observing or testing?",["testing","observing"],"testing","🥄"),IMG("u03-flex-rigid")),
+      choice("recycle","Why is recycling good for planet Earth?",["When we recycle we make less waste.","It makes more litter.","It makes things heavier."],"When we recycle we make less waste.","♻️")
+    ],"Metal: keys, scissors, coins and the tin can. Flexible: the scarf, rubber bands and balloon. Plastic is a material; strong, shiny and rough are properties. Clothes are fabric because many fabrics are soft and flexible. Bending is testing. Recycling makes less waste."),
+    sci("Think deeper · Changing materials","Learner's Book pages 53–60",[
+      choice("elastic","A rubber band stretches and then goes back to its old shape. We say it is ___.",["elastic","rigid","weak"],"elastic","🪢"),
+      choice("measure","Measuring is a good way to compare things. Why is it better than just looking?",["We can count the bricks and compare the numbers.","Looking is always wrong.","It is quicker to guess."],"We can count the bricks and compare the numbers.","🧱"),
+      choice("rigidodd","Which material would NOT change shape when you try to bend it?",["a wooden block (rigid)","a fabric scarf","a rubber band"],"a wooden block (rigid)","🪵"),
+      choice("sharp","Safety: some metal things can be sharp. What should you do?",["Be careful when touching them.","Bend them quickly.","Throw them as litter."],"Be careful when touching them.","⚠️")
+    ],"Materials that stretch and go back to their old shape are elastic. Counting bricks lets us compare numbers. Rigid materials (like wood) do not change shape. Be careful with sharp metal things."),
+    sci("New words · Materials","Read the clue or look at the picture. Type the word.",[
+      word("w-wood","a material that comes from the trunk of a tree",["wood"],"🪵"),
+      word("w-glass","a material that is clear, used in windows",["glass"],"🪟"),
+      word("w-flexible","when something can bend easily",["flexible"],"🧣"),
+      word("w-rough","bumpy, not smooth",["rough"],"🧱"),
+      word("w-recycle","to make a used material into a new material",["recycle"],"♻️"),
+      word("w-stretch","change the shape of an object by pulling, making it longer or wider",["stretch"],"↔️"),
+      pic(word("p-keys","What material are these keys made of?",["metal"],"❓"),IMG("c03-keys")),
+      pic(word("p-bottle","What material is this bottle made of?",["glass"],"❓"),IMG("c03-glass-bottle")),
+      pic(word("p-news","What material is the newspaper made of?",["paper"],"❓"),IMG("c03-newspaper")),
+      pic(word("p-plastic","What material is this water bottle made of?",["plastic"],"❓"),IMG("c03-plastic-bottle"))
+    ],"wood · glass · flexible · rough · recycle · stretch · metal keys · glass bottle · paper · plastic bottle."),
+    sci("New words · Sentences","Learner's Book pages 44, 45 and 55: write the book's sentences.",[
+      order("o-clothes","made / Clothes / fabric / from / are",["Clothes are made from fabric"],"🧩"),
+      order("o-rubber","is / Rubber / elastic / an / material",["Rubber is an elastic material"],"🧩"),
+      pic(flex("f-metal","Write a sentence about this metal can. Use the words metal and strong.","This metal is strong.",["metal","strong"],"✍️"),IMG("c03-tin-can"))
+    ],"Clothes are made from fabric. Rubber is an elastic material. This metal is strong.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u3",title:"Unit 3 · Materials in my world",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 3 · Learner's Book pp. 41–60 · Workbook pp. 23–36",scoreByField:true,
-      groups:groupsOf([["Different materials","Topic 3.1 · naming materials",3],["Properties of materials","Topic 3.2 · strong, soft, flexible, rough",3],["Sorting materials","Topic 3.3 · recycle, observe, test",3],["Changing materials","Topic 3.4 · stretch, compress, twist, bend",3],["Project and Check your progress","Reusing materials · Unit 3 review",2]]),
+      groups:groupsOf([["Different materials","Topic 3.1 · naming materials",3],["Properties of materials","Topic 3.2 · strong, soft, flexible, rough",3],["Sorting materials","Topic 3.3 · recycle, observe, test",3],["Changing materials","Topic 3.4 · stretch, compress, twist, bend",3],["Project and Check your progress","Reusing materials · Unit 3 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U3,
       readings:[
         remember("notes-cam-s1-sc-u3",3,"Materials in my world",[
@@ -381,6 +491,7 @@
           "property: what something is like, for example a mirror is smooth and shiny",
           "Properties: strong / weak · hard / soft · flexible / rigid · shiny / dull · rough / smooth",
           "flexible: when something can bend easily",
+          "rough: bumpy, not smooth",
           "rigid: when something cannot bend easily, not flexible",
           "threads: thin pieces of fabric that make up the material",
           "recycle: to make a used material into a new material",
@@ -494,11 +605,44 @@
       select("cyp-heat","The ___ from the Sun keeps animals and plants warm.",["heat","light"],"heat","🔥"),
       select("cyp-light","Without the Sun's ___ plants would not grow.",["light","heat"],"light","💡"),
       pic(choice("cyp-dead","Look at this picture of soil. Name a dead thing.",["the bone","the beetle","the earthworm"],"the bone","🦴"),IMG("u04-cyp-soil"))
-    ],"A = land, B = the hole where animals dig, C = water. Heat keeps living things warm; plants need light to grow. The bone and dead leaves are dead things; beetles, worms and the centipede are living.")
+    ],"A = land, B = the hole where animals dig, C = water. Heat keeps living things warm; plants need light to grow. The bone and dead leaves are dead things; beetles, worms and the centipede are living."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Rocks and soil","Learner's Book pages 73–83 and Workbook pages 44–49",[
+      connect("c-white","Sort the rocks. Connect “White rocks or rocks you can see through” to the right rocks.",{img:IMG("c04-white-group"),label:"White rocks or rocks you can see through"},
+        [C("Quartz","c04-quartz"),C("Granite","c04-granite"),C("Diamond","c04-diamond"),C("Slate","c04-slate"),C("Sandstone","c04-sandstone"),C("Chalk","c04-chalk")],["Quartz","Diamond","Chalk"]),
+      connect("c-soil","Connect the soil to all the things you can find in soil.",{img:IMG("c04-soil-hands"),label:"Soil"},
+        [C("Earthworm","c04-earthworm"),C("Beetle","c04-beetle"),C("Rock","c04-rock"),C("Bone","c04-bone"),C("Roots","c04-roots"),C("Sun","c04-sun"),C("Telescope","u04-telescope")],["Earthworm","Beetle","Rock","Bone","Roots"]),
+      pic(choice("limestone","Read Marcus's results. What happened when he scratched the limestone?",["Some rock came off. The stick was scratched a little.","The stick broke.","Nothing happened."],"Some rock came off. The stick was scratched a little.","📋"),IMG("u04-wb-scratch")),
+      choice("stir","You stir soil in water and see stones and sand. What does this show?",["There is rock in the soil.","Soil is made of water.","Soil is alive."],"There is rock in the soil.","🥣"),
+      choice("fixsoil","Fix the wrong sentence: “Soil is just rock.”",["Soil is made of bits of rock, living things and living things that have died.","Soil is just water."],"Soil is made of bits of rock, living things and living things that have died.","✏️")
+    ],"White rocks: quartz, diamond and chalk. In soil: earthworms, beetles, rocks, bones and roots (not the Sun or a telescope). Limestone: some rock came off and the stick was scratched a little. Stones and sand in soil are rock. Soil is bits of rock, living things and dead things."),
+    sci("Think deeper · The Earth and the Sun","Learner's Book pages 62–72",[
+      choice("cannotsee","Arun and Zara cannot tell that the Earth is a ball. Why?",["The Earth is so big.","The Earth is flat.","It is night."],"The Earth is so big.","🌍"),
+      choice("small","Stars are very big and very hot. Why do they look small?",["They are very, very far away.","They are cold.","They are made of rock."],"They are very, very far away.","✨"),
+      pic(choice("model","In Marcus and Arun's model, what is the flashlight?",["the Sun","the Moon","a star at night"],"the Sun","🔦"),IMG("u04-globe")),
+      choice("heatlight","Which is right?",["The Sun's heat keeps us warm. The Sun's light helps plants grow.","The Sun's light keeps water frozen.","The Sun gives no heat."],"The Sun's heat keeps us warm. The Sun's light helps plants grow.","☀️")
+    ],"The Earth is so big that we cannot see it is a ball. Stars are very far away, so they look small. The flashlight is the Sun. The Sun's heat keeps us warm and its light helps plants grow."),
+    sci("New words · The Earth","Read the clue or look at the picture. Type the word.",[
+      word("w-astronaut","a person who travels in outer space",["astronaut"],"👩‍🚀"),
+      word("w-lake","a very large pool of water",["lake"],"🏞️"),
+      word("w-quarry","a place to dig up rock",["quarry"],"⛏️"),
+      word("w-soil","a mix of small pieces of rock, living things and living things that have died; plants grow in ___",["soil"],"🪴"),
+      word("w-star","a light in the night sky, very big but very far away so it looks small",["star"],"⭐"),
+      word("w-freeze","when very cold water turns to ice",["freeze"],"🧊"),
+      word("w-globe","a ball-shaped model of a planet or moon",["globe"],"🌐"),
+      pic(word("p-worm","What animal is it? It helps to make soil.",["earthworm","earthworms","worm"],"❓"),IMG("c04-earthworm")),
+      pic(word("p-earth","What is the name of our planet?",["Earth"],"❓"),IMG("u04-earth")),
+      pic(word("p-chalk","This white rock is called ___.",["chalk"],"❓"),IMG("c04-chalk"))
+    ],"astronaut · lake · quarry · soil · star · freeze · globe · earthworm · Earth · chalk."),
+    sci("New words · Sentences","Learner's Book pages 62–67: write the book's sentences.",[
+      order("o-ball","Planet / is / Earth / like / a / ball",["Planet Earth is like a ball"],"🧩"),
+      order("o-star","is / This / the / star / Sun",["This star is the Sun"],"🧩"),
+      flex("f-eyes","Write a sentence: why must you never look at the Sun? Use the word eyes.","It will hurt your eyes.",["eyes"],"✍️")
+    ],"Planet Earth is like a ball. This star is the Sun. Never look at the Sun. It will hurt your eyes.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u4",title:"Unit 4 · The Earth",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 4 · Learner's Book pp. 61–87 · Workbook pp. 37–49",scoreByField:true,
-      groups:groupsOf([["Planet Earth","Topic 4.1 · land, water, astronaut",3],["Heat and light from the Sun","Topic 4.2 · the Sun is a star",4],["Rocks","Topic 4.3 · quarry, sorting rocks, hard and soft",4],["Soil","Topic 4.4 · rock, living things, earthworms",3],["Project and Check your progress","Scientists learn about planets · Unit 4 review",2]]),
+      groups:groupsOf([["Planet Earth","Topic 4.1 · land, water, astronaut",3],["Heat and light from the Sun","Topic 4.2 · the Sun is a star",4],["Rocks","Topic 4.3 · quarry, sorting rocks, hard and soft",4],["Soil","Topic 4.4 · rock, living things, earthworms",3],["Project and Check your progress","Scientists learn about planets · Unit 4 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U4,
       readings:[
         remember("notes-cam-s1-sc-u4",4,"The Earth",[
@@ -625,11 +769,42 @@
       pic(fill("black","Some children compared hair colour. How many children had black hair?","5","⚫"),IMG("u05-cyp-hair")),
       pic(fill("all","How many children were there altogether?","10","➕"),IMG("u05-cyp-hair")),
       pic(choice("lunch","Which lunch box is healthier?",["the blue lunch box with water, sandwiches and an apple","the green lunch box with cola, a cake and chocolate"],"the blue lunch box with water, sandwiches and an apple","🍱"),IMG("u05-cyp-lunch"))
-    ],"Lina can still hear, taste, touch and smell (ears, mouth, skin, nose). Black hair: 5, blonde: 1, ginger: 4, altogether 10. The lunch box with water, sandwiches and fruit is healthier.")
+    ],"Lina can still hear, taste, touch and smell (ears, mouth, skin, nose). Black hair: 5, blonde: 1, ginger: 4, altogether 10. The lunch box with water, sandwiches and fruit is healthier."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Senses and food","Learner's Book pages 92–104 and Workbook pages 54 and 62",[
+      connect("c-smell","Connect “Smell” to all the things you can smell.",{img:IMG("c05-smelling"),label:"Smell"},
+        [C("Coffee","c05-coffee"),C("Orange","c05-orange"),C("Tambourine","c05-tambourine"),C("Mobile phone","c05-phone"),C("Drum","c05-drum"),C("Chocolate","c05-chocolate"),C("Banana","c05-banana")],["Coffee","Orange","Chocolate","Banana"]),
+      connect("c-healthy","Connect “Healthy food” to all the healthy foods.",{img:IMG("c05-healthy"),label:"Healthy food"},
+        [C("Fruit","c05-fruit"),C("Vegetables","c05-vegetables"),C("Bread","c05-bread"),C("Cake","c05-cake"),C("Sweets","c05-sweets"),C("Chips","c05-chips")],["Fruit","Vegetables","Bread"]),
+      choice("diver","Why does the woman take air in a bottle under water?",["All animals, and humans, need air to breathe.","The air keeps her warm.","She needs food in the bottle."],"All animals, and humans, need air to breathe.","🤿"),
+      choice("fixtoys","Fix the wrong sentence: “Marcus needs toys to stay alive.”",["Marcus needs air, water and the right food to stay alive.","Marcus needs toys and sweets to stay alive."],"Marcus needs air, water and the right food to stay alive.","✏️")
+    ],"We smell coffee, oranges, chocolate and bananas; we hear the tambourine, phone and drum. Healthy: fruit, vegetables and (brown) bread; not healthy: cake, sweets and chips. Humans and animals need air, water and the right food."),
+    sci("Think deeper · Bodies and groups","Learner's Book pages 89–98",[
+      choice("shorter","Femi is taller than Dan. So Dan is ___ than Femi.",["shorter","taller"],"shorter","📏"),
+      pic(choice("fewest","Read the results. Which hair colour had the fewest children?",["blonde","black","ginger"],"blonde","📊"),IMG("u05-cyp-hair")),
+      choice("onething","To make groups, use ONE thing that is different. Which is one thing?",["eye colour","the whole body","everything about a friend"],"eye colour","👁️"),
+      choice("drumsense","You see a drum and hear it. Which body parts do you use?",["eyes and ears","nose and mouth","skin and nose"],"eyes and ears","🥁")
+    ],"Dan is shorter than Femi. Blonde had 1 child, the fewest. Make groups with one thing, like height, eye colour or clothes. You see with your eyes and hear with your ears."),
+    sci("New words · Humans","Read the clue or look at the picture. Type the word.",[
+      word("w-skin","the material that covers our bodies",["skin"],"✋"),
+      word("w-breathe","to take in air using your mouth and nose",["breathe"],"🌬️"),
+      word("w-healthy","something that is good for our bodies",["healthy"],"🥦"),
+      word("w-unhealthy","something that is not good for our bodies",["unhealthy"],"🍭"),
+      word("w-human","men, women and children are ___",["humans","human"],"👨‍👩‍👧"),
+      word("w-touch","you use your skin to feel things",["touch"],"🖐️"),
+      pic(word("p-tall","Femi is ___ than Dan.",["taller"],"❓"),IMG("u05-femi-dan")),
+      pic(word("p-twins","These children are ___.",["twins"],"❓"),IMG("u05-twins")),
+      pic(word("p-smell","She is using her sense of ___.",["smell"],"❓"),IMG("c05-smelling"))
+    ],"skin · breathe · healthy · unhealthy · humans · touch · taller · twins · smell."),
+    sci("New words · Sentences","Learner's Book pages 92 and 100: write the book's sentences.",[
+      order("o-eyes","use / We / to / our / eyes / see",["We use our eyes to see"],"🧩"),
+      order("o-air","air / All / need / alive / animals / to / stay",["All animals need air to stay alive"],"🧩"),
+      flex("f-healthy","Write a sentence: name a healthy food. Use the word healthy.","Fruit is healthy.",["healthy"],"✍️")
+    ],"We use our eyes to see. All animals need air to stay alive. Fruit is healthy.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u5",title:"Unit 5 · Humans",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 5 · Learner's Book pp. 88–107 · Workbook pp. 50–63",scoreByField:true,
-      groups:groupsOf([["Our bodies","Topic 5.1 · body parts, comparing bodies",3],["Our amazing senses","Topic 5.2 · five senses",4],["Similar and different","Topic 5.3 · twins, groups",2],["Staying alive","Topic 5.4 · air, water, healthy food",3],["Project and Check your progress","Healthy salad · Unit 5 review",2]]),
+      groups:groupsOf([["Our bodies","Topic 5.1 · body parts, comparing bodies",3],["Our amazing senses","Topic 5.2 · five senses",4],["Similar and different","Topic 5.3 · twins, groups",2],["Staying alive","Topic 5.4 · air, water, healthy food",3],["Project and Check your progress","Healthy salad · Unit 5 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U5,
       readings:[
         remember("notes-cam-s1-sc-u5",5,"Humans",[
@@ -785,11 +960,44 @@
       pic(select("cyp-key","Say which things will float and sink in water: the key",FS,"sink","🔑"),IMG("u06-cyp-float")),
       pic(select("cyp-ball","the beach ball",FS,"float","🏐"),IMG("u06-cyp-float")),
       pic(choice("cyp-nails","Say what will happen to these metal nails.",["The magnet will pull them up.","They will float.","They will stretch."],"The magnet will pull them up.","🧲"),IMG("u06-cyp-nails"))
-    ],"The girl is pushing the pushchair. The boy is swinging. The horse pulls the cart. Their feet push the pedals round. The key sinks; the beach ball floats. Metal nails are attracted to the magnet.")
+    ],"The girl is pushing the pushchair. The boy is swinging. The horse pulls the cart. Their feet push the pedals round. The key sinks; the beach ball floats. Metal nails are attracted to the magnet."),
+    // ── Bổ sung 27/11: Think deeper + Connect + New words
+    sci("Think deeper · Magnets and floating","Learner's Book pages 128–136 and Workbook pages 74–79",[
+      connect("c-magnet","Connect the magnet to all the things it will attract.",{img:IMG("c06-magnet"),label:"Magnet"},
+        [C("Metal keys","c06-keys"),C("Metal nail","c06-nail"),C("Scissors","c06-scissors"),C("Metal can","c06-can"),C("Brick","c06-brick"),C("Wood","c06-wood"),C("Paper","c06-paper"),C("Balloon","c06-balloon")],["Metal keys","Metal nail","Scissors","Metal can"]),
+      connect("c-float","Connect the duck to all the things that will float, like the duck.",{img:IMG("c06-duck"),label:"Floats"},
+        [C("Spoon","c06-spoon"),C("Key","c06-key"),C("Coin","c06-coin"),C("Ball","c06-ball"),C("Rock","c06-rock"),C("Balloon","c06-balloon2")],["Ball","Balloon"]),
+      choice("pattern","Arun and Marcus test materials. What pattern do they find?",["Some metal things are magnetic; wood and plastic are not.","Everything is magnetic.","Only wood is magnetic."],"Some metal things are magnetic; wood and plastic are not.","🧲"),
+      choice("clayboat","A ball of clay sinks. Predict: what can happen if you change it into a boat shape?",["It can float.","It sinks faster.","It becomes magnetic."],"It can float.","🛶")
+    ],"The magnet attracts the metal keys, nail, scissors and can, not the brick, wood, paper or rubber balloon. The ball and balloon float (they have air inside); the spoon, key, coin and rock sink. Changing the shape of clay can make it float."),
+    sci("Think deeper · Pushes and pulls","Learner's Book pages 108–127",[
+      choice("heavy","Why do big, heavy things need more people to move them?",["They need a bigger force.","They need a smaller force.","They cannot be moved at all."],"They need a bigger force.","🏋️"),
+      choice("fair","Adra asks: ‘With the same push, how far will each thing slide?’ What must stay the same each time?",["the push and the starting line","the thing that slides","the colour of the bricks"],"the push and the starting line","🏁"),
+      pic(choice("bigger","Read the table. What happens to the pen when the push is bigger?",["It slides further.","It slides less far.","It stops."],"It slides further.","📋"),IMG("u06-pen-table")),
+      pic(choice("fixtiny","Fix the wrong sentence: “A tiny push will always move a chair.”",["The chair only moved with a bigger push.","The chair moved with a tiny push."],"The chair only moved with a bigger push.","✏️"),IMG("u06-push-table")),
+      choice("noelec","Which of these moves without electricity?",["a skateboard","a food mixer","an electric fan"],"a skateboard","🛹")
+    ],"Big, heavy things need a bigger force. In a fair test the push and the starting line stay the same; only the thing changes. A bigger push makes the pen slide further (4, 6, 9 bricks). The chair only moved with a bigger push. A skateboard needs no electricity."),
+    sci("New words · Forces","Read the clue or look at the picture. Type the word.",[
+      word("w-force","a push or pull on an object",["force"],"💪"),
+      word("w-pull","try to draw towards you",["pull"],"🧲"),
+      word("w-push","pressing something",["push"],"👐"),
+      word("w-slope","a surface which starts high and ends low",["slope"],"📐"),
+      word("w-float","when an object stays at the surface of water, for example, an inflated rubber balloon",["float"],"🎈"),
+      word("w-sink","when an object does not float, for example a metal key",["sink"],"🔑"),
+      pic(word("p-run","How is this boy moving?",["running","run"],"❓"),IMG("u06-run")),
+      pic(word("p-jump","How is this girl moving?",["jumping","jump"],"❓"),IMG("u06-jump")),
+      pic(word("p-magnet","What is it? Write the word.",["magnet"],"❓"),IMG("c06-magnet")),
+      pic(word("p-machine","This bulldozer is a ___. It uses a pushing force.",["machine"],"❓"),IMG("u06-bulldozer"))
+    ],"force · pull · push · slope · float · sink · running · jumping · magnet · machine."),
+    sci("New words · Sentences","Learner's Book pages 110, 128 and 133: write the book's sentences.",[
+      order("o-float","float / Some / in / things / water",["Some things float in water"],"🧩"),
+      order("o-force","need / They / a / to / all / force / make / them / move",["They all need a force to make them move"],"🧩"),
+      pic(flex("f-magnet","Write a sentence about the magnet and the paper clips. Use the word magnet.","The magnet pulls the paper clips.",["magnet"],"✍️"),IMG("u06-anita"))
+    ],"Some things float in water. They all need a force to make them move. The magnet pulls the metal paper clips.")
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u6",title:"Unit 6 · Forces",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 6 · Learner's Book pp. 108–140 · Workbook pp. 64–79",scoreByField:true,
-      groups:groupsOf([["Moving things","Topic 6.1 · force, ways of moving",4],["Push and pull forces","Topic 6.2 · push, pull, slide",3],["Making things move","Topic 6.3 · bigger pushes, electricity",3],["Floating and sinking","Topic 6.4 · float, sink, air",3],["Magnets can pull","Topic 6.5 · magnetic and non-magnetic",2],["Project and Check your progress","My things that move · Unit 6 review",2]]),
+      groups:groupsOf([["Moving things","Topic 6.1 · force, ways of moving",4],["Push and pull forces","Topic 6.2 · push, pull, slide",3],["Making things move","Topic 6.3 · bigger pushes, electricity",3],["Floating and sinking","Topic 6.4 · float, sink, air",3],["Magnets can pull","Topic 6.5 · magnetic and non-magnetic",2],["Project and Check your progress","My things that move · Unit 6 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
       questions:U6,
       readings:[
         remember("notes-cam-s1-sc-u6",6,"Forces",[

@@ -38,6 +38,13 @@
   const BASE={uploadDate:"cam-s2-maths",uploadLabel:"Maths · Primary Mathematics 2",uploadSet:"Cambridge Stage 2",subjectKey:"math"};
   const SUBJ={name:"Math",icon:"🧮",accent:"#ff8a3d",soft:"#fff1e6",scoreByField:true};
   const NEW="new question types";
+  // ───── New words (spec mục 7, bổ sung 27/11): bé tự gõ số/chữ/câu. Từ và câu lấy từ Key words, Glossary, câu mẫu của chính unit. Không dùng strict. ─────
+  const hint=w=>"("+w.split(" ").map(x=>x[0]+x.slice(1).replace(/[^-]/g," _").replace(/-/g," -")).join("   ")+")";
+  const word=(id,label,answers,icon)=>({id,label:`${label} ${hint(answers[0])}`,type:"fill",answer:answers,icon});
+  const nfill=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,icon});
+  const order=(id,words,answers)=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon:"🔀"});
+  const sentence=(id,label,sample,keys,icon)=>({id,label,type:"fill",answer:[sample,...keys],flexible:true,icon});
+  const nwCard=(title,text,fields,explain,extra)=>math(`New words · ${title}`,text,fields,explain,extra);
 
   // ═════════ UNIT 1 · Numbers to 100 (LB pp. 10–28 + Project 1; WB pp. 8–26) ═════════
   const U1=[
@@ -125,13 +132,35 @@
       vis(fill("n6","Sofia's sequence counts back in tens. Write the missing number.","44"),V.row(T(["74","64","54","?","34"])))
     ],"21, 22, 23 (count on in ones) · 2, 12, 22, 32, 42 (count on in tens) · 32 = 3 tens and 2 ones · 4 tens 7 ones = 47 · 58, 56, 54, 52, 50 · 74, 64, 54, 44, 34.")
   ];
+  U1.push(
+    nwCard("Numbers to 100","Learner's Book pages 10–14 · Say, read and write numbers from 0 to 100. Type the words.",[
+      nfill("nw-47","You might live at number 47. Write 47 in words.",["forty-seven","forty seven"],"🏠"),
+      nfill("nw-71","Arun has collected 71 stickers. Write 71 in words.",["seventy-one","seventy one"],"⭐"),
+      nfill("nw-64","The book has 64 pages. Write 64 in words.",["sixty-four","sixty four"],"📖"),
+      nfill("nw-14","Write the number: fourteen",["14"],"🔢"),
+      nfill("nw-100","Write 100 in words.",["one hundred","a hundred","hundred"],"💯"),
+      vis(word("nw-tens","Look at the ten frames. 32 = 3 ___ and 2 ones.",["tens","ten"]),V.ten(32)),
+      word("nw-ones","26 = 2 tens and 6 ___.",["ones","one"],"🧊"),
+      word("nw-3rd","Ordinal numbers: write 3rd in words.",["third"],"🥉")
+    ],"forty-seven · seventy-one · sixty-four · 14 · one hundred · 32 = 3 tens and 2 ones · 26 = 2 tens and 6 ones · 3rd = third."),
+    nwCard("Key words","Learner's Book Unit 1 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-digit","___: the numbers 0, 1, 2, 3, 4, 5, 6, 7, 8 and 9 are …",["digit","digits"],"🔢"),
+      vis(word("nw-row","___: an arrangement of shapes or numbers, side by side, sometimes in a grid.",["row"]),V.row(T(["21","22","23","24","25"]))),
+      word("nw-col","___: arrangement of shapes or numbers, one below another, sometimes in a grid.",["column"],"⬇️"),
+      word("nw-seq","___: a set of numbers or objects that follow a rule.",["sequence"],"🔁"),
+      word("nw-est","___: a sensible guess, using what you know.",["estimate"],"🤔"),
+      order("nw-ord",["count","ones","The","I","change","when"],["The ones change when I count"]),
+      sentence("nw-sent","How many tens does 43 have? Write a sentence.","43 has 4 tens.",["4","tens"],"✍️")
+    ],"digit · row · column · sequence · estimate. Worked example 1: The ones change when I count. 43 has 4 tens.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u1",title:"Unit 1 · Numbers to 100",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 1 · Learner's Book pp. 10–28 · Workbook pp. 8–26",
       groups:groupsOf([["Getting started","Facts about 14 · even numbers",1],["1.1 Numbers to 100","Tens and ones · 100 square",4],["1.2 Counting up to 100 objects","Tens and ones · counting in twos",2],
-        ["1.3 Comparing and ordering numbers","Ordinal numbers · sequences · order",2],["Check your progress","Learner's Book page 27",1],["Project 1","Possibly odd",1],["Workbook","Exercises 1.1–1.3",3],["Practice","New question types",1]]),
+        ["1.3 Comparing and ordering numbers","Ordinal numbers · sequences · order",2],["Check your progress","Learner's Book page 27",1],["Project 1","Possibly odd",1],["Workbook","Exercises 1.1–1.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U1,
       readings:[
         remember(1,"Unit 1 · Numbers to 100","Unit 1",[
+          "New words: forty-seven · seventy-one · sixty-four · one hundred · tens · ones · third",
           "Key words: column · digit · place holder · representation · row",
           "Digit: the numbers 0, 1, 2, 3, 4, 5, 6, 7, 8 and 9 are digits. The position of a digit gives its value.",
           "Place holder: 0 is used as a place holder in numbers such as 40. The 4 has a value of 4 tens.",
@@ -250,13 +279,35 @@
       tap("quarter28","4 boys share a bar of 28 chocolate squares equally. Tap the squares for ONE boy.",7,{cols:7,cells:28,color:"orange"})
     ],"Cylinder: 2 faces, 2 edges, 1 curved surface · square-based pyramid: 5 faces, 8 edges, 5 vertices · cube: 6 faces, 12 edges, 8 vertices. A mirror image: circle, triangle | triangle, circle. Half of 12 is 6. A quarter of 28 is 7.")
   ];
+  U2.push(
+    nwCard("Shapes","Learner's Book pages 29–45 · What is it? Write the word.",[
+      vis(word("nw-tri","What is it? Write the word.",["triangle"]),V.row(["triangle:yellow"])),
+      vis(word("nw-sq","What is it? Write the word.",["square"]),V.row(["square:blue"])),
+      vis(word("nw-circ","What is it? Write the word.",["circle"]),V.row(["circle:orange"])),
+      pic(word("nw-hex","What is it? Write the word.",["hexagon"],"✏️"),IMG("u02-wb-hexagon")),
+      pic(word("nw-oct","What is it? Write the word.",["octagon"],"✏️"),IMG("u02-wb-octagon")),
+      pic(word("nw-pent","What is it? Write the word.",["pentagon"],"✏️"),IMG("u02-wb-pentagon")),
+      word("nw-sph","Workbook page 27: I know a ___ because it's like a ball.",["sphere"],"⚽"),
+      word("nw-cyl","A ___ can roll.",["cylinder"],"🥫")
+    ],"triangle · square · circle · hexagon · octagon · pentagon · sphere · cylinder."),
+    nwCard("Key words","Learner's Book Unit 2 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-face","___: a flat surface on a 3D shape.",["face"],"🟥"),
+      word("nw-edge","___: the straight line where two surfaces meet.",["edge"],"📐"),
+      word("nw-vert","___: a point where 2 or more sides or edges meet.",["vertex","vertices","corner"],"🔺"),
+      word("nw-quar","___: one of four equal parts.",["quarter"],"🍕"),
+      word("nw-sym","___: having two halves the same where one is the mirror image of the other.",["symmetrical"],"🪞"),
+      order("nw-ord",["shape","flat","A","is","2D"],["A 2D shape is flat"]),
+      vis(sentence("nw-sent","What shape is it? Write a sentence.","It is a square.",["square"]),V.row(["square:green"]))
+    ],"face · edge · vertex · quarter · symmetrical. Learner's Book page 36: A 2D shape is flat. It is a square.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u2",title:"Unit 2 · Geometry",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 2 · Learner's Book pp. 29–51 · Workbook pp. 27–52",
       groups:groupsOf([["Getting started","Match 3D shapes and 2D faces",1],["2.1 3D shapes","Faces · vertices · hidden faces",2],["2.2 2D shape and symmetry","Symmetry · polygons · Carroll diagram",2],
-        ["2.3 Fractions of shapes","Quarters and three-quarters",1],["Check your progress","Learner's Book page 50",1],["Project 2","Strange submarines",1],["Workbook","Exercises 2.1–2.3",3],["Practice","New question types",1]]),
+        ["2.3 Fractions of shapes","Quarters and three-quarters",1],["Check your progress","Learner's Book page 50",1],["Project 2","Strange submarines",1],["Workbook","Exercises 2.1–2.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U2,
       readings:[
         remember(2,"Unit 2 · Geometry","Unit 2",[
+          "New words: triangle · square · circle · hexagon · octagon · pentagon · sphere · cylinder",
           "3D shapes: curved surface · edge · face · vertex, vertices",
           "Vertex: a vertex is a corner. 'Vertices' is the plural of 'vertex' and means more than one corner.",
           "Face: a flat surface on a 3D shape.",
@@ -359,12 +410,32 @@
       vis(choice("shortest","Which length is the shortest?",["30 cm","39 cm","50 cm","70 cm"],"30 cm"),V.row(T(["30 cm","70 cm","50 cm","39 cm"])))
     ],"7 boxes = 7 cm · 12 boxes = 12 cm (3 to 15). 24 − 14 = 10 metres. 8 + 6 = 14 metres. 30 cm is the shortest.")
   ];
+  U3.push(
+    nwCard("Key words","Learner's Book Unit 3 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-cm","___: a unit for measuring length.",["centimetre","centimeter","centimetres","centimeters"],"📏"),
+      word("nw-m","___: a metric unit, equal to 100 centimetres, for measuring length.",["metre","meter","metres","meters"],"📏"),
+      word("nw-ruler","___: an object used to draw straight lines and measure distances.",["ruler"],"📏"),
+      word("nw-width","___: the distance across something or along its shortest side.",["width"],"↔️"),
+      word("nw-height","___: the distance from the top to the bottom of something.",["height"],"⬆️"),
+      word("nw-length","___: the measurement or distance of something from one end to the other or along its longest side.",["length"],"↔️"),
+      word("nw-dist","___: the length of space between two points.",["distance"],"📍"),
+      word("nw-over","___: almost but over.",["just over"],"➕")
+    ],"centimetre · metre · ruler · width · height · length · distance · just over."),
+    nwCard("Numbers and sentences","Learner's Book pages 54–59. Type the numbers and sentences.",[
+      nfill("nw-100","A metre is made of 100 centimetres. Write 100 in words.",["one hundred","a hundred","hundred"],"💯"),
+      nfill("nw-24","This rope is 24 metres long. Write 24 in words.",["twenty-four","twenty four"],"🪢"),
+      nfill("nw-14","14 metres of rope is cut off. Write 14 in words.",["fourteen"],"✂️"),
+      order("nw-ord",["longer","A","is","metre","than","a","centimetre"],["A metre is longer than a centimetre"]),
+      pic(sentence("nw-sent","How long is bar b? Write a sentence.","Bar b is 8 centimetres long.",["8"],"✍️"),IMG("u03-lb-q5b"))
+    ],"one hundred · twenty-four · fourteen. Learner's Book page 54: A metre is longer than a centimetre. Bar b is 8 centimetres long.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u3",title:"Unit 3 · Measures",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 3 · Learner's Book pp. 52–67 · Workbook pp. 53–71",
-      groups:groupsOf([["3.1 Length","Centimetres and metres · rulers · difference",5],["3.2 Drawing and measuring lines","Longer and shorter · make a ruler",1],["Workbook","Exercises 3.1–3.2",3],["Practice","New question types",1]]),
+      groups:groupsOf([["3.1 Length","Centimetres and metres · rulers · difference",5],["3.2 Drawing and measuring lines","Longer and shorter · make a ruler",1],["Workbook","Exercises 3.1–3.2",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U3,
       readings:[
         remember(3,"Unit 3 · Measures","Unit 3",[
+          "New words: centimetre · metre · ruler · width · height · length · distance · just over",
           "Length: centimetre · distance · estimate · height · length · metre · ruler · width",
           "Centimetres and metres: centimetres are best for shorter lengths and metres for longer ones.",
           "Metre: a metre is longer than a centimetre. A metre is made of 100 centimetres.",
@@ -461,12 +532,32 @@
       tap("p-tally","Show the number on 2 ten frames: the tally ‘HHT |’ for trucks passing the school.",6,{cells:20,frames:2})
     ],"Cars 8 is the most, vans 2 the fewest; 8 − 4 = 4 more cars than buses. Cake 6 + crisps 4 = 10. 7 + 4 + 6 + 5 = 22 friends. 5 + 1 = 6 trucks.")
   ];
+  U4.push(
+    nwCard("Key words","Learner's Book Unit 4 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-tally","___: a record of amounts using straight lines instead of digits.",["tally"],"✏️"),
+      word("nw-chart","___: a uniform way of showing data using tally marks in the form of a table.",["tally chart"],"📋"),
+      word("nw-carroll","___: a sorting diagram using two categories.",["Carroll diagram"],"📋"),
+      word("nw-most","___: liked or enjoyed by most people in a group.",["most popular"],"🏆"),
+      word("nw-least","___: liked or enjoyed by the fewest people in a group.",["least popular"],"🔻"),
+      pic(word("nw-car","What is it? Write the word.",["car"],"🚗"),IMG("u04-lb-nw-car")),
+      pic(word("nw-truck","What is it? Write the word.",["truck","lorry"],"🚚"),IMG("u04-lb-nw-truck"))
+    ],"tally · tally chart · Carroll diagram · most popular · least popular · car · truck."),
+    nwCard("Numbers and sentences","Learner's Book pages 71–73. Type the numbers and sentences.",[
+      nfill("nw-16","16 people passed the school. Write 16 in words.",["sixteen"],"🚶"),
+      nfill("nw-34","34 cars passed the school. Write 34 in words.",["thirty-four","thirty four"],"🚗"),
+      nfill("nw-22","There are 22 vehicles in the picture. Write 22 in words.",["twenty-two","twenty two"],"🚌"),
+      nfill("nw-14","Write the number: fourteen (learners who had fruit)",["14"],"🍎"),
+      order("nw-ord",["shows","One","object","mark","one"],["One mark shows one object"]),
+      sentence("nw-sent","Snack tally chart: which snack is most common? Write a sentence.","Fruit is the most common snack.",["fruit"],"✍️")
+    ],"sixteen · thirty-four · twenty-two · 14. Learner's Book page 71: One mark shows one object. Fruit is the most common snack.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u4",title:"Unit 4 · Statistics",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 4 · Learner's Book pp. 68–78 · Workbook pp. 72–77",
-      groups:groupsOf([["Getting started","Carroll diagram of animals",1],["4.1 Carroll diagrams and tally charts","Tally charts · Carroll diagrams · questions",5],["Check your progress","Learner's Book pages 77–78",1],["Workbook","Exercise 4.1",1],["Practice","New question types",1]]),
+      groups:groupsOf([["Getting started","Carroll diagram of animals",1],["4.1 Carroll diagrams and tally charts","Tally charts · Carroll diagrams · questions",5],["Check your progress","Learner's Book pages 77–78",1],["Workbook","Exercise 4.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U4,
       readings:[
         remember(4,"Unit 4 · Statistics","Unit 4",[
+          "New words: tally · tally chart · Carroll diagram · most popular · least popular · car · truck",
           "Key words: Carroll diagram · least popular · most popular · non-statistical question · statistical question · tally · tally chart",
           "Carroll diagram: used to sort objects according to whether they have or have not a given feature. You can sort for two different things at the same time.",
           "Tally chart: a tally chart uses marks known as a tally. The marks are grouped in fives.",
@@ -593,13 +684,32 @@
       vis(fill("tbl","Complete the table: double 5 is 10, 5 + 5 = 10, 2 × 5 = ___","10"),V.table(["Double","Addition","Multiplication"],[["double 5 is 10","5 + 5 = 10","2 × 5 = ?"]]))
     ],"7 = 5 and 2 more. 4 rows of 5 = 20. 10 ÷ 2 = 5 on each plate. 0, 5, 10, 15, 20, 25: 5 × 5 = 25. Double 5 = 5 + 5 = 2 × 5 = 10.")
   ];
+  U5.push(
+    nwCard("Key words","Learner's Book Unit 5 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-total","___: how many altogether; the answer after addition.",["total"],"➕"),
+      word("nw-eq","___: groups of objects or numbers that are all the same size.",["equal groups"],"🟰"),
+      word("nw-mult","___: the mathematical operation shown using ×.",["multiply","multiplication","times"],"✖️"),
+      word("nw-div","___: the mathematical operation shown using ÷.",["divide","division"],"➗"),
+      word("nw-comp","___: pairs of numbers which add to the given value. One number in the pair is the … of the other.",["complement","complements"],"🔟"),
+      word("nw-op","___: when we do something to a number. The four … are addition, subtraction, multiplication and division.",["operation","operations"],"⚙️"),
+      vis(word("nw-array","Equal groups in rows and columns, like on a muffin tray. What is it called?",["array"]),V.counters([["red",5],["red",5],["red",5],["red",5]],5))
+    ],"total · equal groups · multiply · divide · complement · operation · array."),
+    nwCard("Words and sentences","Learner's Book pages 79–101. Type the words and sentences.",[
+      word("nw-add","Getting started: '___ 8 and 7.' Which word goes with the sign + ?",["add","plus"],"➕"),
+      word("nw-sub","'___ 5 from 14.' Which word goes with the sign − ?",["subtract","minus","take away"],"➖"),
+      nfill("nw-68","There is a tray of 68 colouring pencils. Write 68 in words.",["sixty-eight","sixty eight"],"✏️"),
+      order("nw-ord",["have","The","changed","not","ones"],["The ones have not changed"]),
+      sentence("nw-sent","Share 6 buns equally between 2 plates. How many buns are on each plate? Write a sentence.","There are 3 buns on each plate.",["3"],"✍️")
+    ],"add (+) · subtract (−) · sixty-eight. Worked example 1: The ones have not changed. 6 ÷ 2 = 3 buns on each plate.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u5",title:"Unit 5 · Working with numbers to 100",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 5 · Learner's Book pp. 79–101 · Workbook pp. 78–108",
       groups:groupsOf([["Getting started","Number bonds for 10",1],["5.1 Addition","Add ones and tens · complements · 3 numbers",2],["5.2 Subtraction","Subtract ones and tens · word problems",2],
-        ["5.3 Multiplication","Repeated addition · arrays · counting stick",1],["5.4 Division","Grouping · sharing · repeated subtraction",1],["Check your progress","Learner's Book page 100",1],["Project 3","Borrowing pencils",1],["Workbook","Exercises 5.1–5.4",4],["Practice","New question types",1]]),
+        ["5.3 Multiplication","Repeated addition · arrays · counting stick",1],["5.4 Division","Grouping · sharing · repeated subtraction",1],["Check your progress","Learner's Book page 100",1],["Project 3","Borrowing pencils",1],["Workbook","Exercises 5.1–5.4",4],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U5,
       readings:[
         remember(5,"Unit 5 · Working with numbers to 100","Unit 5",[
+          "New words: total · equal groups · multiply · divide · complement · operation · array · add · subtract",
           "Addition: column addition · complement (of 10, 20 and tens numbers to 100) · digit · place holder · place value grid",
           "Add tens: 42 + 10 → 4 tens + 1 ten is 5 tens. The ones have not changed. 42 + 10 = 52.",
           "Three numbers: 4 + 5 + 6 → 4 and 6 equal 10. And 5 more is 15.",
@@ -678,12 +788,33 @@
       vis(fill("twos","How many cents are these five Two coins worth?","10"),V.row(T(["2c","2c","2c","2c","2c"])))
     ],"Five, Ten is the pattern unit. A quarter dollar is 25c. 5, 10, 15, 20, 25, 30, 35c. 2 + 2 + 2 + 2 + 2 = 10.")
   ];
+  U6.push(
+    nwCard("Coins","Learner's Book page 104 · US coins. Type the name of the coin.",[
+      word("nw-penny","The coin worth 1 cent is a ___.",["penny"],"🪙"),
+      word("nw-nickel","The coin worth 5 cents is a ___.",["nickel"],"🪙"),
+      word("nw-dime","The coin worth 10 cents is a ___.",["dime"],"🪙"),
+      word("nw-quarter","The coin worth 25 cents is a ___ dollar.",["quarter"],"🪙"),
+      word("nw-half","The coin worth 50 cents is a ___ dollar.",["half"],"🪙"),
+      nfill("nw-25","Zara spent US$25 on a T-shirt. Write 25 in words.",["twenty-five","twenty five"],"👕")
+    ],"penny 1c · nickel 5c · dime 10c · quarter dollar 25c · half dollar 50c · twenty-five."),
+    nwCard("Key words","Learner's Book Unit 6 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-curr","___: the units of money used in a country or region.",["currency"],"💱"),
+      word("nw-value","___: the amount marked on a coin or banknote is its …",["value"],"🏷️"),
+      word("nw-worth","___: another word for value or price.",["worth"],"💲"),
+      word("nw-price","___: how much you need to pay to buy an item.",["price"],"🛒"),
+      word("nw-dollar","___: the units of money used in the United States of America and some other countries, $",["dollar","dollars"],"💵"),
+      word("nw-yen","___: the money unit used in Japan, ¥",["yen"],"💴"),
+      order("nw-ord",["written","Coins","their","and","on","banknotes","value","have","them"],["Coins and banknotes have their value written on them"]),
+      sentence("nw-sent","How many cents is a dime worth? Write a sentence.","A dime is worth 10 cents.",["dime","10"],"✍️")
+    ],"currency · value · worth · price · dollar · yen. Learner's Book page 104: Coins and banknotes have their value written on them. A dime is worth 10 cents.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u6",title:"Unit 6 · Money",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 6 · Learner's Book pp. 102–108 · Workbook pp. 109–115",
-      groups:groupsOf([["Getting started","Coin patterns",1],["6.1 Money","US dollars and cents",3],["Check your progress","Learner's Book page 108",1],["Workbook","Exercise 6.1",1],["Practice","New question types",1]]),
+      groups:groupsOf([["Getting started","Coin patterns",1],["6.1 Money","US dollars and cents",3],["Check your progress","Learner's Book page 108",1],["Workbook","Exercise 6.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U6,
       readings:[
         remember(6,"Unit 6 · Money","Unit 6",[
+          "New words: penny · nickel · dime · quarter dollar · half dollar · currency · value · worth · price · yen",
           "Key words: currency · dollar, cents · euro, euro cents · pound sterling, pence · price · unit of money · value · worth · yen",
           "Currency: the units of money used in a country or region.",
           "Value: the amount marked on a coin or banknote is its value.",
@@ -766,12 +897,34 @@
       vis(choice("p-mon","Which month is missing?",["March","May","February"],"March"),V.row(T(["January","February","?","April"])))
     ],"June: Sundays are 5, 12, 19, 26; Tuesdays are 7, 14, 21, 28. 26th October 2022 is a Wednesday. 1 week = 7 days. January, February, March, April.")
   ];
+  U7.push(
+    nwCard("Days and months","Learner's Book page 109 · The days of the week and months of the year. Type the word.",[
+      word("nw-tue","Which day comes after Monday?",["Tuesday"],"📅"),
+      word("nw-fri","Which day comes after Thursday?",["Friday"],"📅"),
+      word("nw-sat","Which day comes before Sunday?",["Saturday"],"📅"),
+      word("nw-feb","Which month comes after January?",["February"],"🗓️"),
+      word("nw-aug","Which month comes after July?",["August"],"🗓️"),
+      word("nw-nov","Workbook page 118: the 11th month is ___.",["November"],"🗓️"),
+      word("nw-dec","The 12th month is ___.",["December"],"🗓️")
+    ],"Tuesday · Friday · Saturday · February · August · November · December."),
+    nwCard("Key words","Learner's Book Unit 7 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-cal","___: an organised arrangement of the days, weeks and months, usually for 1 month or 1 year.",["calendar"],"📆"),
+      word("nw-wkend","___: in many countries, this is Saturday and Sunday.",["weekend"],"🛌"),
+      word("nw-year","___: the 12 months from 1st January to 31st December.",["year"],"🎆"),
+      word("nw-sec","___: a very short period of time, much shorter than a minute.",["second"],"⏱️"),
+      word("nw-date","___: a numbered day in a month and sometimes also in a year, for example, Tuesday 8th March 2021.",["date"],"📅"),
+      order("nw-ord",["longer","A","a","week","is","lot","than","hour","an"],["A week is a lot longer than an hour"]),
+      sentence("nw-sent","How many days are in a week? Write a sentence.","There are 7 days in a week.",["7","days"],"✍️")
+    ],"calendar · weekend · year · second · date. Workbook page 116: A week is a lot longer than an hour. There are 7 days in a week.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u7",title:"Unit 7 · Time",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 7 · Learner's Book pp. 109–115 · Workbook pp. 116–123",
-      groups:groupsOf([["Getting started","Days and months",1],["7.1 Units of time and the calendar","Units of time · dates",1],["Check your progress","Learner's Book page 114",1],["Project 4","Time a task",1],["Workbook","Exercise 7.1",2],["Practice","New question types",1]]),
+      groups:groupsOf([["Getting started","Days and months",1],["7.1 Units of time and the calendar","Units of time · dates",1],["Check your progress","Learner's Book page 114",1],["Project 4","Time a task",1],["Workbook","Exercise 7.1",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U7,
       readings:[
         remember(7,"Unit 7 · Time","Unit 7",[
+          "Days: Monday · Tuesday · Wednesday · Thursday · Friday · Saturday · Sunday",
+          "Months: January · February · March · April · May · June · July · August · September · October · November · December",
           "Key words: calendar · date · second · units of time · weekend · year",
           "Units of time: in everyday life, a second is the shortest unit of time and a year is the longest.",
           "Calendar: an organised arrangement of the days, weeks and months, usually for 1 month or 1 year.",
@@ -864,12 +1017,33 @@
       vis(fill("p-round","Round 74 to the nearest 10.","70"),V.row(T(["70","71","72","73","74","75","76","77","78","79","80"])))
     ],"Half of 18 is 9. A quarter of 16 is 4. 9 tens and 3 ones = ninety-three. 74 is closer to 70 than 80, so 74 rounds to 70.")
   ];
+  U8.push(
+    nwCard("Numbers in words","Learner's Book pages 118–127 and Workbook pages 124–125 · Write 2-digit numbers in words. Use a hyphen.",[
+      nfill("nw-84","Write 84 in words.",["eighty-four","eighty four"],"✏️"),
+      nfill("nw-57","Write 57 in words.",["fifty-seven","fifty seven"],"✏️"),
+      nfill("nw-93","Write 93 in words.",["ninety-three","ninety three"],"✏️"),
+      nfill("nw-86","Write 86 in words.",["eighty-six","eighty six"],"✏️"),
+      nfill("nw-68","Read the number word and write the number: sixty-eight",["68"],"🔢"),
+      nfill("nw-25","Read the number word and write the number: twenty-five",["25"],"🔢"),
+      nfill("nw-79","Round seventy-nine to the nearest 10. Write your answer in words.",["eighty"],"🎯")
+    ],"eighty-four · fifty-seven · ninety-three · eighty-six · 68 · 25 · seventy-nine rounds to eighty."),
+    nwCard("Key words","Learner's Book Unit 8 Key words and Glossary. Read the meaning and type the word.",[
+      word("nw-hyph","___: a mark used to join two words together, for example thirty-seven.",["hyphen"],"➖"),
+      word("nw-den","___: the number below the line in a fraction, which tells you how many equal parts are in the whole.",["denominator"],"½"),
+      word("nw-num","___: the number above the line in a fraction, which tells you how many of the equal parts you have.",["numerator"],"½"),
+      word("nw-regr","___: split a number in different ways, for example 34 could be 3 tens and 4 ones or 2 tens and 14 ones.",["regroup"],"🧊"),
+      word("nw-half","½ is one ___.",["half"],"🌓"),
+      order("nw-ord",["closer","74","than","to","is","80","70"],["74 is closer to 70 than 80"]),
+      sentence("nw-sent","What is half of 10? Write a sentence.","Half of 10 is 5.",["half","5"],"✍️")
+    ],"hyphen · denominator · numerator · regroup · half. Worked example 1: 74 is closer to 70 than 80. Half of 10 is 5.")
+  );
   registerQuiz({...BASE,id:"cam-s2-ma-u8",title:"Unit 8 · Numbers to 100 2",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 8 · Learner's Book pp. 116–127 · Workbook pp. 124–134",
-      groups:groupsOf([["Getting started","Tens and ones · quarters",1],["8.1 Numbers in words, rounding and regrouping","Number words · nearest 10 · regroup",2],["8.2 Fractions of numbers","Halves · quarters · adding fractions",2],["Check your progress","Learner's Book page 127",1],["Workbook","Exercises 8.1–8.2",2],["Practice","New question types",1]]),
+      groups:groupsOf([["Getting started","Tens and ones · quarters",1],["8.1 Numbers in words, rounding and regrouping","Number words · nearest 10 · regroup",2],["8.2 Fractions of numbers","Halves · quarters · adding fractions",2],["Check your progress","Learner's Book page 127",1],["Workbook","Exercises 8.1–8.2",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
       questions:U8,
       readings:[
         remember(8,"Unit 8 · Numbers to 100 (2)","Unit 8",[
+          "New words: hyphen · denominator · numerator · regroup · half · quarter",
           "Key words: closest 10 · hyphen · nearest 10 · regroup · round, rounding",
           "Hyphen: a mark used to join two words together, for example thirty-seven.",
           "Nearest 10: the tens number which a number is closest to. 5 is in the middle of two tens and the rule is to round numbers with 5 ones up to the next ten.",

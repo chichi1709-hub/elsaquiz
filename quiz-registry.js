@@ -105,7 +105,13 @@ window.QUIZ_PART_LIMIT=30;
   }
   // quizSources: bản đầy đủ (chưa chia Part) của mỗi bài — để bài tổng hợp có thể gộp câu từ các bài ngày.
   window.quizSources=window.quizSources||{};
-  window.registerQuiz=entry=>{const clean=englishOnly(entry);window.quizSources[clean.id]=clean;window.quizRegistry.push(...split(clean))};
+  // Quiz sách Cambridge (uploadDate "cam-…"): câu tự viết (flexible) chấm theo cụm từ khoá + ≥ 50% từ chính của câu mẫu (list-app.js fieldCorrect).
+  const camCover=entry=>{
+    if(!String(entry.uploadDate||"").startsWith("cam-")) return entry;
+    entry.subject.questions.forEach(q=>(q.fields||[]).forEach(f=>{if(f.type==="fill"&&f.flexible&&f.cover===undefined) f.cover=0.5}));
+    return entry;
+  };
+  window.registerQuiz=entry=>{const clean=englishOnly(camCover(entry));window.quizSources[clean.id]=clean;window.quizRegistry.push(...split(clean))};
   // Gỡ một bài (và mọi Part của nó) khỏi Danh sách.
   window.unregisterQuiz=id=>{window.quizRegistry=window.quizRegistry.filter(q=>q.id!==id&&!q.id.startsWith(`${id}-p`))};
 })();

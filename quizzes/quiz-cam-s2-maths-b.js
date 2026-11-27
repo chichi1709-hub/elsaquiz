@@ -30,6 +30,12 @@
   const tap=(id,label,answer,extra={})=>({id,label,type:"tapframe",cols:5,cells:10,answer,...extra});
   const pickUnit=(id,label,items,unit)=>({id,label,type:"pick",items,answer:unit});
   const shapes=(field,map)=>({...field,choiceShapes:map});
+  // "New words" (spec mục 7): bé tự gõ chữ. hint(w) → "(c _ _ _ _ _ _ _ _)"; dấu / ngăn các từ.
+  const hint=w=>"("+w.split(" ").map(part=>[...part].map((ch,i)=>i===0?ch:(/[a-z]/i.test(ch)?"_":ch)).join(" ")).join(" / ")+")";
+  const word=(id,label,answers,icon)=>({id,label:`${label} ${hint(answers[0])}`,type:"fill",answer:answers,icon});
+  const fillA=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,icon});
+  const flex=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,flexible:true,icon});
+  const order=(id,parts,answers,icon)=>({id,label:`Put the words in order: ${parts.join(" / ")}`,type:"fill",answer:answers,icon});
 
   // Chung cho cả 7 unit
   const LB=p=>`Learner's Book page ${p}`,WB=p=>`Workbook page ${p}`;
@@ -143,13 +149,31 @@
     math("Pictogram · fruit bowl","Source: Workbook page 150 · new question types. 1 picture = 1 piece of fruit.",[
       vis(fill("kiwi","How many more kiwis are there than mangoes?","2","🥝"),V.graph("Fruit in a fruit bowl",[["Apples","emoji:🍎",7],["Pears","emoji:🍐",4],["Kiwis","emoji:🥝",5],["Mangoes","emoji:🥭",3],["Oranges","emoji:🍊",4],["Bananas","emoji:🍌",6]])),
       vis(choice("same","Which two fruits have the same number?",["Pears and Oranges","Apples and Bananas","Kiwis and Mangoes"],"Pears and Oranges","🟰"),V.graph("Fruit in a fruit bowl",[["Apples","emoji:🍎",7],["Pears","emoji:🍐",4],["Kiwis","emoji:🥝",5],["Mangoes","emoji:🥭",3],["Oranges","emoji:🍊",4],["Bananas","emoji:🍌",6]]))
-    ],"Kiwis 5 − mangoes 3 = 2. Pears and oranges both have 4.")
+    ],"Kiwis 5 − mangoes 3 = 2. Pears and oranges both have 4."),
+    // ── New words (spec mục 7) ──
+    math("New words · Statistics words","Learner's Book pages 130–144 and the Glossary. Write the word.",[
+      pic(word("nw-venn","What is this diagram called? Write the words.",["Venn diagram"],"⭕"),IMG("u09-venn-odd-40")),
+      pic(word("nw-picto","A simple drawing which represents data is a ___. Write the word.",["pictogram"],"☀️"),IMG("u09-sunshine")),
+      pic(word("nw-block","This graph uses blocks or coloured squares to show information. It is a ___.",["block graph"],"📊"),IMG("u09-travel")),
+      word("nw-most","Glossary: liked or enjoyed by most people in a group.",["most popular"],"👍"),
+      word("nw-least","Glossary: liked or enjoyed by the fewest people in a group.",["least popular"],"👎"),
+      word("nw-tally","Glossary: a record of amounts using straight lines instead of digits.",["tally"],"✏️"),
+      word("nw-data","A pictogram is a simple drawing which represents ___.",["data"],"🗂️")
+    ],"Venn diagram · pictogram · block graph · most popular · least popular · tally · data."),
+    math("New words · Numbers and sentences","Learner's Book pages 137–144 and Workbook page 144.",[
+      pic(fillA("nw-29","There are 29 cars altogether. Write 29 in words.",["twenty-nine","twenty nine"],"🚗"),IMG("u09-cars")),
+      fillA("nw-14","The class ate 14 slices of pizza. Write 14 in words.",["fourteen"],"🍕"),
+      fillA("nw-20","Write the number: twenty children.",["20"],"🔢"),
+      order("nw-ord",["favourite","the","is","Blue","colour"],["Blue is the favourite colour","Blue is the favorite colour","Blue is the favourite color","Blue is the favorite color"],"🔵"),
+      pic(flex("nw-s1","Look at the pictogram. Write a sentence about the black cars.",["There are 8 black cars.","8 black","eight black"],"✍️"),IMG("u09-cars")),
+      pic(flex("nw-s2","What is the most popular drink in Class 2? Write a sentence.",["Milk is the most popular drink.","milk popular","milk most"],"✍️"),IMG("u09-cyp-drinks"))
+    ],"twenty-nine · fourteen · 20 · Blue is the favourite colour. · There are 8 black cars. · Milk is the most popular drink.")
   ];
-  reg(9,"Statistics (2)","Primary Mathematics 2 · Unit 9 · Learner's Book pp. 128–145 · Workbook pp. 135–151",
+  reg(9,"Statistics 2","Primary Mathematics 2 · Unit 9 · Learner's Book pp. 128–145 · Workbook pp. 135–151",
     [["Getting started","Sorting shapes",1],["9.1 Venn diagrams","Learner's Book",3],["9.2 Pictograms and block graphs","Learner's Book",4],["Check your progress","Learner's Book pages 144–145",2],
-     ["9.1 Venn diagrams","Workbook",6],["9.2 Pictograms and block graphs","Workbook",3],["New question types","Pictograms, block graphs, tables",4]],
+     ["9.1 Venn diagrams","Workbook",6],["9.2 Pictograms and block graphs","Workbook",3],["New question types","Pictograms, block graphs, tables",4],["New words","Venn diagram, pictogram, block graph, tally",2]],
     U9,[
-      remember(9,"Statistics (2)",[
+      remember(9,"Statistics 2",[
         "Venn diagram: A Venn diagram uses rules to sort data into groups.",
         "Tip: Lists and tables let you read or count data easily.",
         "Tip: If something fits both rules, put part of one circle over the other and put it in the middle.",
@@ -157,6 +181,9 @@
         "Block graph: A block graph uses blocks or coloured squares to show information.",
         "Tip: Count the shaded blocks to find how many altogether. Count each colour separately to find the favourite.",
         "most popular: liked or enjoyed by most people in a group. least popular: liked or enjoyed by the fewest people in a group."
+      ,
+        "Tip: New words: Venn diagram, pictogram, block graph, tally, data, most popular, least popular.",
+        "tally: a record of amounts using straight lines instead of digits."
       ],[
         "Tip: Place outside the diagram any objects that don't fit the diagram categories.",
         "Example: Can roll / Does not have wheels: the ball can roll but has no wheels, so it goes in the middle.",
@@ -270,12 +297,30 @@
     math("Project 5 · parts of a 100 square","Source: Learner's Book page 168 · new question types. Fill in the empty squares with the correct numbers.",[
       vis(fill("p17","Which number is in the top middle square?","17","🔢"),V.table(["","",""],[["","?","18"],["","27",""],["36","",""]])),
       vis(fill("p44","Which number is in the bottom middle square?","44","🔢"),V.table(["","",""],[["23","",""],["","34",""],["","?","45"]]))
-    ],"In a 100 square each row goes up in ones and each column goes up in tens: 16, 17, 18 / 26, 27, 28 / 36, 37, 38 and 23, 24, 25 / 33, 34, 35 / 43, 44, 45.")
+    ],"In a 100 square each row goes up in ones and each column goes up in tens: 16, 17, 18 / 26, 27, 28 / 36, 37, 38 and 23, 24, 25 / 33, 34, 35 / 43, 44, 45."),
+    // ── New words (spec mục 7) ──
+    math("New words · Calculating words","Learner's Book pages 148–163 and the Glossary. Write the word.",[
+      word("nw-swap","Glossary: exchange one thing for another. For example, when you ___ the digits in 37, it becomes 73.",["swap"],"🔁"),
+      word("nw-total","Glossary: how many altogether; the answer after addition.",["total"],"➕"),
+      word("nw-product","Glossary: the result of multiplication, for example, 5 × 3 = 15.",["product"],"✖️"),
+      word("nw-quotient","Glossary: the result of division, for example, 20 ÷ 5 = 4.",["quotient"],"➗"),
+      word("nw-inverse","Glossary: when one action reverses or undoes another action, they are the ___ of each other.",["inverse"],"🔄"),
+      pic(word("nw-ff","The calculations in this house all use the same three numbers. They are a ___.",["fact family"],"🏠"),IMG("u10-fact-houses")),
+      word("nw-est","Glossary: a sensible guess, using what you know.",["estimate"],"🎯"),
+      pic(word("nw-pvg","This chart shows numbers in tens and ones. It is a ___.",["place value grid"],"🧮"),IMG("u10-place-value"))
+    ],"swap · total · product · quotient · inverse · fact family · estimate · place value grid."),
+    math("New words · Numbers and sentences","Learner's Book pages 147–158.",[
+      fillA("nw-45","45 chairs: write 45 in words.",["forty-five","forty five"],"🪑"),
+      fillA("nw-67","Write 67 in words.",["sixty-seven","sixty seven"],"🔢"),
+      fillA("nw-99","Write the number: ninety-nine.",["99"],"🔢"),
+      order("nw-ord",["are","Addition and subtraction","connected","closely"],["Addition and subtraction are closely connected"],"🔗"),
+      flex("nw-s1","Write a sentence: what is the inverse of addition?",["Subtraction is the inverse of addition.","subtraction inverse","subtract inverse"],"✍️")
+    ],"forty-five · sixty-seven · 99 · Addition and subtraction are closely connected. · Subtraction is the inverse of addition.")
   ];
   reg(10,"Calculating","Primary Mathematics 2 · Unit 10 · Learner's Book pp. 146–169 (Project 5) · Workbook pp. 152–174",
     [["Getting started","Calculating",1],["10.1 Adding and subtracting","Learner's Book",4],["10.2 Addition and subtraction","Learner's Book",3],["10.3 Multiplication","Learner's Book",2],
      ["10.4 Division","Learner's Book",2],["Check your progress","Learner's Book page 167",1],["Project 5","100 square",1],
-     ["Workbook 10.1–10.4","Focus · Practice · Challenge",5],["New question types","Tables, ten-frames, counters",4]],
+     ["Workbook 10.1–10.4","Focus · Practice · Challenge",5],["New question types","Tables, ten-frames, counters",4],["New words","Glossary words, number words, sentences",2]],
     U10,[
       remember(10,"Calculating",[
         "swap: exchange one thing for another. For example, when you swap the digits in 37, it becomes 73.",
@@ -288,6 +333,9 @@
         "Tip: You can use one multiplication fact to find another, doubling any fact about 5× to find a 10× fact.",
         "quotient: the result of division, for example, 20 ÷ 5 = 4.",
         "Tip: Finding a half or a quarter is the same as dividing by 2 and 4."
+      ,
+        "estimate: a sensible guess, using what you know.",
+        "place value grid: chart used to represent numbers in tens and ones."
       ],[
         "Example: Find the difference between 26 and 38: count on ten to 36, then ones to 37, 38. That's 12. 38 − 26 = 12.",
         "Example: Fact family for 7 = 4 + 3: 4 + 3 = 7, 7 = 4 + 3, 3 + 4 = 7, 7 = 3 + 4, 7 − 4 = 3, 3 = 7 − 4, 7 − 3 = 4, 4 = 7 − 3.",
@@ -388,13 +436,30 @@
     math("Looks the same in a whole turn","Source: Workbook page 179 and Learner's Book page 181 · new question types.",[
       vis(fill("t1","How many times does the square look the same in a whole turn?","4","⬜"),V.table(["Shape","Looks the same"],[["arrow","1"],["rectangle","2"],["square","?"]])),
       vis(fill("t2","A spinning toy has 5 arms. How many times does it look the same during a full turn?","5","🌀"),V.table(["Spinning toy","Looks the same"],[["2 ends","2"],["3 arms","3"],["5 arms","?"],["6 arms","6"]]))
-    ],"Square 4 times; a toy with 5 equal arms looks the same 5 times.")
+    ],"Square 4 times; a toy with 5 equal arms looks the same 5 times."),
+    // ── New words (spec mục 7) ──
+    math("New words · Turns and angles","Learner's Book pages 171–178 and the Glossary. Write the word.",[
+      word("nw-angle","Glossary: a measurement of turn.",["angle"],"📐"),
+      word("nw-cw","Glossary: in the direction in which the hands of a clock move.",["clockwise"],"↻"),
+      word("nw-acw","Glossary: in the opposite direction to the movement of the hands of a clock.",["anticlockwise","counterclockwise","counter-clockwise"],"↺"),
+      word("nw-ra","Glossary: a quarter turn.",["right angle"],"📐"),
+      word("nw-qt","Glossary: a quarter of a whole turn, it can be clockwise or anticlockwise.",["quarter turn"],"↪️"),
+      word("nw-ht","Glossary: to move something around a fixed point so that it faces the opposite direction.",["half turn"],"↩️"),
+      word("nw-wt","Glossary: to move something around a fixed point until it faces the same direction again.",["whole turn"],"🔄"),
+      word("nw-dist","Glossary: the length of space between two points.",["distance"],"📏")
+    ],"angle · clockwise · anticlockwise · right angle · quarter turn · half turn · whole turn · distance."),
+    math("New words · Circles and sentences","Learner's Book pages 171–180.",[
+      vis(word("nw-circle","What is this 2D shape? Write the word.",["circle"],"⚪"),V.row(["circle:white"])),
+      pic(word("nw-centre","The dot in the middle of the 3rd circle shows the middle point of the shape. It is the ___.",["centre","center"],"🎯"),IMG("u11-cyp-dots")),
+      order("nw-ord",["have","circles","a centre","All"],["All circles have a centre","All circles have a center"],"⭕"),
+      flex("nw-s1","Write a sentence: what is a right angle?",["A right angle is a quarter turn.","right angle quarter","right angle quarter turn"],"✍️")
+    ],"circle · centre (center) · All circles have a centre. · A right angle is a quarter turn.")
   ];
-  reg(11,"Geometry (2)","Primary Mathematics 2 · Unit 11 · Learner's Book pp. 170–181 · Workbook pp. 175–186",
+  reg(11,"Geometry 2","Primary Mathematics 2 · Unit 11 · Learner's Book pp. 170–181 · Workbook pp. 175–186",
     [["Getting started","Left and right turns",1],["11.1 Angles and turns","Learner's Book",4],["11.2 Circles","Learner's Book",2],["Check your progress","Learner's Book pages 180–181",1],
-     ["11.1 Angles and turns","Workbook",5],["11.2 Circles","Workbook",1],["New question types","Turns and shapes",2]],
+     ["11.1 Angles and turns","Workbook",5],["11.2 Circles","Workbook",1],["New question types","Turns and shapes",2],["New words","Turns, angles and circles",2]],
     U11,[
-      remember(11,"Geometry (2)",[
+      remember(11,"Geometry 2",[
         "angle: a measurement of turn. An angle is the space between two lines.",
         "clockwise: in the direction in which the hands of a clock move.",
         "anticlockwise: in the opposite direction to the movement of the hands of a clock.",
@@ -405,6 +470,9 @@
         "centre: the middle point of a shape. All circles have a centre.",
         "distance: the length of space between two points. All points on the edge of the circle are the same distance to the centre.",
         "Tip: Fold a paper circle in half, open it, turn it a little and fold again. The centre is where the two folds meet."
+      ,
+        "angle: a measurement of turn.",
+        "distance: the length of space between two points."
       ],[
         "Tip: The tortoise (or elephant) always looks in the direction it is walking.",
         "Example: A half turn clockwise is the same as two quarter turns anticlockwise.",
@@ -499,11 +567,28 @@
       vis(fill("m3","The minute hand points to 3. How many minutes past the hour?","15","🕒"),V.table(["Number","1","2","3","4","5","6"],[["Minutes past","5","10","?","20","25","30"]])),
       vis(fill("m8","The minute hand points to 8. How many minutes past the hour?","40","🕗"),V.table(["Number","7","8","9","10","11","12"],[["Minutes past","35","?","45","50","55","60"]])),
       vis(fill("to20","20 to 5 is the same as ___ minutes past 4.","40","🔄"),V.table(["Minutes to","5","10","15","20"],[["Minutes past","55","50","45","?"]]))
-    ],"Count in fives: 3 → 15 minutes, 8 → 40 minutes. 20 minutes to the next hour = 40 minutes past the hour (20 + 40 = 60).")
+    ],"Count in fives: 3 → 15 minutes, 8 → 40 minutes. 20 minutes to the next hour = 40 minutes past the hour (20 + 40 = 60)."),
+    // ── New words (spec mục 7) ──
+    math("New words · Telling the time","Learner's Book pages 182–189. Write the time in words.",[
+      pic(word("nw-5","What time is it? Write it in words.",["five o'clock","5 o'clock","five oclock"],"🕔"),IMG("u12-gs-clock-a")),
+      pic(word("nw-h3","What time is it? Write it in words.",["half past three","half past 3"],"🕞"),IMG("u12-gs-clock-b")),
+      pic(word("nw-qp2","What time is it? Write it in words.",["quarter past two","quarter past 2"],"🕑"),IMG("u12-q5-clock1")),
+      pic(word("nw-qt7","What time is it? Write it in words.",["quarter to seven","quarter to 7"],"🕡"),IMG("u12-q5-clock2")),
+      pic(word("nw-morning","A boy eats his breakfast at quarter to 8. Is it morning, afternoon or evening?",["morning"],"🥣"),IMG("u12-scene-breakfast"))
+    ],"five o'clock · half past three · quarter past two · quarter to seven · morning."),
+    math("New words · Clock words and numbers","Learner's Book pages 183–192 and the Glossary.",[
+      word("nw-ana","Glossary: clock that shows the time using pointers called hands.",["analogue clock","analog clock"],"🕰️"),
+      word("nw-dig","Glossary: a clock that shows the time in numbers only.",["digital clock"],"📟"),
+      word("nw-sec","Glossary: a very short period of time, much shorter than a minute.",["second"],"⏱️"),
+      fillA("nw-60","There are 60 minutes in 1 hour. Write 60 in words.",["sixty"],"⏰"),
+      fillA("nw-15","A quarter of an hour is 15 minutes. Write 15 in words.",["fifteen"],"¼"),
+      order("nw-ord",["leaves","Our train","at 20 past 10"],["Our train leaves at 20 past 10","Our train leaves at twenty past ten"],"🚆"),
+      flex("nw-s1","Write a sentence: how many minutes are there in 1 hour?",["There are 60 minutes in 1 hour.","60 minutes","sixty minutes"],"✍️")
+    ],"analogue clock · digital clock · second · sixty · fifteen · Our train leaves at 20 past 10. · There are 60 minutes in 1 hour.")
   ];
   reg(12,"Telling the time","Primary Mathematics 2 · Unit 12 · Learner's Book pp. 182–192 · Workbook pp. 187–193",
     [["Getting started","Count in fives · o'clock and half past",1],["12.1 Telling the time","Learner's Book",5],["Check your progress","Learner's Book page 192",1],
-     ["12.1 Telling the time","Workbook",4],["New question types","Minutes past and to",1]],
+     ["12.1 Telling the time","Workbook",4],["New question types","Minutes past and to",1],["New words","Time words and numbers",2]],
     U12,[
       remember(12,"Telling the time",[
         "analogue clock: clock that shows the time using pointers called hands.",
@@ -513,6 +598,8 @@
         "quarter to: the time when the minute hand has travelled three-quarters of the way around a clock. There is a quarter of an hour until the next o'clock time.",
         "Example: 20 minutes to 5: the minute hand is at the 8, the hour hand is more than halfway beyond 4. 20 to is the same as 40 past, so the digital time is 4:40.",
         "Example: Quarter past: minute hand on the 3 (12:15). Quarter to: minute hand on the 9, 45 minutes past the hour (12:45)."
+      ,
+        "second: a very short period of time, much shorter than a minute."
       ],[
         "Tip: A quarter of an hour is 15 minutes.",
         "Example: Hour spin 3, minute spin 7: 5 × 7 = 35, 35 minutes past 3 = 25 to 4 = 03:35.",
@@ -623,13 +710,32 @@
     math("Cups to fill a jug","Source: Learner's Book page 205 · question 6 · new question types. It takes 5 cups to fill a 1-litre jug. Continue the pattern.",[
       vis(fill("j5","How many cups fill a 5-litre jug?","25","☕"),V.table(["Jug","1 litre","2 litres","3 litres","4 litres","5 litres","6 litres"],[["Cups","5","10","15","20","?","?"]])),
       vis(fill("j6","How many cups fill a 6-litre jug?","30","☕"),V.table(["Jug","1 litre","2 litres","3 litres","4 litres","5 litres","6 litres"],[["Cups","5","10","15","20","?","?"]]))
-    ],"Count in fives (the multiplication table for 5): 5, 10, 15, 20, 25, 30.")
+    ],"Count in fives (the multiplication table for 5): 5, 10, 15, 20, 25, 30."),
+    // ── New words (spec mục 7) ──
+    math("New words · Mass and temperature","Learner's Book pages 193–197 and the Glossary. Write the word.",[
+      pic(word("nw-thermo","We measure temperature with a ___.",["thermometer"],"🌡️"),IMG("u13-thermometer")),
+      pic(word("nw-scales","You will need balance ___ to compare the bird and the pebble.",["scales"],"⚖️"),IMG("u13-wb-bird")),
+      word("nw-g","The mass of a light object such as a pencil is measured in ___.",["grams","gram"],"✏️"),
+      word("nw-kg","A heavier object such as a bag of flour is measured in ___.",["kilograms","kilogram"],"🛍️"),
+      word("nw-mass","Glossary: the amount of matter that makes up an object. It is usually measured in grams or kilograms.",["mass"],"🧱"),
+      word("nw-temp","___ is something we feel. We choose our clothes so we don't get too hot or cold.",["temperature"],"☀️"),
+      word("nw-half","The mass of a paper clip is ___ the mass of a block.",["half"],"📎")
+    ],"thermometer · scales · grams · kilograms · mass · temperature · half."),
+    math("New words · Capacity, numbers and sentences","Learner's Book pages 194–207 and the Glossary.",[
+      word("nw-cap","Glossary: the total amount that a container can hold.",["capacity"],"🫙"),
+      word("nw-l","The capacity of a jug, a bowl or a bath is measured in ___.",["litres","liters","litre","liter"],"🛁"),
+      word("nw-ml","Glossary: a unit of capacity less than a litre.",["millilitre","milliliter","millilitres","milliliters"],"🥄"),
+      fillA("nw-100","Write 100 in words.",["one hundred","a hundred"],"💯"),
+      fillA("nw-50","50 grams of flour: write 50 in words.",["fifty"],"🔢"),
+      order("nw-ord",["can hold","A bucket","than a glass","more water"],["A bucket can hold more water than a glass"],"🪣"),
+      flex("nw-s1","The balloon is big. Is it heavy or light? Write a sentence.",["The balloon is big and light.","balloon light","it light"],"🎈")
+    ],"capacity · litres (liters) · millilitre (milliliter) · one hundred · fifty · A bucket can hold more water than a glass. · The balloon is big and light.")
   ];
-  reg(13,"Measures (2)","Primary Mathematics 2 · Unit 13 · Learner's Book pp. 193–209 (Project 6) · Workbook pp. 194–213",
+  reg(13,"Measures 2","Primary Mathematics 2 · Unit 13 · Learner's Book pp. 193–209 (Project 6) · Workbook pp. 194–213",
     [["Getting started","Half and double",1],["13.1 Mass and temperature","Learner's Book",2],["13.2 Capacity","Learner's Book",4],["Check your progress","Learner's Book pages 206–207",1],["Project 6","Sorting orange juice",1],
-     ["13.1 Mass","Workbook",4],["13.2 Capacity","Workbook",2],["New question types","Patterns with mass and capacity",2]],
+     ["13.1 Mass","Workbook",4],["13.2 Capacity","Workbook",2],["New question types","Patterns with mass and capacity",2],["New words","Mass, temperature and capacity words",2]],
     U13,[
-      remember(13,"Measures (2)",[
+      remember(13,"Measures 2",[
         "mass: the amount of matter that makes up an object. It is usually measured in grams or kilograms.",
         "gram: a unit to measure mass. kilogram: a unit to measure mass.",
         "Tip: Light things are not always small. Big things are not always heavy. This balloon is big and light.",
@@ -638,6 +744,8 @@
         "capacity: the total amount that a container can hold.",
         "litre: a unit of capacity. millilitre: a unit of capacity less than a litre.",
         "Tip: 20 drops of water make about 1 millilitre; a teaspoon can hold about 5 millilitres."
+      ,
+        "Tip: We measure temperature with a thermometer. We weigh things on scales."
       ],[
         "Example: 10 small cakes need 8 cups of flour, 4 cups of sugar, 2 cups of butter, 2 eggs. For 5 cakes: 4 cups of flour, 2 cups of sugar, 1 cup of butter, 1 egg.",
         "Tip: On balance scales, both sides have the same mass when the scales are level.",
@@ -710,11 +818,28 @@
       vis(shapes(choice("next","What comes next?",["circle","triangle"],"triangle","🔺"),{circle:"circle:blue",triangle:"triangle:green"}),V.row([...rep(["circle:blue","triangle:green"],3),"?"])),
       pickUnit("unit2","Tap the pictures of ONE pattern unit.",rep(["square:yellow","circle:dotted","circle:blue"],3),3),
       vis(shapes(choice("next2","What comes next?",["circle","triangle"],"triangle","🔺"),{circle:"circle:blue",triangle:"triangle:green"}),V.row([...rep(["circle:blue","triangle:green","triangle:green"],2),"circle:blue","?"]))
-    ],"White, black, black repeats. Circle, triangle repeats, so a triangle comes next. Yellow square, dotted circle, blue circle repeats. A circle is before 2 triangles, so a triangle comes after the circle.")
+    ],"White, black, black repeats. Circle, triangle repeats, so a triangle comes next. Yellow square, dotted circle, blue circle repeats. A circle is before 2 triangles, so a triangle comes after the circle."),
+    // ── New words (spec mục 7) ──
+    math("New words · Chance words","Learner's Book page 212 and the Glossary. Write the word.",[
+      word("nw-chance","Glossary: the likelihood that something will happen.",["chance"],"🍀"),
+      word("nw-prob","Glossary: how likely something is to happen.",["probability"],"🎲"),
+      word("nw-rand","Glossary: not following a plan or pattern.",["random"],"🔀"),
+      word("nw-reg","Glossary: a pattern that follows a rule.",["regular pattern"],"🔁"),
+      word("nw-exp","Glossary: a test done to learn or discover if something is true or not true.",["experiment"],"🧪"),
+      word("nw-out","Glossary: a result or effect of an action or situation.",["outcome"],"🎯"),
+      pic(word("nw-heads","Toss a coin. The side with the face is called ___.",["heads","head"],"🪙"),IMG("u14-coin"))
+    ],"chance · probability · random · regular pattern · experiment · outcome · heads."),
+    math("New words · Shapes, numbers and sentences","Learner's Book pages 210–217.",[
+      vis(word("nw-tri","What is this shape? Write the word.",["triangle"],"🔺"),V.row(["triangle:green"])),
+      vis(word("nw-cir","What is this shape? Write the word.",["circle"],"🔵"),V.row(["circle:blue"])),
+      fillA("nw-9","There are 9 cookies in the cookie jar. Write 9 in words.",["nine"],"🍪"),
+      order("nw-ord",["everywhere","are","Patterns"],["Patterns are everywhere"],"🌀"),
+      pic(flex("nw-s1","Write a sentence about what a coin can land on.",["It can land on heads or tails.","heads tails","head tail"],"✍️"),IMG("u14-coin"))
+    ],"triangle · circle · nine · Patterns are everywhere. · It can land on heads or tails.")
   ];
   reg(14,"Pattern and probability","Primary Mathematics 2 · Unit 14 · Learner's Book pp. 210–217 · Workbook pp. 214–219",
     [["Key words","Pattern and probability",1],["14.1 Pattern and probability","Learner's Book",3],["Check your progress","Learner's Book page 217",1],
-     ["14.1 Pattern and probability","Workbook",2],["New question types","Pattern units",1]],
+     ["14.1 Pattern and probability","Workbook",2],["New question types","Pattern units",1],["New words","Chance words and shapes",2]],
     U14,[
       remember(14,"Pattern and probability",[
         "chance: the likelihood that something will happen.",
@@ -725,6 +850,8 @@
         "outcome: a result or effect of an action or situation.",
         "Tip: Chance is about the probability of something happening or being true, for example 'What is the chance of rain today?'",
         "Tip: On a spinner, look at which pattern takes up the most space."
+      ,
+        "Tip: When you toss a coin the outcome is heads or tails."
       ],[
         "Example: A regular pattern follows a rule. This one repeats white, black, black, white, black, black.",
         "Example: A random sequence does not follow a rule. I can't say what comes next."
@@ -798,11 +925,28 @@
     math("Arms and faces pattern","Source: Learner's Book page 218 · new question types.",[
       pickUnit("unit","Tap the pictures of ONE pattern unit.",rep(["emoji:🙌","emoji:😞","emoji:😞"],3),3),
       vis(select("nx","What comes next?",["🙌 arms up, happy","😞 arms down, sad"],"🙌 arms up, happy","❓"),V.row(["emoji:🙌","emoji:😞","emoji:😞","emoji:🙌","emoji:😞","emoji:😞","?"]))
-    ],"Arms up and happy, then arms down and sad twice, repeats. After two sad faces comes arms up and happy.")
+    ],"Arms up and happy, then arms down and sad twice, repeats. After two sad faces comes arms up and happy."),
+    // ── New words (spec mục 7) ──
+    math("New words · Symmetry words","Learner's Book pages 220–226 and the Glossary. Write the word.",[
+      pic(word("nw-ml","Draw a ___ down the middle of the house. Both sides match exactly.",["mirror line"],"🏠"),IMG("u15-wb-house")),
+      word("nw-symm","Glossary: having two halves the same where one is the mirror image of the other.",["symmetrical"],"🦋"),
+      word("nw-sym","Glossary: two parts that match exactly as in a mirror.",["symmetry"],"🪞"),
+      word("nw-refl","Glossary: an image you can see in a mirror.",["reflection"],"🪞"),
+      word("nw-rev","Glossary: in the opposite order or way.",["reverse"],"🔙"),
+      word("nw-eq","Glossary: when two (or more) calculations or numbers have the same value.",["equivalent"],"🟰")
+    ],"mirror line · symmetrical · symmetry · reflection · reverse · equivalent."),
+    math("New words · Shapes, movement and sentences","Learner's Book pages 221–226.",[
+      pic(word("nw-heart","What is the first shape? Write the word.",["heart"],"❤️"),IMG("u15-cyp-shapes")),
+      vis(word("nw-tri","What is this shape? Write the word.",["triangle"],"🔺"),V.row(["triangle:white"])),
+      pic(word("nw-fwd","The first instruction for the tortoise: Take 2 steps ___.",["forwards","forward"],"🐢"),IMG("u15-tortoise")),
+      word("nw-back","What is the opposite of forwards?",["backwards","backward"],"🔙"),
+      order("nw-ord",["is","The reflection","symmetrical"],["The reflection is symmetrical"],"🪞"),
+      pic(flex("nw-s1","Write an instruction to move the tortoise.",["Take 2 steps forwards.","steps forwards","steps forward","step forwards","step forward"],"✍️"),IMG("u15-tortoise"))
+    ],"heart · triangle · forwards · backwards · The reflection is symmetrical. · Take 2 steps forwards.")
   ];
   reg(15,"Symmetry, position and movement","Primary Mathematics 2 · Unit 15 · Learner's Book pp. 218–226 · Workbook pp. 220–227",
     [["Getting started","Patterns with arms and faces",1],["15.1 Symmetry, position and movement","Learner's Book",3],["Check your progress","Learner's Book page 226",1],
-     ["15.1 Symmetry, position and movement","Workbook",4],["New question types","Turns and patterns",2]],
+     ["15.1 Symmetry, position and movement","Workbook",4],["New question types","Turns and patterns",2],["New words","Symmetry and movement words",2]],
     U15,[
       remember(15,"Symmetry, position and movement",[
         "Tip: Symmetry is when both sides of a line of symmetry look the same.",
@@ -812,6 +956,9 @@
         "equivalent: when two (or more) calculations or numbers have the same value.",
         "clockwise: in the direction in which the hands of a clock move. anticlockwise: in the opposite direction.",
         "Example: Dance: Forward two steps. Quarter turn to the right. Forward one step. Quarter turn to the right. Forward one step. Quarter turn to the right."
+      ,
+        "symmetrical: having two halves the same where one is the mirror image of the other.",
+        "symmetry: two parts that match exactly as in a mirror."
       ],[
         "Tip: I draw some of the shape. Then I use a mirror to check that it is symmetrical.",
         "Example: The minute hand starts at 12: half a turn → 6; a quarter turn clockwise → 3; a quarter turn anticlockwise → 9; a whole turn → 12.",

@@ -22,8 +22,14 @@
   const def=(id,term,answer,others)=>choice(id,`Key word “${term}” (Glossary). Which is the meaning?`,[answer,...others],answer,"📖");
   const SUBJ={name:"Science",icon:"🐾",accent:"#31a66d",soft:"#f5efff",scoreByField:true};
   const BASE={uploadDate:"cam-s2-science",uploadLabel:"Science · Primary Science 2",uploadSet:"Cambridge Stage 2",subjectKey:"science"};
-  const notes=(unit,title,lb,wb)=>({id:`notes-cam-s2-sc-u${unit}`,title:`Remember — Unit ${unit}`,byline:`Primary Science 2 · Unit ${unit}`,mode:"notes",
-    days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${title}`,items:lb},{date:"",heading:`Workbook · Unit ${unit}`,items:wb}]});
+  // BỔ SUNG 27/11: New words (gõ chữ), Think deeper (hiểu sâu), Connect (nối hình).
+  const W=w=>`(${w.split(" ").map(x=>x[0]+" _".repeat(x.length-1)).join(" / ")})`;
+  const word=(id,label,w,alts=[],icon="✏️")=>({id,label:`${label} ${W(w)}`,type:"fill",answer:[w,...alts],icon});
+  const order=(id,words,sentence,icon="🔀")=>({id,label:`Put the words in order: ${words}`,type:"fill",answer:[sentence],icon});
+  const sentence=(id,label,model,keys,icon="📝")=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
+  const connect=(id,label,center,items,answer)=>({id,label,type:"connect",center,choices:items.map(([name])=>name),choiceImages:Object.fromEntries(items),answer});
+  const notes=(unit,title,lb,wb,nw)=>({id:`notes-cam-s2-sc-u${unit}`,title:`Remember — Unit ${unit}`,byline:`Primary Science 2 · Unit ${unit}`,mode:"notes",
+    days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${title}`,items:nw?[...lb,`New words: ${nw}`]:lb},{date:"",heading:`Workbook · Unit ${unit}`,items:wb}]});
 
   // ═════════ UNIT 1 · Environments and habitats ═════════
   // LB tr. 2–35 (PDF 9–42) · WB tr. 2–18 (PDF 7–23)
@@ -143,9 +149,56 @@
       free("u1-improve","How could you care for and improve the outdoor spaces around your school? Write or say your idea.","💬")
     ],"Think about habitats for plants and animals, an insect hotel, ways to improve the outdoor environment and making a nature reserve.")
   ];
+  U1.push(
+    sci("Think deeper · Habitats and plants","Explain and compare (Learner's Book 1.1–1.3 · Workbook 1.3–1.4).",[
+      choice("u1-td-food","The plant on the wall needs light, water, soil and air. The eagle needs food, water, air and a home. Which does the eagle need that is NOT on the plant’s list?",["food","light","soil"],"food","🦅"),
+      choice("u1-td-roots","This plant is growing on a path. Why did its roots grow down a crack?",["to find soil","to find light","to hide from animals"],"to find soil","🌱"),
+      choice("u1-td-observe","Why are animals harder to observe than plants?",["Animals can move and hide from us; plants cannot move from place to place.","Animals are always very small.","Plants hide from us."],"Animals can move and hide from us; plants cannot move from place to place.","🔍"),
+      choice("u1-td-snails","Snails like to hide in cool damp places. Where is the best place to look for snails?",["under damp leaves in a shady place","on a hot dry path","on a sunny wall"],"under damp leaves in a shady place","🐌"),
+      pic(choice("u1-td-river","The machine is going to clear the land for a quarry. What will happen to the river?",["It will be polluted.","It will be cleaner.","It will get bigger."],"It will be polluted.","🚜"),IMG("u01-wb-machine")),
+      choice("u1-td-eat","Rabbits and mice eat seeds and plants. What do the snake and the eagle eat?",["small animals","seeds","grass"],"small animals","🐍")
+    ],"The eagle needs food (and a home); the plant does not. Roots grow down a crack to find soil. Animals move and hide, so they are harder to observe. Snails like cool damp places. A quarry pollutes the river. Snakes and eagles eat small animals."),
+    sci("Think deeper · Rocks","Classify, fix and explain (Learner's Book 1.4).",[
+      pic(choice("u1-td-slate","Why do we use slate for roofs?",["Slate is waterproof, so rain does not get through.","Slate is soft.","Slate burns."],"Slate is waterproof, so rain does not get through.","🏠"),IMG("u01-cyp-slate-roof")),
+      choice("u1-td-fix","Fix the wrong sentence: “Chalk is a very strong rock used to make bridges.”",["Granite is a very strong rock used to make bridges; chalk is a very soft rock.","Chalk is a black rock which we burn.","Chalk is waterproof, so we use it for roofs."],"Granite is a very strong rock used to make bridges; chalk is a very soft rock.","✏️"),
+      choice("u1-td-odd","Odd one out: which rock do we NOT get from a quarry?",["coal","limestone","slate","sandstone"],"coal","⛏️"),
+      fixed("u1-td-predict","Slate — Prediction: Will it absorb water? No. Result: Did it absorb water? No. Was the prediction right?",["yes","no"],"yes","✅")
+    ],"Slate is waterproof, so it is used for roofs. Granite is strong (bridges); chalk is soft (sticks for writing). Coal comes from deep mines, not quarries. The slate prediction (no) matched the result (no)."),
+    sci("Think deeper · Caring for the environment","Read the book’s tables (Learner's Book page 31 · Workbook pages 16–17).",[
+      pic(choice("u1-td-good","Which place in the survey is a good habitat?",["school allotment","school car park","street outside school"],"school allotment","🌻"),IMG("u01-survey-table")),
+      pic(choice("u1-td-street","How could we improve the street outside school?",["We could plant a tree.","We could park more cars.","We could drop litter."],"We could plant a tree.","🌳"),IMG("u01-survey-table")),
+      pic(choice("u1-td-least","On which day did Dan’s class recycle least paper?",["Friday","Wednesday","Tuesday","Monday"],"Friday","📄"),IMG("u01-wb-dan-table")),
+      pic(choice("u1-td-why","Why did they recycle less paper on Wednesday and Friday?",["They had PE and Swimming lessons.","They had more English lessons.","They had no lessons."],"They had PE and Swimming lessons.","🏊"),IMG("u01-wb-dan-table")),
+      pic(choice("u1-td-july","If Sia and Jaz count the animals in July, what might the number be?",["fewer than 28","more than 65","exactly 65"],"fewer than 28","📉"),IMG("u01-wb-forest-animals"))
+    ],"The school allotment has many plants and animals and no pollution. Plant a tree in the street. Least paper on Friday (30) – PE on Wednesday and Swimming on Friday. The numbers go down every month, so July will be fewer than 28."),
+    sci("Connect · Habitats","Draw lines to connect the pictures (Workbook pages 5 and 9 · Learner's Book page 34).",[
+      connect("u1-c-plant","Connect the plant to all the things it needs to grow.",{img:IMG("u01-c-plant"),label:"Plant"},[["Soil",IMG("u01-c-soil")],["Rock",IMG("u01-c-rock")],["Sun",IMG("u01-c-sun")],["Trowel",IMG("u01-c-trowel")],["Water",IMG("u01-c-water")],["Gardener",IMG("u01-c-gardener")]],["Soil","Sun","Water"]),
+      connect("u1-c-shore","Connect the seashore to the animals that might live there.",{img:IMG("u01-c-seashore"),label:"Seashore"},[["Crab",IMG("u01-c-crab")],["Goat",IMG("u01-c-goat")],["Fish",IMG("u01-c-fish")],["Rabbit",IMG("u01-c-rabbit")],["Earthworm",IMG("u01-c-earthworm")]],["Crab","Fish"])
+    ],"The plant needs soil, the Sun and water. Fish and crabs might live on the seashore; goats, rabbits and earthworms do not."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u1-nw-desert","Look at the photo. This very dry place is a ___.","desert"),IMG("u01-nw-desert")),
+      pic(word("u1-nw-quarry","People dig rock at the Earth’s surface here. It is a ___.","quarry"),IMG("u01-quarry")),
+      pic(word("u1-nw-eggs","What did the children find on the leaf?","eggs",["egg"]),IMG("u01-eggs")),
+      pic(word("u1-nw-snail","What animal is it?","snail"),IMG("u01-snail")),
+      pic(word("u1-nw-granite","This rock is very strong. What is it?","granite"),IMG("u01-granite")),
+      pic(word("u1-nw-cactus","What plant is it? It needs very little water.","cactus"),IMG("u01-cactus")),
+      pic(word("u1-nw-recycle","This sign means that we can ___ materials.","recycle"),IMG("u01-recycle-sign"))
+    ],"desert · quarry · eggs · snail · granite · cactus · recycle"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u1-nw-habitat",`___: ${D.habitat}.`,"habitat"),
+      word("u1-nw-pollution",`___: ${D.pollution}.`,"pollution"),
+      word("u1-nw-gravel",`___: ${D.gravel}.`,"gravel"),
+      word("u1-nw-litter",`___: ${D.litter}.`,"litter")
+    ],"habitat · pollution · gravel · litter"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u1-nw-o1","tank / This / a / is / habitat / fish / for","This tank is a habitat for fish"),
+      order("u1-nw-o2","is / Pollution / for / bad / animals / plants / and","Pollution is bad for animals and plants"),
+      sentence("u1-nw-s1","Write a sentence: what does a plant need in its habitat? Use the word “water”.","A plant needs water.",["water"])
+    ],"This tank is a habitat for fish. · Pollution is bad for animals and plants. · A plant needs water (and light, soil and air).")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u1",title:"Unit 1 · Environments and habitats",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 1 · Learner's Book pp. 2–35 · Workbook pp. 2–18",
-      groups:groupsOf([["Habitats","1.1 · habitat, environment, model habitats",3],["Plants in different habitats","1.2 · desert, crack, rice, pond weed, cactus",2],["Animals in different habitats","1.3 · clues, eggs, snails, insect hotel",3],["Rocks and the environment","1.4 · properties, testing, digging",4],["Caring for our environment","1.5 · pollution, recycle, nature reserve",2],["Check your progress","Unit 1 review",1],["Workbook","1.1 – 1.5",4],["Project","Our school’s outdoor environment",1]]),
+      groups:groupsOf([["Habitats","1.1 · habitat, environment, model habitats",3],["Plants in different habitats","1.2 · desert, crack, rice, pond weed, cactus",2],["Animals in different habitats","1.3 · clues, eggs, snails, insect hotel",3],["Rocks and the environment","1.4 · properties, testing, digging",4],["Caring for our environment","1.5 · pollution, recycle, nature reserve",2],["Check your progress","Unit 1 review",1],["Workbook","1.1 – 1.5",4],["Project","Our school’s outdoor environment",1],["Think deeper","why, how, the book’s tables",3],["Connect","habitats",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U1,
       readings:[
         notes(1,"Environments and habitats",[
@@ -176,7 +229,7 @@
           "1.3: goat – field · duck – river · crab – seashore · bird – tree. The eagle has the largest habitat.",
           "1.4: chalk – sticks for writing · marble – floor tiles and statues · coal – burn to stay warm · slate – roof tiles · granite – bridges and buildings",
           "1.5: Dan’s class recycled most paper on Tuesday (80) and least on Friday (30). When a forest is cut down, the number of animals goes down."
-        ]),
+        ],"desert · quarry · eggs · snail · granite · cactus · recycle · gravel · litter"),
         {id:"u1-habitats",title:"Habitats",byline:"Learner's Book 1.1 · page 3",mode:"reference",images:[IMG("u01-habitats-page")],
           text:"Each living thing needs a place to live.\nWe call this place the living thing’s habitat.\nA habitat gives the living thing everything it needs to live.\nThis plant’s habitat is a wall. The wall is its home.\nThe plant has everything it needs to live.\nIt needs, light, water, soil and air.\nIt has a very small habitat.\nThis eagle’s habitat is around forests and lakes. Here, the eagle finds everything it needs to live.\nIt needs food, water, air and a home.\nIt has a very large habitat."},
         {id:"u1-local",title:"Your local environment",byline:"Learner's Book 1.1 · page 4",mode:"reference",images:[IMG("u01-local-environment")],
@@ -284,9 +337,50 @@
       pic(select("u2-paper","Drop the paper in different ways. A and B change direction. C does not ___ until it hits the floor.",["turn","melt","stretch"],"turn","📄"),IMG("u02-wb-paper-drop"))
     ],"A bigger push makes an object move faster; a smaller push makes it move slower. Forces can make moving objects change direction (turn). The screwed-up paper C falls straight down and does not turn.",{wordBank:["faster","turn","slower","direction"]})
   ];
+  U2.push(
+    sci("Think deeper · Forces and shape","Explain, read the table and predict (Learner's Book 2.1–2.2 · Workbook 2.2).",[
+      choice("u2-td-safe","Why must you not launch your rocket towards people?",["It could hit and hurt them.","It will not fly.","It will get wet."],"It could hit and hurt them.","⚠️"),
+      choice("u2-td-fair","To compare a small push and a big push fairly, what should stay the same?",["the same rocket, launched from the floor each time","a different rocket each time","a different place each time"],"the same rocket, launched from the floor each time","⚖️"),
+      pic(choice("u2-td-lola","Put Lola’s results in order. With 3 books, how many sticky notes long was the rubber band?",["4","3","1"],"4","📚"),IMG("u02-lola")),
+      choice("u2-td-onebook","Why is it a good idea to add one book each time?",["Each change is the same, so it is easy to see a pattern.","It is quicker to add all the books at once.","Books are heavy."],"Each change is the same, so it is easy to see a pattern.","➕"),
+      pic(choice("u2-td-clay","The ball of clay is dropped from 2, 4, 6 and 8 bricks. Use the pattern to predict what happens from 10 bricks.",["It will squash even flatter.","It will not change shape.","It will bounce back up."],"It will squash even flatter.","🧱"),IMG("u02-clay-drop")),
+      pic(choice("u2-td-max5","Max’s table: how long was the clay after 5 rolls?",["2 paperclips","4 paperclips","7 paperclips"],"2 paperclips","📎"),IMG("u02-wb-max-table"))
+    ],"A rocket could hurt people. Keep everything the same except the push. Lola: 3 books → 4 sticky notes. Adding one book each time makes the pattern easy to see. Higher drop → flatter clay. Max: 5 rolls → 2 paperclips."),
+    sci("Think deeper · Speed and direction","Fix, apply and explain (Learner's Book 2.3–2.4 · Workbook 2.4).",[
+      choice("u2-td-fix","Fix the wrong sentence: “To go slower on a bike you push on the pedals.”",["To go slower you pull on the brakes.","To go slower you push harder on the pedals.","To go slower you stand up."],"To go slower you pull on the brakes.","✏️"),
+      choice("u2-td-bowl","How would you make a bowling ball go fast?",["give it a big push","give it a very small push","blow on it gently"],"give it a big push","🎳"),
+      choice("u2-td-blow","How can Sofia and Marcus make the ball go faster without touching it?",["blow behind the ball, in the direction it is moving","blow at the front of the ball","stop blowing"],"blow behind the ball, in the direction it is moving","🌬️"),
+      select("u2-td-slower","A smaller push will make an object move ___.",["faster","slower"],"slower","🐢"),
+      pic(choice("u2-td-paperC","Which paper falls straight down and does not turn until it hits the floor?",["C","A","B"],"C","📄"),IMG("u02-wb-paper-drop")),
+      choice("u2-td-diagram","You want to show your prediction of where a pushed ball will go. What should you draw?",["a diagram with labels and arrows","a picture with lots of colours and no arrows","nothing"],"a diagram with labels and arrows","✏️")
+    ],"Pull the brakes to go slower. A big push makes a bowling ball fast. Blowing behind the ball pushes it faster. A smaller push makes things slower. C (screwed-up paper) does not turn. A diagram shows the important things with labels and arrows."),
+    sci("Connect · Big and small forces","Draw lines to connect the pictures (Workbook page 20 · Learner's Book page 39).",[
+      connect("u2-c-big","Connect “big force” to the pictures that need a big force.",{img:IMG("u02-big-rock"),label:"Big force"},[["Elephant",IMG("u02-wb-elephant")],["Ant",IMG("u02-wb-ant")],["Train",IMG("u02-wb-train")],["Scissors",IMG("u02-wb-scissors")]],["Elephant","Train"]),
+      connect("u2-c-small","Connect “small force” to the pictures that need only a small force.",{img:IMG("u02-c-small-pull"),label:"Small force"},[["Ant",IMG("u02-wb-ant")],["Elephant",IMG("u02-wb-elephant")],["Scissors",IMG("u02-wb-scissors")],["Train",IMG("u02-wb-train")]],["Ant","Scissors"])
+    ],"Big force: the elephant pushing a log and the train. Small force: the ant pushing a leaf and moving scissors."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u2-nw-push","What is the girl doing to the bike?","push",["pushing","pushes"]),IMG("u02-girl-pushing")),
+      pic(word("u2-nw-pull","What are the boys doing to the ball?","pull",["pulling","pulls"]),IMG("u02-boys-pulling")),
+      pic(word("u2-nw-rocket","What has Zara made?","rocket"),IMG("u02-nw-rocket"))
+    ],"push · pull · rocket"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u2-nw-force",`___: ${F.force}.`,"force"),
+      word("u2-nw-speed",`___: ${F.speed}.`,"speed"),
+      word("u2-nw-brakes",`___: ${F.brakes}.`,"brakes"),
+      word("u2-nw-pedals",`___: ${F.pedals}.`,"pedals"),
+      word("u2-nw-direction",`___: ${F.direction}.`,"direction"),
+      word("u2-nw-pattern",`___: ${F.pattern}.`,"pattern"),
+      word("u2-nw-stretch",`___: ${F.stretch}.`,"stretch")
+    ],"force · speed · brakes · pedals · direction · pattern · stretch"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u2-nw-o1","Pushes / forces / and / are / pulls","Pushes and pulls are forces"),
+      order("u2-nw-o2","is / A / force / push / a / away / you / from","A push is a force away from you"),
+      sentence("u2-nw-s1","Write a sentence: how do you go faster on a bike? Use the words “push” and “pedals”.","Push on the pedals.",["push","pedals"])
+    ],"Pushes and pulls are forces. · A push is a force away from you. · To go faster you push on the pedals.")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u2",title:"Unit 2 · Forces and movement",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 2 · Learner's Book pp. 36–58 · Workbook pp. 19–28",
-      groups:groupsOf([["Forces around us","2.1 · push, pull, big and small forces, rocket",4],["Changing shape","2.2 · clay, rubber bands, patterns",2],["Changing speed","2.3 · pedals, brakes, blow the ball",2],["Changing direction","2.4 · turn, diagrams",1],["Project","How people use forces",1],["Check your progress","Unit 2 review",1],["Workbook","2.1 – 2.4",4]]),
+      groups:groupsOf([["Forces around us","2.1 · push, pull, big and small forces, rocket",4],["Changing shape","2.2 · clay, rubber bands, patterns",2],["Changing speed","2.3 · pedals, brakes, blow the ball",2],["Changing direction","2.4 · turn, diagrams",1],["Project","How people use forces",1],["Check your progress","Unit 2 review",1],["Workbook","2.1 – 2.4",4],["Think deeper","explain, predict, fix",2],["Connect","big and small forces",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U2,
       readings:[
         notes(2,"Forces and movement",[
@@ -310,7 +404,7 @@
           "2.2: Max’s clay: 5 rolls – 2, 10 – 4, 15 – 7, 20 – 10 paperclips. The more you roll the clay the longer it gets.",
           "2.3: Pull the brakes to slow down. Push the pedals to speed up. A big push – fast; a small push – slow.",
           "2.4: A bigger push makes an object move faster. Pushes and pulls can make moving objects turn."
-        ]),
+        ],"push · pull · rocket · force · speed · brakes · pedals · direction · pattern · stretch"),
         {id:"u2-forces",title:"Pushes and pulls are forces",byline:"Learner's Book 2.1 · page 37",mode:"reference",images:[IMG("u02-push-pull")],
           text:"Pushes and pulls are forces.\nA push is a force away from you.\nA pull is a force towards you.\nThis girl is pushing. These boys are pulling.\nForces can make things move and they can make things stop.\nThis man uses a push to stop the ball."},
         {id:"u2-rocket",title:"Make a paper rocket launcher",byline:"Learner's Book 2.1 · Think like a scientist · page 40",mode:"reference",images:[IMG("u02-rocket")],
@@ -414,9 +508,51 @@
       pic(fixed("u3-juice","Is this a solid or a liquid?",["solid","liquid"],"liquid","🥤"),IMG("u03-wb-juice"))
     ],"Wool comes from sheep, so it is natural; it is used to make clothes like jumpers, socks and hats. Car windows are glass because glass is transparent. Thin plastic ruler 7 bricks = most flexible; wooden ruler 2 bricks = least flexible, so Ben is wrong. A drink is a liquid.")
   ];
+  U3.push(
+    sci("Think deeper · Materials and properties","Classify, apply and explain (Learner's Book 3.1–3.4 · Workbook 3.3).",[
+      choice("u3-td-odd","Odd one out: which is NOT a natural material?",["plastic","wood","sand","rock"],"plastic","🔎"),
+      choice("u3-td-cotton","Is cotton a natural or a made material? Why?",["Natural – it grows on a plant.","Made – it comes from oil.","Made – it is dug from a mine."],"Natural – it grows on a plant.","👕"),
+      pic(choice("u3-td-glassbottle","Where should the glass bottle go in the Venn diagram? (Glass is shiny but not flexible.)",["in the circle labelled ‘shiny’","in the circle labelled ‘flexible’","in both circles"],"in the circle labelled ‘shiny’","🍾"),IMG("u03-venn")),
+      select("u3-td-tshirt","A t-shirt can be made of fabric because fabric is ___.",["hard","soft","rigid"],"soft","👚"),
+      select("u3-td-chair","A chair can be made of wood because wood is ___.",["soft","strong","flexible"],"strong","🪑"),
+      choice("u3-td-umbrella","A drop of water soaks into a fabric. Is it a good fabric for an umbrella?",["No – it is absorbent, not waterproof.","Yes – because it is absorbent.","Yes – all fabrics are waterproof."],"No – it is absorbent, not waterproof.","☂️")
+    ],"Plastic is made from oil; wood, sand and rock are natural. Cotton grows on a plant. The glass bottle is shiny, not flexible. Fabric is soft; wood is strong. An umbrella must be waterproof."),
+    sci("Think deeper · Testing and changing materials","Read the table, fair test, cause and effect (Learner's Book 3.4–3.5 · Workbook 3.4).",[
+      pic(choice("u3-td-diffbricks","Ben’s results: how many more bricks did Ben need for the thin plastic ruler than for the wooden ruler?",["5","2","7"],"5","📏"),IMG("u03-wb-ben-results")),
+      choice("u3-td-thick","Two of Ben’s rulers were plastic. Why did they not bend by the same amount?",["One was thin and one was thick.","One was wet.","One was made of wood."],"One was thin and one was thick.","📏"),
+      pic(choice("u3-td-fair","Zara and Marcus test which cushion is the softest. To make it a fair test, what must be the same for every cushion?",["the same rock","a different rock each time","a different ruler each time"],"the same rock","⚖️"),IMG("u03-cushions-graph")),
+      choice("u3-td-reverse","Which change can be changed back?",["melting chocolate","heating liquid egg","toasting bread","burning wood"],"melting chocolate","🍫"),
+      choice("u3-td-shape","Why does the cake keep its shape after it is heated in the oven?",["The heated egg becomes a new solid material that holds the other materials together.","The chocolate melts.","The flour turns into a liquid."],"The heated egg becomes a new solid material that holds the other materials together.","🎂"),
+      choice("u3-td-fixegg","Fix the wrong sentence: “When we heat liquid egg, we can change it back into liquid egg.”",["The new solid material cannot be changed back into liquid egg.","Liquid egg turns into chocolate.","Heating does not change egg."],"The new solid material cannot be changed back into liquid egg.","✏️")
+    ],"Thin plastic 7 − wooden 2 = 5 bricks. The rulers had different thickness. Use the same rock on every cushion. Melted chocolate can become solid again; egg, toast and burnt wood cannot change back. The heated egg holds the cake together."),
+    sci("Connect · Materials","Draw lines to connect the pictures (Learner's Book pages 60–61 and 71 · Workbook page 35).",[
+      connect("u3-c-natural","Connect “natural materials” to the materials that come from the world around us.",{img:IMG("u03-rubber-tree"),label:"Natural materials"},[["Wood",IMG("u03-wood")],["Paper",IMG("u03-paper-made")],["Sand",IMG("u03-sand")],["Glass",IMG("u03-glass-made")],["Rock",IMG("u03-rock")],["Plastic",IMG("u03-plastic-made")]],["Wood","Sand","Rock"]),
+      connect("u3-c-metal","Connect metal to the objects that are made of metal.",{img:IMG("u03-metal"),label:"Metal"},[["Knives, forks and spoons",IMG("u03-c-cutlery")],["Chairs",IMG("u03-c-chairs")],["Bridge",IMG("u03-c-bridge")],["Cups",IMG("u03-c-cups")],["Window",IMG("u03-c-window")],["Balloon",IMG("u03-c-balloon")]],["Knives, forks and spoons","Bridge"])
+    ],"Natural: wood, sand, rock (paper, glass and plastic are made). Metal: knives, forks and spoons, and the bridge. The chairs are wood, the cups are plastic, the window is glass and the balloon is rubber."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u3-nw-wood","What natural material is it?","wood"),IMG("u03-wood")),
+      pic(word("u3-nw-sand","What natural material is it?","sand"),IMG("u03-sand")),
+      pic(word("u3-nw-rock","What natural material is it?","rock"),IMG("u03-rock")),
+      pic(word("u3-nw-oil","This machine gets a natural material from underground. What is it?","oil"),IMG("u03-oil")),
+      pic(word("u3-nw-rubber","This woman is getting a material from a tree. What is it?","rubber"),IMG("u03-rubber-tree")),
+      pic(word("u3-nw-glass","These bottles are made from sand. What material are they?","glass"),IMG("u03-glass-made"))
+    ],"wood · sand · rock · oil · rubber · glass"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u3-nw-transparent",`___: ${G.transparent}.`,"transparent"),
+      word("u3-nw-flexible",`___: ${G.flexible}.`,"flexible"),
+      word("u3-nw-absorbent",`___: ${G.absorbent}.`,"absorbent"),
+      word("u3-nw-waterproof",`___: ${G.waterproof}.`,"waterproof"),
+      word("u3-nw-melt",`___: ${G.melt}.`,"melt"),
+      word("u3-nw-mixture",`___: ${G.mixture}.`,"mixture")
+    ],"transparent · flexible · absorbent · waterproof · melt · mixture"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u3-nw-o1","made / Glass / is / sand / from","Glass is made from sand"),
+      sentence("u3-nw-s1","Write a sentence about plastic. Use the word “waterproof”.","Plastic is waterproof.",["plastic","waterproof"])
+    ],"Glass is made from sand. · Plastic is waterproof.")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u3",title:"Unit 3 · Getting materials right",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 3 · Learner's Book pp. 59–87 · Workbook pp. 29–43",
-      groups:groupsOf([["Natural and made materials","3.1 · rubber, oil, paper, glass, plastic, cotton",3],["Properties of materials","3.2 · flexible, waterproof, Venn diagram",3],["Using the right material","3.3 · transparent, sensible and silly",1],["Testing materials","3.4 · block graph, umbrella fabric",1],["Changing materials","3.5 · cake, melt, toast",2],["Project","Materials can damage the Earth",1],["Check your progress","Unit 3 review",1],["Workbook","3.1 – 3.5",1]]),
+      groups:groupsOf([["Natural and made materials","3.1 · rubber, oil, paper, glass, plastic, cotton",3],["Properties of materials","3.2 · flexible, waterproof, Venn diagram",3],["Using the right material","3.3 · transparent, sensible and silly",1],["Testing materials","3.4 · block graph, umbrella fabric",1],["Changing materials","3.5 · cake, melt, toast",2],["Project","Materials can damage the Earth",1],["Check your progress","Unit 3 review",1],["Workbook","3.1 – 3.5",1],["Think deeper","classify, fair test, changes",2],["Connect","materials",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U3,
       readings:[
         notes(3,"Getting materials right",[
@@ -445,7 +581,7 @@
           "3.3: A chair – wood is strong. A window – glass is transparent. A bottle – plastic is waterproof. Car tyres – rubber is flexible.",
           "3.4: Ben’s rulers (bricks): wooden 2 · thin plastic 7 · thick plastic 5 · metal 3.",
           "3.5: A bar of chocolate is a solid. Hot chocolate will melt into a liquid; when it gets cold it turns back into a solid."
-        ]),
+        ],"wood · sand · rock · oil · rubber · glass · waterproof"),
         {id:"u3-cotton",title:"Finding out where materials come from",byline:"Learner's Book 3.1 · Think like a scientist · page 62",mode:"reference",images:[IMG("u03-cotton-chain")],
           text:"Cotton is a fabric used to make many clothes.\nWhere does cotton come from?\nCotton grows on a plant. It is made into fabric in a factory. It is used to make clothes.\nUse a book, website or video to find out where other materials come from."},
         {id:"u3-useful",title:"Using the right material",byline:"Learner's Book 3.3 · pages 71–72",mode:"reference",images:[IMG("u03-wood-plastic-metal"),IMG("u03-sam-chair")],
@@ -551,9 +687,54 @@
       pic(choice("u4-sofiaprint","Look at the fingerprints of the children. Which type is Sofia’s fingerprint?",PRINT,"whorl","☝️"),IMG("u04-wb-child-prints"))
     ],"Zara saw 5 ants (tally IIII with a line across). Arun found 4 brown animals (black 2, grey 3). The monkey will grow taller, with longer fur and a longer tail. Cat: 1, 2, ?, 4, 5, 5 bricks – about 3 at 6 months; it stops growing when it is an adult. Sofia’s print goes round in circles – a whorl.")
   ];
+  U4.push(
+    sci("Think deeper · Animals and growing","Classify, compare and read graphs (Learner's Book 4.1–4.3 · Workbook 4.2).",[
+      pic(choice("u4-td-parrot","Is a parrot a mammal or a bird? Why?",["a bird – it has feathers","a mammal – it has fur","a mammal – it has two legs"],"a bird – it has feathers","🦜"),IMG("u04-parrots")),
+      choice("u4-td-odd","Odd one out: which animal is NOT a mammal?",["penguin","giraffe","zebra","elephant"],"penguin","🐧"),
+      pic(choice("u4-td-calf","The calf looks very similar to the adult elephant. How is it different?",["It is smaller.","It has no trunk.","It has feathers."],"It is smaller.","🐘"),IMG("u04-elephant-calf")),
+      pic(choice("u4-td-adult30","Sofia’s pictogram: how many bottles tall was the adult aged 30?",["7","6","4"],"7","🍼"),IMG("u04-pictogram")),
+      pic(choice("u4-td-more","How many more bottles tall was the child aged 10 than the toddler aged 5?",["2","1","6"],"2","➕"),IMG("u04-pictogram")),
+      pic(select("u4-td-legs","As the baby deer grows, does its number of legs change or stay the same?",["changes","stays the same"],"stays the same","🦌"),IMG("u04-wb-deer")),
+      pic(select("u4-td-antlers","Do its antlers change or stay the same?",["changes","stays the same"],"changes","🦌"),IMG("u04-wb-deer")),
+      pic(choice("u4-td-cat","Why does Sam’s cat stop growing bigger after 10 months?",["It is fully grown – it is an adult.","It is ill.","It eats too much."],"It is fully grown – it is an adult.","🐈"),IMG("u04-wb-cat-graph")),
+      choice("u4-td-identical","Why do you look similar to your parents but not identical?",["You inherit some characteristics from one parent and some from the other.","You eat the same food.","You live in the same house."],"You inherit some characteristics from one parent and some from the other.","👪")
+    ],"A parrot has feathers, so it is a bird; a penguin is a bird too. The calf is smaller and will grow bigger. Pictogram: adult 7, child 6, toddler 4 bottles. The deer keeps four legs; its antlers change. The cat is fully grown at 10 months. We inherit some characteristics from each parent."),
+    sci("Think deeper · Keeping healthy and teeth","Fix, explain and predict (Learner's Book 4.4–4.5 · Workbook 4.1).",[
+      choice("u4-td-fix","Fix the wrong idea: “Eat chocolate. Sugar gives you energy.”",["Eat only a little chocolate; eat lots of fruit and vegetables.","Eat lots of chocolate every day.","Never eat any food."],"Eat only a little chocolate; eat lots of fruit and vegetables.","✏️"),
+      choice("u4-td-wash","Why is it good to wash your hands before eating?",["to stop germs getting into your body","to make your hands warm","to make the food taste good"],"to stop germs getting into your body","🧼"),
+      choice("u4-td-sweat","Why do we need to wash after exercising?",["Exercising makes us sweat.","Exercise makes us hungry.","Exercise makes our teeth dirty."],"Exercising makes us sweat.","🚿"),
+      choice("u4-td-chew","Which teeth do you use for chewing and grinding food?",["molars","incisors","canines"],"molars","🦷"),
+      pic(choice("u4-td-egg","Predict: after seven days, which egg shell will be damaged more?",["the egg shell in the sugary drink","the egg shell in water"],"the egg shell in the sugary drink","🥚"),IMG("u04-egg-shell")),
+      pic(choice("u4-td-grey","Arun’s block chart: how many more brown animals did he find than grey animals?",["1","2","4"],"1","🟫"),IMG("u04-wb-arun-colours"))
+    ],"Chocolate is in the “eat a little” group. Washing hands stops germs. Exercise makes us sweat, so we wash. Molars chew and grind. Sugar is bad for teeth, so the egg shell in the sugary drink is damaged more. Brown 4 − grey 3 = 1."),
+    sci("Connect · Teeth and mammals","Draw lines to connect the pictures (Learner's Book pages 89–90, 113 and 120–122 · Workbook page 54).",[
+      connect("u4-c-teeth","Connect Zara’s teeth to the things that help her to look after her teeth.",{img:IMG("u04-c-zara"),label:"Healthy teeth"},[["Toothbrush",IMG("u04-c-toothbrush")],["Chocolate",IMG("u04-c-chocolate")],["Dentist",IMG("u04-dentist")],["Milk",IMG("u04-c-milk")],["Cheese",IMG("u04-c-cheese")]],["Toothbrush","Dentist","Milk","Cheese"]),
+      connect("u4-c-mammals","Connect “mammals” to the animals that are mammals (they have hair or fur).",{img:IMG("u04-elephant-calf"),label:"Mammals"},[["Tiger",IMG("u04-tigers")],["Hen",IMG("u04-c-hen")],["Sheep",IMG("u04-sheep")],["Frog",IMG("u04-c-frog")],["Goat",IMG("u04-c-goat")],["Parrots",IMG("u04-parrots")]],["Tiger","Sheep","Goat"])
+    ],"Teeth: brush them, go to the dentist, and eat milk and dairy foods like cheese (calcium); eat very little sugary food like chocolate. Mammals: tiger, sheep, goat. The hen and parrots are birds; the frog is not a mammal."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u4-nw-feather","Birds have these. What is it?","feather",["feathers"]),IMG("u04-nw-feather")),
+      pic(word("u4-nw-calf","A young elephant is called a ___.","calf"),IMG("u04-elephant-calf")),
+      pic(word("u4-nw-chick","A young penguin is called a ___.","chick"),IMG("u04-penguin-chick")),
+      pic(word("u4-nw-twins","These two children look the same. They are identical ___.","twins"),IMG("u04-fingerprint-twins")),
+      pic(word("u4-nw-fingerprint","This is the pattern of lines in the skin of your finger. What is it?","fingerprint"),IMG("u04-nw-fingerprint")),
+      pic(word("u4-nw-molar","This wide, bumpy tooth chews and grinds food. What is it?","molar",["molars"]),IMG("u04-molar")),
+      pic(word("u4-nw-canine","This pointed tooth grips and tears food. What is it?","canine",["canines"]),IMG("u04-canine")),
+      pic(word("u4-nw-dentist","This person looks after people’s teeth. Who is she?","dentist"),IMG("u04-dentist"))
+    ],"feather · calf · chick · twins · fingerprint · molar · canine · dentist"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u4-nw-mammal",`___: ${H.mammal}.`,"mammal"),
+      word("u4-nw-germs",`___: ${H.germs}.`,"germs"),
+      word("u4-nw-diet",`___: ${H.diet}.`,"diet"),
+      word("u4-nw-identical",`___: ${H.identical}.`,"identical")
+    ],"mammal · germs · diet · identical"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u4-nw-o1","heart / Your / a / is / muscle","Your heart is a muscle"),
+      sentence("u4-nw-s1","Write a sentence: how can you look after your teeth? Use the words “brush” and “teeth”.","Brush your teeth twice every day.",["brush","teeth"])
+    ],"Your heart is a muscle. · Brush your teeth twice every day for two minutes.")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u4",title:"Unit 4 · Humans and animals grow",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 4 · Learner's Book pp. 88–122 · Workbook pp. 44–58",
-      groups:groupsOf([["Comparing animals","4.1 · mammals, birds, block graphs",2],["Growing","4.2 · young, adults, pictogram",2],["Inheriting characteristics","4.3 · inherit, twins, fingerprints",2],["Keeping healthy","4.4 · food triangle, germs, exercise",2],["Teeth","4.5 · incisors, canines, molars",2],["Project","People who use science",1],["Check your progress","Unit 4 review",1],["Workbook","4.1 – 4.5",1]]),
+      groups:groupsOf([["Comparing animals","4.1 · mammals, birds, block graphs",2],["Growing","4.2 · young, adults, pictogram",2],["Inheriting characteristics","4.3 · inherit, twins, fingerprints",2],["Keeping healthy","4.4 · food triangle, germs, exercise",2],["Teeth","4.5 · incisors, canines, molars",2],["Project","People who use science",1],["Check your progress","Unit 4 review",1],["Workbook","4.1 – 4.5",1],["Think deeper","classify, graphs, health",2],["Connect","teeth and mammals",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U4,
       readings:[
         notes(4,"Humans and animals grow",[
@@ -585,7 +766,7 @@
           "4.3: characteristic · inherit · fingerprint · identical",
           "4.4: To stay healthy, wash with water and soap, exercise every day and eat a healthy diet.",
           "4.5: Incisor – biting · canine – gripping and tearing · molar – chewing and grinding. The part of a tooth in the gum is the root."
-        ]),
+        ],"feather · fingerprint · twins · molar · canine · dentist · identical"),
         {id:"u4-teeth",title:"Types of teeth",byline:"Learner's Book 4.5 · pages 113 and 115",mode:"reference",images:[IMG("u04-mouth"),IMG("u04-toothpaste")],
           text:"Humans have three main types of teeth: incisors, canines and molars.\nTeeth have roots to fix them to your gums.\nIncisors are for biting food. They are straight at the top and sharp.\nCanines are for gripping and tearing food. They are pointed.\nMolars are for chewing and grinding food. They are wide and bumpy.\nChildren have 20 baby teeth. As you grow older these teeth will fall out because larger adult teeth are growing in your gums.\nAdults have 32 teeth."}
       ]}
@@ -677,9 +858,51 @@
       pic(choice("u5-picB","In picture B, the shadows are very long. Is it lunch time or evening?",["evening","lunch time"],"evening","🌇"),IMG("u05-cyp-sun-pictures"))
     ],"The candle and the Sun make light; the Moon and the mirror reflect light. It is too dark for Drisha to see her ball – a flashlight would help. Sundials: B (8 o’clock, morning) → C (about 11 o’clock) → A (3 o’clock, afternoon). Short shadows: Sun high, lunch time. Long shadows: Sun low, evening.")
   ];
+  U5.push(
+    sci("Think deeper · Light and dark","Classify, predict and read the table (Learner's Book 5.1–5.2 · Workbook 5.2).",[
+      choice("u5-td-odd","Odd one out: which is NOT a light source?",["a mirror","a candle flame","the Sun","a TV"],"a mirror","🪞"),
+      choice("u5-td-predict","Predict: you put a dark-coloured object in the dark box. Will it be easy or hard to see?",["hard to see","easy to see"],"hard to see","📦"),
+      pic(choice("u5-td-lid","Read the table: the lid is open a little. What did they write for the red brick?",["I can see","hard to see","easy to see the brick"],"I can see","🧱"),IMG("u05-lid-table")),
+      choice("u5-td-reflective","Why do people who work at night wear clothes which reflect light?",["so that they can be seen","so that they can see in the dark","to keep them warm"],"so that they can be seen","🦺"),
+      pic(choice("u5-td-driver","The car driver can see Jalil. Why?",["Her jacket reflects the light from the car.","Her jacket is a light source.","It is daytime."],"Her jacket reflects the light from the car.","🚗"),IMG("u05-wb-jalil")),
+      choice("u5-td-jan","Jan looks into the box when there is no light. Which sentence is right?",["It is too dark to see.","It is light, she can see well.","There is some light, but it is hard to see."],"It is too dark to see.","👀")
+    ],"A mirror only reflects light. Dark objects are hard to see in the dark box. Lid open a little: “I can see”. Reflective clothes help people to be seen; Jalil’s jacket reflects the car’s light. With no light it is too dark to see."),
+    sci("Think deeper · The Sun and shadows","Explain, fix and stay safe (Learner's Book 5.3 · Workbook 5.3 · Science skills page 171).",[
+      choice("u5-td-really","The Sun appears to move across the sky. What does “appears” mean here?",["It only looks as though it moves.","It really flies around very fast.","It moves only at night."],"It only looks as though it moves.","☀️"),
+      pic(choice("u5-td-8am","At 8 o’clock in the morning the Sun is low in the sky. Is the tree’s shadow long or short?",["long","short"],"long","🌳"),IMG("u05-tree-shadow")),
+      pic(choice("u5-td-pencil","The pencil’s shadow is drawn every hour from 10 o’clock. At which time will the shadow be shortest?",["12 noon","10 o’clock","2 o’clock"],"12 noon","✏️"),IMG("u05-wb-pencil")),
+      choice("u5-td-khusi","Khusi says: “Shadows are shorter at midday because the Sun is brighter.” Fix it.",["Shadows are shorter at midday because the Sun is high in the sky.","Shadows are shorter because the children are small.","Shadows are shorter because it is daytime."],"Shadows are shorter at midday because the Sun is high in the sky.","✉️"),
+      choice("u5-td-safe","Sofia and Arun are looking at shadows. How can they stay safe?",["Never look at the Sun – it will damage your eyes.","Look straight at the Sun to find it.","Use a mirror to look at the Sun."],"Never look at the Sun – it will damage your eyes.","😎"),
+      fixed("u5-td-cloud","On a cloudy day with no sunshine, is there a shadow on the sundial?",["yes","no"],"no","☁️")
+    ],"The Sun only looks as though it moves. A low Sun makes long shadows; at 12 noon the Sun is highest and shadows are shortest. Shadows are short at midday because the Sun is high, not because it is brighter. Never look at the Sun. No sunshine – no shadow."),
+    sci("Connect · Light sources","Draw lines to connect the pictures (Learner's Book pages 124–126 and 144).",[
+      connect("u5-c-sources","Connect “light sources” to the things that make their own light.",{img:IMG("u05-fireworks"),label:"Light sources"},[["Candle",IMG("u05-candle")],["Mirror",IMG("u05-mirror")],["Sun",IMG("u05-c-sun")],["Foil",IMG("u05-foil")],["Computer screen",IMG("u05-tablet")],["Moon",IMG("u05-moon")]],["Candle","Sun","Computer screen"]),
+      connect("u5-c-reflect","Connect “reflects light” to the things that reflect light but do not make light.",{img:IMG("u05-sea"),label:"Reflects light"},[["Moon",IMG("u05-moon")],["Candle",IMG("u05-candle")],["Mirror",IMG("u05-mirror")],["Sun",IMG("u05-c-sun")],["Glass",IMG("u05-c-glass")],["Foil",IMG("u05-foil")]],["Moon","Mirror","Glass","Foil"])
+    ],"Light sources: candle flame, the Sun, a computer screen. They reflect light but do not make it: the Moon, a mirror, glass, foil."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u5-nw-moon","It reflects light from the Sun. What is it?","Moon"),IMG("u05-moon")),
+      pic(word("u5-nw-sun","Our nearest star. What is it?","Sun"),IMG("u05-c-sun")),
+      pic(word("u5-nw-flashlight","An electric light that you can hold in your hand. What is it?","flashlight",["torch"]),IMG("u05-nw-flashlight")),
+      pic(word("u5-nw-shadow","Look at the ground under the children. What is it?","shadow",["shadows"]),IMG("u05-wb-short-shadows")),
+      pic(word("u5-nw-sundial","Its shadow tells the time. What is it?","sundial"),IMG("u05-sundial")),
+      pic(word("u5-nw-mirror","It reflects light. What is it?","mirror"),IMG("u05-mirror")),
+      pic(word("u5-nw-candle","This light source has a flame. What is it?","candle"),IMG("u05-candle"))
+    ],"Moon · Sun · flashlight · shadow · sundial · mirror · candle"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u5-nw-source",`___: ${K.source}.`,"light source"),
+      word("u5-nw-reflect",`___: ${K.reflect}.`,"reflect"),
+      word("u5-nw-dark",`___: ${K.dark}.`,"dark"),
+      word("u5-nw-star",`___: ${K.star}.`,"star"),
+      word("u5-nw-daylight",`___: ${K.daylight}.`,"daylight")
+    ],"light source · reflect · dark · star · daylight"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u5-nw-o1","Moon / The / light / reflects / from / Sun / the","The Moon reflects light from the Sun"),
+      sentence("u5-nw-s1","Write a sentence: is the Moon a light source? Use the word “not”.","The Moon is not a light source.",["moon","not"])
+    ],"The Moon reflects light from the Sun. · The Moon is not a light source.")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u5",title:"Unit 5 · Light",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 5 · Learner's Book pp. 123–145 · Workbook pp. 59–68",
-      groups:groupsOf([["Light sources","5.1 · light sources, reflect, brightness",5],["Darkness","5.2 · dark, dark box, working in the dark",3],["Shadows on the move","5.3 · Sun, shadows, sundials",3],["Project","My book of light",1],["Check your progress","Unit 5 review",1]]),
+      groups:groupsOf([["Light sources","5.1 · light sources, reflect, brightness",5],["Darkness","5.2 · dark, dark box, working in the dark",3],["Shadows on the move","5.3 · Sun, shadows, sundials",3],["Project","My book of light",1],["Check your progress","Unit 5 review",1],["Think deeper","light, dark, shadows",2],["Connect","light sources",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U5,
       readings:[
         notes(5,"Light",[
@@ -703,7 +926,7 @@
           "5.2: No light – it is too dark to see. Some light – hard to see. Lots of light – she can see well. Dark objects are hard to find in a dark tent.",
           "5.2: Jalil works at night with a head lamp (to see) and a reflective jacket (to be seen). A computer screen is a light source.",
           "5.3: Shadows are short at lunchtime because the Sun is high in the sky. A pencil’s shadow changes every hour as the Sun moves."
-        ]),
+        ],"Moon · Sun · flashlight · mirror · candle · daylight"),
         {id:"u5-flashlight",title:"Which flashlight is brighter?",byline:"Learner's Book 5.1 · Think like a scientist · page 128",mode:"reference",images:[IMG("u05-flashlight-test")],
           text:"Some flashlights are brighter than other flashlights.\nUse this test to see which flashlight is brightest.\nRemember, never look at very bright lights. They can hurt your eyes.\nHold sheets of paper to stop the light from the flashlight.\nThen count how many sheets are needed to stop the light.\nRecord your results on a table like this: small red flashlight – 4 sheets."},
         {id:"u5-lid",title:"How much light do I need to see?",byline:"Learner's Book 5.2 · Think like a scientist · page 135",mode:"reference",images:[IMG("u05-lid-table")],
@@ -802,9 +1025,50 @@
       pic(select("u6-c4","Circuit 4: what happens? (The lamp touches the two wires.)",LIGHT,"The lamp does light up.","4️⃣"),IMG("u06-wb-circuit4"))
     ],"A plant does not use electricity. A kettle uses mains electricity. Wool was not bright (0 seconds); coconut string lasted longest (12 seconds). Touching a mains wall socket could give you an electric shock. Circuit 1 and circuit 4 are complete; circuit 2 has only one wire.")
   ];
+  U6.push(
+    sci("Think deeper · Using electricity safely","Explain, fix and read tables (Learner's Book 6.1–6.2 · Workbook 6.1–6.2).",[
+      choice("u6-td-flash","Why does a flashlight use cells, not mains electricity?",["People carry it around.","It needs a power station.","It is too big to carry."],"People carry it around.","🔦"),
+      choice("u6-td-cover","What would happen if mains wires did not have a plastic covering?",["You could touch the metal and get an electric shock.","The lamp would be brighter.","Nothing would happen."],"You could touch the metal and get an electric shock.","⚡"),
+      choice("u6-td-water","A child says: “Water is not always dangerous near mains appliances.” Fix it.",["Keep water away – mains electricity can move through water.","Water is never dangerous.","Only hot water is dangerous."],"Keep water away – mains electricity can move through water.","💧"),
+      choice("u6-td-radio","A child says: “This radio still works, it must be safe.” Why is this wrong?",["A damaged appliance can still give you an electric shock.","Radios never use electricity.","Working things are always safe."],"A damaged appliance can still give you an electric shock.","📻"),
+      pic(choice("u6-td-dontknow","The survey: how many children said “don’t know” to Q1?",["3","5","7"],"3","📊"),IMG("u06-survey")),
+      pic(choice("u6-td-longest","Edison’s table: which material lasted the longest?",["coconut string","cotton","wood","paper"],"coconut string","⏱️"),IMG("u06-wb-edison")),
+      pic(choice("u6-td-same","Which two materials lasted the same time (8 seconds)?",["cotton and wood","hair and paper","wool and cotton"],"cotton and wood","⏱️"),IMG("u06-wb-edison"))
+    ],"Cells power things we carry around. Without plastic you could touch the metal and get a shock. Keep water away from mains appliances. A damaged appliance is dangerous even if it works. Survey Q1: 3 don’t know. Edison: coconut string 12 seconds; cotton and wood 8 seconds each."),
+    sci("Think deeper · Circuits","Explain, classify and compare circuits (Learner's Book 6.1 and 6.3 · Workbook 6.3).",[
+      choice("u6-td-conn","Why are the connections important in a circuit?",["Electricity needs a complete path; if a connection is missing the lamp will not light.","Connections make the cell bigger.","Connections are only for decoration."],"Electricity needs a complete path; if a connection is missing the lamp will not light.","🔗"),
+      choice("u6-td-odd","Odd one out: which is NOT a conductor of electricity?",["plastic","metal foil","copper","steel"],"plastic","🔎"),
+      choice("u6-td-door","A door bell has which type of switch?",["press switch","slide switch","rocker switch"],"press switch","🔔"),
+      pic(choice("u6-td-test","How can we test that a lamp is working?",["Use two wires and a cell to make a complete circuit.","Put it in water.","Look at it in the dark."],"Use two wires and a cell to make a complete circuit.","💡"),IMG("u06-lamp-test")),
+      pic(choice("u6-td-brightest","The cells and lamps in circuits A, B and C are all the same. Which circuit will have the brightest lamp?",["C – it has the most cells","A – it has only one cell","They are all the same"],"C – it has the most cells","🔋"),IMG("u06-wb-abc"))
+    ],"A circuit needs a complete path. Plastic is not a conductor; metal foil, copper and steel are. A door bell has a press switch. Test a lamp with two wires and a cell. More cells make the lamp brighter, so circuit C is brightest."),
+    sci("Connect · Mains and conductors","Draw lines to connect the pictures (Learner's Book pages 147–148 and 163–165 · Workbook page 70).",[
+      connect("u6-c-mains","Connect mains electricity to the appliances that use mains electricity.",{img:IMG("u06-c-mains"),label:"Mains electricity"},[["Kettle",IMG("u06-c-kettle")],["Watch",IMG("u06-c-watch")],["Hair dryer",IMG("u06-c-hairdryer")],["Torch",IMG("u06-c-torch")],["Mobile phone",IMG("u06-c-phone")]],["Kettle","Hair dryer"]),
+      connect("u6-c-conductor","Each material is put in the gap of the circuit. Connect the circuit to the materials that make the lamp light up (conductors).",{img:IMG("u06-gap"),label:"Circuit with a gap"},[["Metal foil",IMG("u05-foil")],["Plastic bricks",IMG("u06-c-plastic")],["Paperclip",IMG("u06-c-paperclip")],["Wood",IMG("u06-c-wood")],["Metal spoon",IMG("u06-c-spoon")],["Paper",IMG("u06-c-paper")]],["Metal foil","Paperclip","Metal spoon"])
+    ],"Mains: kettle and hair dryer (wire and plug). Watch, torch and mobile phone use cells. Conductors are metal: metal foil, the paperclip and the metal spoon. Plastic, wood and paper do not conduct electricity."),
+    sci("New words · Pictures","What is it? Write the word.",[
+      pic(word("u6-nw-socket","You connect some electrical appliances to the mains here. What is it?","wall socket",["socket"]),IMG("u06-nw-socket")),
+      pic(word("u6-nw-cell","A source of electricity that can power a circuit. What is it?","cell",["battery"]),IMG("u06-nw-cell")),
+      pic(word("u6-nw-lamp","It gives light when it is in a circuit. What is it?","lamp",["bulb","light bulb"]),IMG("u06-nw-lamp")),
+      pic(word("u6-nw-switch","You press it to turn things on and off. What is it?","switch"),IMG("u06-press-switch")),
+      pic(word("u6-nw-circuit","Electricity flows around this path. What is it?","circuit"),IMG("u06-circuit-flow")),
+      pic(word("u6-nw-wire","A long thin piece of metal covered by plastic. What is it?","wire"),IMG("u06-wire")),
+      pic(word("u6-nw-station","Mains electricity is made here. What is it?","power station"),IMG("u06-power-station"))
+    ],"wall socket · cell · lamp · switch · circuit · wire · power station"),
+    sci("New words · Glossary","Read the meaning from the Glossary. Write the word.",[
+      word("u6-nw-conductor",`___: ${E.conductor}.`,"conductor"),
+      word("u6-nw-invention",`___: ${E.invention}.`,"invention"),
+      word("u6-nw-discovery",`___: ${E.discovery}.`,"discovery"),
+      word("u6-nw-electricity",`___: ${E.electricity}.`,"electricity")
+    ],"conductor · invention · discovery · electricity"),
+    sci("New words · Sentences","Write sentences from the book.",[
+      order("u6-nw-o1","Metal / a / is / conductor / electricity / of","Metal is a conductor of electricity"),
+      sentence("u6-nw-s1","Write a safety rule about water and electrical appliances. Use the words “water” and “away”.","Keep water away from electrical appliances.",["water","away"])
+    ],"Metal is a conductor of electricity. · Keep water away from electrical appliances.")
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u6",title:"Unit 6 · Electricity",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 6 · Learner's Book pp. 146–169 · Workbook pp. 69–81",
-      groups:groupsOf([["Where do we use electricity?","6.1 · mains, cells, switches, Faraday and Edison",5],["Keep safe with electricity","6.2 · safety rules, dangers, survey",3],["Making circuits","6.3 · complete circuits, conductors",2],["Project","Invent a new electrical appliance",1],["Check your progress","Unit 6 review",1],["Workbook","6.1 – 6.3",1]]),
+      groups:groupsOf([["Where do we use electricity?","6.1 · mains, cells, switches, Faraday and Edison",5],["Keep safe with electricity","6.2 · safety rules, dangers, survey",3],["Making circuits","6.3 · complete circuits, conductors",2],["Project","Invent a new electrical appliance",1],["Check your progress","Unit 6 review",1],["Workbook","6.1 – 6.3",1],["Think deeper","safety and circuits",2],["Connect","mains and conductors",1],["New words","pictures, Glossary, sentences",3]]),
       questions:U6,
       readings:[
         notes(6,"Electricity",[
@@ -828,7 +1092,7 @@
           "6.1: Edison’s materials – wool was not bright; coconut string lasted longest (12 seconds).",
           "6.2: Keep water away from electricity. Do not touch damaged wires. Never play with electricity, it can kill you.",
           "6.3: Parts – lamp · cell holder · lamp holder · cell. More cells make the lamp brighter. Small cells keep circuits safe."
-        ]),
+        ],"wall socket · lamp · wire · power station · invention · discovery · electricity"),
         {id:"u6-safety",title:"Electricity Safety Rules",byline:"Learner's Book 6.2 · page 153",mode:"reference",images:[IMG("u06-safety-rules")],
           text:"Electricity can be very dangerous if you don’t take care.\nElectricity is safe if you follow the rules.\n1 Children should not move or touch mains appliances, wires or plugs.\n2 Children should not touch mains wall sockets.\n3 Keep water away from electrical appliances.\n4 Keep dirt away from electrical appliances.\n5 Keep away from damaged wire or electrical appliances.\n6 Do not open or burn electrical cells.\nElectricity moves through the metal part of a wire.\nThe metal should be covered by plastic. The plastic is to protect you."},
         {id:"u6-parts",title:"Making a circuit",byline:"Learner's Book 6.3 · pages 160 and 162",mode:"reference",images:[IMG("u06-circuit-parts"),IMG("u06-lamp-test")],

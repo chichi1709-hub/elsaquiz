@@ -662,3 +662,24 @@ html{scroll-behavior:auto}body{overflow-y:auto;overscroll-behavior-y:auto}.top-n
 @media (max-width:520px){.catalog-tab{font-size:.86rem;padding:4px 2px}.catalog-tab b{margin-left:3px;padding:1px 6px}}
 .catalog-card.cambridge{--catalog-accent:#2f6fd6}
 .summary-subject.cambridge .summary-subject-heading strong{color:#2f6fd6}
+
+/* Dạng NỐI (connect) — Science Cam, thêm 27/11 */
+.connect-board{position:relative;display:grid;grid-template-columns:1fr minmax(96px,.85fr) 1fr;gap:10px 22px;align-items:center;margin-top:10px}
+.connect-lines{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:1}
+.connect-lines line{stroke:#7c4dff;stroke-width:3.5;stroke-linecap:round}
+.connect-lines circle{fill:#7c4dff}
+.connect-col{display:grid;gap:10px}
+.connect-option{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:8px 6px!important;border:2px solid #b9cbd8;border-radius:14px;background:#fff;cursor:pointer;text-align:center;min-height:0}
+.connect-option input{position:absolute;opacity:0;pointer-events:none}
+.connect-option .connect-img{width:100%;max-width:120px;height:78px;object-fit:contain}
+.connect-text{font-weight:800;font-size:.92rem;line-height:1.2;color:#2b3a4a}
+.connect-text b{display:block;font-size:.85rem;color:#5b6b7a}
+.connect-dot{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border:2px solid #2b3a4a;border-radius:50%;background:#fff}
+.connect-option.left .connect-dot{right:-17px}
+.connect-option.right .connect-dot{left:-17px}
+.connect-option.selected{border-color:#7c4dff;background:#f3eeff;box-shadow:0 0 0 2px rgba(124,77,255,.25)}
+.connect-option.selected .connect-dot{background:#7c4dff;border-color:#7c4dff}
+.connect-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border:2px solid #9cc79f;border-radius:14px;background:#f1faf1;text-align:center}
+.connect-center img{width:100%;max-width:140px;max-height:130px;object-fit:contain}
+.connect-center strong{font-size:1rem;color:#1f4d2b}
+@media (max-width:520px){.connect-board{gap:8px 16px;grid-template-columns:1fr minmax(80px,.8fr) 1fr}.connect-option .connect-img{height:58px}.connect-text{font-size:.8rem}.connect-center img{max-height:96px}}

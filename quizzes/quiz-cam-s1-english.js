@@ -22,6 +22,11 @@
   const notes=(id,title,lines,byline)=>({id,title,byline,mode:"notes",text:lines.join("\n")});
   const bonus=(id,links,day="17/11")=>({id,title:"Bonus · Video & game",byline:`Links from the Class Diary ${day}`,mode:"bonus",links,text:""});
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
+  // ─── New words (bổ sung 27/11): gợi ý chữ cái đầu + số ô; nhiều đáp án (Anh/Mỹ); câu viết tự do chấm theo từ khoá (flexible) ───
+  const hint=w=>"("+w.split(" ").map((p,i)=>p.split("").map((c,j)=>i===0&&j===0?c:"_").join(" ")).join("   ")+")";
+  const word=(id,label,answers,icon)=>({id,label:`${label} ${hint(answers[0])}`,type:"fill",answer:answers,icon});
+  const order=(id,words,answers,icon)=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon});
+  const sentence=(id,label,model,keys,icon)=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
 
   // Thông tin chung của bộ
   const SUBJ={name:"English",icon:"📚",accent:"#9b69e8",soft:"#f5efff",scoreByField:true};
@@ -92,10 +97,36 @@
     la("Learner's Book Starter 4 · The alphabet song","Learner's Book pages 16–17. Say the alphabet. Which letter comes next?",[
       choice("st-next1","A, B, C, D, E, F, ___",["G","H","E"],"G","🔤"),
       choice("st-next2","W, X, Y, ___",["Z","V","A"],"Z","🔤")
-    ],"A B C D E F G … W X Y Z.")
+    ],"A B C D E F G … W X Y Z."),
+    la("New words · Starter unit · Pictures","Learner's Book pages 10–17. Look at the picture. Write the word.",[
+      pic(word("nw-st-puppet","What is it? Write the word.",["puppet"]),IMG("starter-puppet")),
+      pic(word("nw-st-balloon","What is it? Write the word.",["balloon"]),IMG("starter-balloon")),
+      pic(word("nw-st-head","Which part of the body? Write the word.",["head"]),IMG("starter-head")),
+      pic(word("nw-st-toes","Which part of the body? Write the word.",["toes"]),IMG("starter-toes")),
+      pic(word("nw-st-scissors","What are they? Write the word.",["scissors"]),IMG("starter-scissors")),
+      pic(word("nw-st-ruler","What is it? Write the word.",["ruler"]),IMG("starter-ruler")),
+      pic(word("nw-st-umbrella","What is it? Write the word.",["umbrella"]),IMG("starter-umbrella"))
+    ],"puppet · balloon · head · toes · scissors · ruler · umbrella."),
+    la("New words · Starter unit · Colours and numbers","Learner's Book pages 13–14. Write the word.",[
+      word("nw-st-green","Mix blue and yellow. What colour do you see?",["green"],"🎨"),
+      word("nw-st-purple","Mix red and blue. What colour do you see?",["purple"],"🎨"),
+      word("nw-st-seven","Ten fish: write the number word for 7.",["seven"],"7️⃣")
+    ],"blue + yellow = green · red + blue = purple · 7 = seven."),
+    la("New words · Starter unit · Sentences","Learner's Book pages 10 and 12. Write the sentence.",[
+      order("nw-st-fine",["fine","I'm","you","thank"],["I'm fine thank you","Im fine thank you","I am fine thank you"],"🙂"),
+      order("nw-st-sami",["has","Sami","hat","a","blue"],["Sami has a blue hat"],"🎩"),
+      pic(sentence("nw-st-hat","Look at the paper hat. Write a sentence about its colour.","It is blue.",["blue"]),IMG("starter-paper-hat"))
+    ],"I'm fine, thank you. · Sami has a blue hat. · It is blue. / I have a blue hat."),
+    la("Use it · Starter unit · Hello and colours","Learner's Book pages 10–15. Use the words in a new way.",[
+      choice("d-st-too","Your friend asks: “Can I play, too?” What can you say?",["Yes! Let's play.","It's a dinosaur.","How are you?"],"Yes! Let's play.","🤝"),
+      choice("d-st-simon","“Simon says, touch your head!” What do you touch?",["your head","your toes","your knees"],"your head","🙆"),
+      choice("d-st-mixgreen","You want green paint. Which two colours do you mix?",["blue and yellow","red and blue","red and yellow"],"blue and yellow","🖌️"),
+      choice("d-st-after","Count: 1, 2, 3, 4, 5, 6 … Which number comes after six?",["seven","five","eight"],"seven","🔢"),
+      choice("d-st-s","Which word starts with the same letter as sun?",["scissors","ruler","book"],"scissors","🔤")
+    ],"Can I play, too? – Yes! Let's play. Blue + yellow = green. After six comes seven. sun and scissors both start with s.")
   ];
   reg("cam-s1-en-starter","Starter unit · Hello!","Global English 1 · Starter unit · Learner's Book pp. 10–17",
-    [["Hello!","Learner's Book Starter 1 · pp. 10–11",4],["Colours","Learner's Book Starter 2 · pp. 12–13",2],["Numbers 1–10","Learner's Book Starter 3 · pp. 14–15",4],["The alphabet","Learner's Book Starter 4 · pp. 16–17",2]],
+    [["Hello!","Learner's Book Starter 1 · pp. 10–11",4],["Colours","Learner's Book Starter 2 · pp. 12–13",2],["Numbers 1–10","Learner's Book Starter 3 · pp. 14–15",4],["The alphabet","Learner's Book Starter 4 · pp. 16–17",2],["New words","Type the words · Starter unit",3],["Use it","Use the words in a new way",1]],
     ST_Q,[
       remember("notes-cam-s1-en-starter","Remember — Starter unit","Global English 1 · Starter unit",[
         ["Learner's Book · Starter unit",[
@@ -110,7 +141,8 @@
           "Measure: We can use paper clips to measure. How tall is this pencil? – 6 paper clips.",
           "Picture dictionary: book, pencil, ruler, scissors",
           "Alphabet: apple, book, cat, duck, egg, fish, guitar, hand, insect, jacket, kite, leaf, mouth, nine, octopus, pencil, quilt, rain, sun, table, umbrella, violin, window, box, yellow, zoo"
-        ]]
+        ]],
+        ["New words · Starter unit",["New words: puppet, balloon, head, toes, scissors, ruler, umbrella, green, purple, seven"]]
       ]),
       ref("st-hello","A 'hello' poem","Learner's Book page 10 · Starter 1",["starter-hello-poem"]),
       ref("st-song","A counting song","Learner's Book page 14 · Starter 3",["starter-counting-song"])
@@ -206,11 +238,41 @@
     la("Workbook 1.6 · In the classroom or outside?","Workbook page 18. Would you see it in the classroom or outside?",[
       select("u1-clock","a clock",["in the classroom","outside"],"in the classroom","🕒"),
       select("u1-birdsout","birds",["in the classroom","outside"],"outside","🐦")
-    ],"In the classroom: clock, whiteboard. Outside: car, flowers, birds.")
+    ],"In the classroom: clock, whiteboard. Outside: car, flowers, birds."),
+    la("New words · Unit 1 · Pictures","Learner's Book pages 19–31. Look at the picture. Write the word.",[
+      pic(word("nw-u1-whiteboard","What is it? Write the word.",["whiteboard"]),IMG("u01-whiteboard")),
+      pic(word("nw-u1-books","What are they? Write the word.",["books"]),IMG("u01-books")),
+      pic(word("nw-u1-sing","What does she do at school? I ___ at school.",["sing"]),IMG("u01-sing")),
+      pic(word("nw-u1-draw","What does he do at school? I ___ at school.",["draw"]),IMG("u01-draw")),
+      pic(word("nw-u1-boat","How do they go to school? We go by …",["boat"]),IMG("u01-boat")),
+      pic(word("nw-u1-happy","How does she feel? Write the word.",["happy"]),IMG("u01-happy")),
+      pic(word("nw-u1-surprised","How does she feel? Write the word.",["surprised"]),IMG("u01-surprised"))
+    ],"whiteboard · books · sing · draw · boat · happy · surprised."),
+    la("New words · Unit 1 · Clues","Learner's Book pages 20–24. Write the missing word.",[
+      word("nw-u1-different","Key words: blue and red are not the same. They are …",["different"],"🔵"),
+      word("nw-u1-capital","Writing tip: A name begins with a ___ letter.",["capital"],"🔠"),
+      word("nw-u1-favourite","Interview: “What's your ___ colour?”",["favourite","favorite"],"🎤")
+    ],"different · capital · favourite (American English: favorite)."),
+    la("New words · Unit 1 · Sentences","Learner's Book pages 22–25. Write the sentence.",[
+      order("nw-u1-friend",["my","This","friend","is"],["This is my friend"],"👫"),
+      order("nw-u1-anna",["name","Her","Anna","is"],["Her name is Anna"],"👧"),
+      order("nw-u1-read",["at","I","school","read"],["I read at school"],"📖"),
+      sentence("nw-u1-school","What do you do at school? Write a sentence: I … at school.","I read at school.",["school"],"🏫")
+    ],"This is my friend. Her name is Anna. I read at school."),
+    la("Use it · Unit 1 · Interview and introduce a friend","Learner's Book page 24 and Workbook pages 14–15.",[
+      choice("d-u1-old","Your friend asks: “How old are you?” What can you say?",["I am 6.","My name is Zak.","I go by bus."],"I am 6.","🎂"),
+      choice("d-u1-fav","“What's your favourite colour?”",["My favourite colour is red.","I am 7.","This is my friend."],"My favourite colour is red.","🔴"),
+      choice("d-u1-marat","This is Marat. He's 8. ___ favourite colour is green.",["His","Her"],"His","👦"),
+      choice("d-u1-lara","Her name is Lara. ___ is 7.",["She","He"],"She","👧")
+    ],"How old are you? – I am 6. What's your favourite colour? – My favourite colour is red. A boy: he, his. A girl: she, her."),
+    la("Think deeper · Unit 1 · What do you see?","Learner's Book pages 28–31.",[
+      choice("d-u1-look","What does the girl do on her way to school?",["She looks left, right, up and down.","She reads a book.","She rides a bicycle."],"She looks left, right, up and down.","👀"),
+      choice("d-u1-value","What is the value of the poem?",["It's a wonderful world.","Be a good sport!","Stay safe!"],"It's a wonderful world.","🌍")
+    ],"Look left. Look right. Look up and down. She sees flowers, birds, leaves and a lizard. Values: It's a wonderful world.",{readingId:"u1-poem"})
   ];
   reg("cam-s1-en-u1","Unit 1 · Welcome to school","Global English 1 · Unit 1 · Learner's Book pp. 18–33 · Workbook pp. 8–21",
     [["What do we do at school?","1.1 · Learner's Book pp. 18–19 · Workbook p. 9",4],["In the classroom","1.2 · Learner's Book pp. 20–21",2],["Children around the world","1.3 · Learner's Book pp. 22–23 · Workbook pp. 12–13",5],
-     ["This is my friend","1.4 · Learner's Book pp. 24–25",3],["The alphabet","1.5 · Learner's Book pp. 26–27 · Workbook pp. 16–17",4],["What do you see?","1.6 · Learner's Book pp. 28–31 · Workbook p. 18",3]],
+     ["This is my friend","1.4 · Learner's Book pp. 24–25",3],["The alphabet","1.5 · Learner's Book pp. 26–27 · Workbook pp. 16–17",4],["What do you see?","1.6 · Learner's Book pp. 28–31 · Workbook p. 18",3],["New words","Type the words · Unit 1",3],["Use it & think deeper","Use the words · understand the poem",2]],
     U1_Q,[
       remember("notes-cam-s1-en-u1","Remember — Unit 1","Global English 1 · Unit 1",[
         ["Learner's Book · Unit 1 · Welcome to school",[
@@ -231,7 +293,8 @@
           "More than one: add -s · 2 rulers, 2 boys, 4 girls",
           "Word wall: Bb – boy, bus, book · Cc – computer, clock, car",
           "Classroom or outside: clock, whiteboard (classroom) · car, flowers, birds (outside)"
-        ]]
+        ]],
+        ["New words · Unit 1",["New words: whiteboard, books, sing, draw, boat, happy, surprised, different, capital, favourite (favorite)"]]
       ]),
       ref("u1-world","Children around the world","Learner's Book page 22 · 1.3",["u01-children-world"],
         "My name is Amira. I am 6. I use computers at school. (Amira from Oman)\nMy name is Marat. I am 7. I read at school. (Marat from Kazakhstan)\nMy name is Zak. I am 6. I do maths at school. (Zak from New Zealand)"),
@@ -326,11 +389,41 @@
       select("u2-toy","ball, car, kite",["Food Shop","Toy Shop","For The Home"],"Toy Shop","🪁"),
       select("u2-food","mangoes, bananas, eggs",["Food Shop","Toy Shop","For The Home"],"Food Shop","🍌"),
       select("u2-home","bed, chair, table",["Food Shop","Toy Shop","For The Home"],"For The Home","🛏️")
-    ],"Toy Shop: ball, car, kite. Food Shop: mangoes, bananas, eggs. For The Home: bed, chair, table.")
+    ],"Toy Shop: ball, car, kite. Food Shop: mangoes, bananas, eggs. For The Home: bed, chair, table."),
+    la("New words · Unit 2 · Pictures","Learner's Book pages 35–40. Look at the picture. Write the word.",[
+      pic(word("nw-u2-grandpa","Who is it? Write the word.",["grandpa"]),IMG("u02-grandpa")),
+      pic(word("nw-u2-grandma","Who is it? Write the word.",["grandma"]),IMG("u02-grandma")),
+      pic(word("nw-u2-baby","Who is it? Write the word.",["baby"]),IMG("u02-baby")),
+      pic(word("nw-u2-beans","What food is it? Write the word.",["beans"]),IMG("u02-beans")),
+      pic(word("nw-u2-soup","What food is it? Write the word.",["soup"]),IMG("u02-soup")),
+      pic(word("nw-u2-dance","What is the family doing? Write the word.",["dance","dancing"]),IMG("u02-dance")),
+      pic(word("nw-u2-hand","Short a: write the word for this picture.",["hand"]),IMG("u02-wb-hand"))
+    ],"grandpa · grandma · baby · beans · soup · dance · hand."),
+    la("New words · Unit 2 · Clues","Learner's Book pages 39–45. Write the word.",[
+      word("nw-u2-zero","Key word: 0 = …",["zero"],"0️⃣"),
+      word("nw-u2-calendar","Kadar looks at his family's ___ (Monday, Tuesday … Sunday).",["calendar"],"📅"),
+      word("nw-u2-shopping","Ayesha reads the ___ list.",["shopping"],"🛒")
+    ],"zero · calendar · shopping list."),
+    la("New words · Unit 2 · Sentences","Learner's Book pages 37–41. Write the sentence.",[
+      order("nw-u2-bread",["bread","I","eat"],["I eat bread"],"🍞"),
+      order("nw-u2-sara",["apples","Sara","likes"],["Sara likes apples"],"🍎"),
+      order("nw-u2-foryou",["for","This","you","is"],["This is for you"],"🎁"),
+      sentence("nw-u2-breakfast","What do you eat for breakfast? Write a sentence: I eat …","I eat bread.",["eat"],"🥣")
+    ],"I eat bread. Sara likes apples. This is for you. I eat … for breakfast."),
+    la("Use it · Unit 2 · Grammar in new sentences","Learner's Book pages 38–41.",[
+      choice("d-u2-sami","Sami ___ fruit.",["eats","eat"],"eats","🍌"),
+      choice("d-u2-doesnt","Sara likes apples. She ___ like pears.",["doesn't","don't"],"doesn't","🍐"),
+      choice("d-u2-beds","There ___ 2 beds.",["are","is"],"are","🛏️"),
+      choice("d-u2-rhyme","Which word rhymes with hat?",["cat","cap","hand"],"cat","🐱")
+    ],"Sami eats fruit (one person: add -s). She doesn't like pears. There are 2 beds. hat – cat rhyme (-at)."),
+    la("Think deeper · Unit 2 · Three families","Learner's Book pages 44–47.",[
+      choice("d-u2-why","Why does the Martinez family make a cake, hats and a poster?",["It is Grandpa's birthday.","It is Saturday.","They go shopping."],"It is Grandpa's birthday.","🎂"),
+      choice("d-u2-value","What is the value of “Three families”?",["We love our families.","Be a good sport!","Stay safe!"],"We love our families.","❤️")
+    ],"Everyone helps to plan a party for Grandpa: HAPPY BIRTHDAY, GRANDPA! Values: We love our families. Family time is fun!",{readingId:"u2-families"})
   ];
   reg("cam-s1-en-u2","Unit 2 · Family time","Global English 1 · Unit 2 · Learner's Book pp. 34–49 · Workbook pp. 22–35",
     [["What do families do together?","2.1 · Learner's Book pp. 34–35 · Workbook p. 23",3],["At home","2.2 · Learner's Book pp. 36–37",3],["Let's count!","2.3 · Learner's Book pp. 38–39 · Workbook pp. 26–27",3],
-     ["What do you eat for breakfast?","2.4 · Learner's Book pp. 40–41",4],["Short a","2.5 · Learner's Book pp. 42–43 · Workbook p. 31",3],["Three families","2.6 · Learner's Book pp. 44–47 · Workbook p. 32",3]],
+     ["What do you eat for breakfast?","2.4 · Learner's Book pp. 40–41",4],["Short a","2.5 · Learner's Book pp. 42–43 · Workbook p. 31",3],["Three families","2.6 · Learner's Book pp. 44–47 · Workbook p. 32",3],["New words","Type the words · Unit 2",3],["Use it & think deeper","Grammar · Three families",2]],
     U2_Q,[
       remember("notes-cam-s1-en-u2","Remember — Unit 2","Global English 1 · Unit 2",[
         ["Learner's Book · Unit 2 · Family time",[
@@ -352,7 +445,8 @@
           "Add and take away: 3 + 1 = 4 · 6 + 3 = 9 · 10 – 2 = 8",
           "Short a: hand, stand, cat, clap, dad, apple",
           "Shops: Food Shop, Toy Shop, For The Home"
-        ]]
+        ]],
+        ["New words · Unit 2",["New words: grandpa, grandma, baby, beans, soup, dance, hand, zero, calendar, shopping list"]]
       ]),
       ref("u2-cat","The cat","Learner's Book page 43 · 2.5 · Phonics story",["u02-the-cat"],
         "1 The cat has a hat.\n2 The cat has a map.\n3 The cat claps.\n4 The cat is back.\n5 The cat has a nap in Dad's lap."),
@@ -438,11 +532,41 @@
     ],"The rabbit naps next to a pond and hears Ker-PLUNK. The ducks (Flap, flap, flap!) and frogs (Jump, jump, jump!) run too. The lion says STOP! A big nut fell in the pond. Goodbye, wise lion! The rabbit, ducks and frogs are silly.",{readingId:"u3-kerplunk"}),
     la("Learner's Book 3.6 · Values: Feelings","Learner's Book page 63. Oh, no! Rabbit is scared! What can you say to Rabbit so he feels better?",[
       choice("u3-feel","What can you say to Rabbit?",["Don't be scared, Rabbit. I'm here with you.","Silly rabbit! Run, run, run!","It's the scary Ker-PLUNK! Hurry!"],"Don't be scared, Rabbit. I'm here with you.","💛")
-    ],"Don't be scared, Rabbit. A … is not scary. I'm here with you. Let's go look at it.")
+    ],"Don't be scared, Rabbit. A … is not scary. I'm here with you. Let's go look at it."),
+    la("New words · Unit 3 · Pictures","Learner's Book pages 51–57 and Workbook page 44. Look at the picture. Write the word.",[
+      pic(word("nw-u3-catch","What action is it? Write the word.",["catch"]),IMG("u03-catch")),
+      pic(word("nw-u3-kick","What action is it? Write the word.",["kick"]),IMG("u03-kick")),
+      pic(word("nw-u3-bounce","What action is it? Write the word.",["bounce"]),IMG("u03-bounce")),
+      pic(word("nw-u3-ear","Which part of the body? Write the word.",["ear"]),IMG("u03-ear")),
+      pic(word("nw-u3-knee","Which part of the body? Write the word.",["knee"]),IMG("u03-knee")),
+      pic(word("nw-u3-cut","The scissors ___ the paper.",["cut"]),IMG("u03-wb-cut")),
+      pic(word("nw-u3-run","I ___ in the park.",["run"]),IMG("u03-wb-run"))
+    ],"catch · kick · bounce · ear · knee · cut · run."),
+    la("New words · Unit 3 · Clues","Learner's Book pages 54–62. Write the missing word.",[
+      word("nw-u3-cover","Paper can ___ a rock, so paper wins.",["cover"],"✋"),
+      word("nw-u3-break","A rock can ___ scissors, so rock wins.",["break"],"✊"),
+      word("nw-u3-silly","The lion says: “___ rabbit! A big nut fell in the pond.”",["silly"],"🐰")
+    ],"Paper can cover a rock. A rock can break scissors. Silly rabbit!"),
+    la("New words · Unit 3 · Sentences","Learner's Book pages 52–63. Write the sentence.",[
+      order("nw-u3-kickball",["kick","I","ball","can","a"],["I can kick a ball"],"⚽"),
+      order("nw-u3-duck",["on","The","table","duck","is","the"],["The duck is on the table"],"🦆"),
+      order("nw-u3-scared",["scared","be","Rabbit","Don't"],["Don't be scared Rabbit","Dont be scared Rabbit"],"💛"),
+      sentence("nw-u3-can","What can you do with a ball? Write a sentence: I can …","I can kick a ball.",["can ball"],"🏀")
+    ],"I can kick a ball. The duck is on the table. Don't be scared, Rabbit."),
+    la("Use it · Unit 3 · can and where","Workbook pages 38 and 43.",[
+      choice("d-u3-roll","Can you roll a ball and hit a box? (No)",["No, I can't.","No, I don't.","No, it isn't."],"No, I can't.","📦"),
+      choice("d-u3-robot","The robot is ___ an umbrella. (The umbrella is over the robot.)",["under","on","next to"],"under","☂️"),
+      choice("d-u3-truck","Short u: which word rhymes with duck?",["truck","cup","mud"],"truck","🚚")
+    ],"Can you …? – No, I can't. The robot is under an umbrella. duck – truck – stuck – luck rhyme."),
+    la("Think deeper · Unit 3 · The Ker-PLUNK","Learner's Book pages 60–63.",[
+      choice("d-u3-why","Why does Rabbit run?",["He hears a strange and scary sound.","He wants to play.","The lion is hungry."],"He hears a strange and scary sound.","🏃"),
+      choice("d-u3-feel","How does Rabbit feel when he hears Ker-PLUNK?",["scared","happy","sleepy"],"scared","😨"),
+      choice("d-u3-next","Rabbit thinks something is scary. What can he say next time?",["Let's go look at it.","Run, run, run!","Hurry!"],"Let's go look at it.","🔍")
+    ],"Rabbit hears a strange and scary sound and runs. He is scared. But the Ker-PLUNK is only a nut in the pond. Don't be scared. Let's go look at it.",{readingId:"u3-kerplunk"})
   ];
   reg("cam-s1-en-u3","Unit 3 · Fun and games","Global English 1 · Unit 3 · Learner's Book pp. 50–65 · Workbook pp. 36–49",
     [["Let's have fun!","3.1 · Learner's Book p. 51",1],["Can you do it?","3.2 · Learner's Book pp. 52–53 · Workbook p. 39",3],["Games from around the world","3.3 · Learner's Book pp. 54–55 · Workbook p. 40",3],
-     ["Where is the duck?","3.4 · Learner's Book pp. 56–57 · Workbook p. 42",3],["Short u","3.5 · Learner's Book pp. 58–59 · Workbook p. 44",3],["The Ker-PLUNK","3.6 · Learner's Book pp. 60–63",2]],
+     ["Where is the duck?","3.4 · Learner's Book pp. 56–57 · Workbook p. 42",3],["Short u","3.5 · Learner's Book pp. 58–59 · Workbook p. 44",3],["The Ker-PLUNK","3.6 · Learner's Book pp. 60–63",2],["New words","Type the words · Unit 3",3],["Use it & think deeper","can · where · The Ker-PLUNK",2]],
     U3_Q,[
       remember("notes-cam-s1-en-u3","Remember — Unit 3","Global English 1 · Unit 3",[
         ["Learner's Book · Unit 3 · Fun and games",[
@@ -462,7 +586,8 @@
           "Numbers 1 to 12 · 12 children and 10 books → more children",
           "Words: on, next to, under, above · The cat is under the table.",
           "Short u: duck, bug, rug, cup · Short a: hat, man, bag, hand"
-        ]]
+        ]],
+        ["New words · Unit 3",["New words: catch, kick, bounce, ear, knee, cut, run, cover, break, silly"]]
       ]),
       ref("u3-duck","Run, duck, run!","Learner's Book page 59 · 3.5 · Phonics story",["u03-run-duck-run"],
         "1 I run in the sun. It's lots of fun! – This duck runs. Run, duck, run!\n2 Help! I'm stuck in the mud! – I can help. I have a truck. – The duck is in the mud. She's stuck!\n3 Up, up, up! – Thank you very much! – The duck goes up.\n4 Good luck! – Goodbye. – The muddy duck runs again."),
@@ -548,11 +673,43 @@
     la("Workbook 4.6 · New clothes","Workbook page 60. Write the words on the labels: jacket, trousers, hat, boots.",[
       pic(choice("u4-top","The top label (on the elf's head) is …",["hat","boots","jacket","trousers"],"hat"),IMG("u04-wb-elf")),
       pic(choice("u4-feet","The bottom label (on the elf's feet) is …",["boots","hat","jacket","trousers"],"boots"),IMG("u04-wb-elf"))
-    ],"The elf's new clothes: a hat, a jacket, trousers and boots.")
+    ],"The elf's new clothes: a hat, a jacket, trousers and boots."),
+    la("New words · Unit 4 · Pictures","Learner's Book page 69 and Workbook page 55. Look at the picture. Write the word.",[
+      pic(word("nw-u4-shirt","What is it? Write the word.",["shirt"]),IMG("u04-shirt")),
+      pic(word("nw-u4-trousers","What are they? Write the word.",["trousers","pants"]),IMG("u04-trousers")),
+      pic(word("nw-u4-jacket","What is it? Write the word.",["jacket"]),IMG("u04-jacket")),
+      pic(word("nw-u4-glasses","What are they? Write the word.",["glasses"]),IMG("u04-glasses")),
+      pic(word("nw-u4-king","Who is it? Write the word.",["king"]),IMG("u04-king")),
+      pic(word("nw-u4-cook","Who is it? Write the word.",["cook"]),IMG("u04-cook")),
+      pic(word("nw-u4-clown","Who is it? Write the word.",["clown"]),IMG("u04-wb-clown"))
+    ],"shirt · trousers (American English: pants) · jacket · glasses · king · cook · clown."),
+    la("New words · Unit 4 · Shapes and clues","Workbook page 54 and Learner's Book page 80. Write the word.",[
+      vis(word("nw-u4-triangle","What shape is it? Write the word.",["triangle"]),{kind:"row",items:["triangle:red"]}),
+      word("nw-u4-pretty","Page 80: a word that means the same as beautiful.",["pretty"],"✨"),
+      word("nw-u4-lovely","Page 80: another word that means the same as beautiful.",["lovely"],"✨")
+    ],"triangle · pretty and lovely mean the same as beautiful."),
+    la("New words · Unit 4 · Sentences","Learner's Book pages 71–76. Write the sentence.",[
+      order("nw-u4-crown",["making","I'm","crown","a"],["I'm making a crown","Im making a crown","I am making a crown"],"👑"),
+      order("nw-u4-tina",["is","Tina","purple","wearing"],["Tina is wearing purple"],"💜"),
+      order("nw-u4-hen",["has","hen","The","pen","a"],["The hen has a pen"],"🐔"),
+      sentence("nw-u4-wear","What are you wearing today? Write a sentence: I'm wearing …","I'm wearing a shirt.",["wearing"],"👕")
+    ],"I'm making a crown. Tina is wearing purple. The hen has a pen. I'm wearing …"),
+    la("Use it · Unit 4 · is, are and short e","Learner's Book pages 70–77 and Workbook page 53.",[
+      choice("d-u4-are","Emily and Ava ___ painting a gold bridge.",["are","is"],"are","🌉"),
+      choice("d-u4-shes","She is wearing a hat. → ___ wearing a hat.",["She's","They're","I'm"],"She's","👒"),
+      choice("d-u4-bed","Which word rhymes with bed?",["red","bag","bug"],"red","🛏️"),
+      choice("d-u4-15","Count the number cards on page 70: … 12, 13, 14, ___",["15","16","20"],"15","🔢")
+    ],"Two people: are. She is → She's. bed – red rhyme (short e). 12, 13, 14, 15."),
+    la("Think deeper · Unit 4 · The Elves and the Shoemaker","Learner's Book pages 78–81.",[
+      choice("d-u4-why","Why does the shoemaker make clothes for the elves?",["He wants to thank the elves.","He wants to sell them.","The elves are cold."],"He wants to thank the elves.","🎁"),
+      choice("d-u4-watch","The shoemaker is not sleeping. He is watching. What does he see?",["The elves are working.","The elves are sleeping.","A customer is buying shoes."],"The elves are working.","👀"),
+      choice("d-u4-happy","How do the elves feel at the end?",["happy","tired","scared"],"happy","😊"),
+      choice("d-u4-value","What is the value of the story?",["Saying thank you","Be a good sport!","Stay safe!"],"Saying thank you","🙏")
+    ],"The elves help the shoemaker. He watches and sees the elves working. He wants to thank them, so he makes new clothes. The elves are happy and the shoemaker is happy too. Values: Saying thank you.",{readingId:"u4-elves"})
   ];
   reg("cam-s1-en-u4","Unit 4 · Making things","Global English 1 · Unit 4 · Learner's Book pp. 68–83 · Workbook pp. 50–63",
     [["What are they wearing?","4.1 · Learner's Book pp. 68–69 · Workbook p. 51",4],["Making puppets","4.2 · Learner's Book pp. 70–71 · Workbook p. 53",2],["Colourful quilts with shapes","4.3 · Workbook pp. 54–55",2],
-     ["Painting a mural","4.4 · Learner's Book pp. 74–75 · Workbook p. 56",3],["Short e","4.5 · Learner's Book pp. 76–77 · Workbook p. 58",3],["The Elves and the Shoemaker","4.6 · Learner's Book pp. 78–81 · Workbook p. 60",2]],
+     ["Painting a mural","4.4 · Learner's Book pp. 74–75 · Workbook p. 56",3],["Short e","4.5 · Learner's Book pp. 76–77 · Workbook p. 58",3],["The Elves and the Shoemaker","4.6 · Learner's Book pp. 78–81 · Workbook p. 60",2],["New words","Type the words · Unit 4",3],["Use it & think deeper","is / are · The Elves and the Shoemaker",2]],
     U4_Q,[
       remember("notes-cam-s1-en-u4","Remember — Unit 4","Global English 1 · Unit 4",[
         ["Learner's Book · Unit 4 · Making things",[
@@ -572,7 +729,8 @@
           "Weather clothes: seaside – shorts and a T-shirt · rain – raincoat · cold – warm coat",
           "Contractions: He's, She's, They're + wearing / playing / holding / painting / making",
           "Elves: two elves make shoes for him; he makes clothes for them."
-        ]]
+        ]],
+        ["New words · Unit 4",["New words: shirt, trousers, jacket, glasses, king, cook, clown, triangle, pretty, lovely"]]
       ]),
       ref("u4-tent","The tent","Learner's Book page 77 · 4.5 · Phonics story",["u04-the-tent"],
         "1 Let's make a tent.\n2 Look! A red tent next to the bed.\n3 Let's put the teddy in the tent.\n4 Let's put the jet in the tent.\n5 Let's put the ten pens in the tent.\n6 This tent is the best! – I like this tent!"),
@@ -657,11 +815,46 @@
       choice("u5-pickwheat","What does Little Red Hen do with the wheat FIRST?",["She picks the wheat.","She grinds the wheat.","She makes the bread."],"She picks the wheat.","🌾"),
       choice("u5-myself","Who makes the bread?",["Little Red Hen makes it herself.","Duck makes it.","Chick makes it."],"Little Red Hen makes it herself.","👩‍🍳"),
       choice("u5-russia","Where was the story probably first told?",["Russia","China","Germany"],"Russia","🌍")
-    ],"I am making bread today. Can you please help me pick / grind the wheat / make the bread? – Sorry, I'm busy. – Me too. I am picking the wheat myself. I am grinding the wheat myself. I am making the bread myself.",{readingId:"u5-hen-story"})
+    ],"I am making bread today. Can you please help me pick / grind the wheat / make the bread? – Sorry, I'm busy. – Me too. I am picking the wheat myself. I am grinding the wheat myself. I am making the bread myself.",{readingId:"u5-hen-story"}),
+    la("New words · Unit 5 · Pictures","Learner's Book pages 85–86 and Workbook page 65. Look at the picture. Write the word.",[
+      pic(word("nw-u5-tractor","What is it? Write the word.",["tractor"]),IMG("u05-tractor")),
+      pic(word("nw-u5-sheep","What is it? Write the word.",["sheep"]),IMG("u05-sheep")),
+      pic(word("nw-u5-goat","What is it? Write the word.",["goat"]),IMG("u05-goat")),
+      pic(word("nw-u5-hen","He is feeding the …",["hen"]),IMG("u05-wb-feed-hen")),
+      pic(word("nw-u5-picking","She is ___ strawberries.",["picking"]),IMG("u05-picking")),
+      pic(word("nw-u5-planting","They are ___ seeds.",["planting"]),IMG("u05-planting"))
+    ],"tractor · sheep · goat · hen · picking · planting."),
+    la("New words · Unit 5 · Clues","Workbook page 68 and Learner's Book page 88. Write the word.",[
+      word("nw-u5-lamb","A ___ is a baby sheep.",["lamb"],"🐑"),
+      word("nw-u5-frog","A tadpole is a baby …",["frog"],"🐸"),
+      word("nw-u5-duckling","A ___ is a baby duck.",["duckling"],"🦆"),
+      word("nw-u5-diagram","Key word: a ___ helps to show information clearly. Follow the arrows.",["diagram"],"🔄")
+    ],"lamb · frog · duckling · diagram."),
+    la("New words · Unit 5 · Sentences","Learner's Book pages 86–90. Write the sentence.",[
+      order("nw-u5-seeds",["are","They","seeds","planting"],["They are planting seeds"],"🌱"),
+      order("nw-u5-girl",["the","girl","Is","picking","peppers"],["Is the girl picking peppers"],"🫑"),
+      pic(sentence("nw-u5-drive","Look at the picture. Write what he is doing.","He is driving a tractor.",["driving"]),IMG("u05-driving"))
+    ],"They are planting seeds. Is the girl picking peppers? He is driving a tractor."),
+    la("Use it · Unit 5 · Short answers and life cycles","Learner's Book pages 89–90.",[
+      choice("d-u5-dry","Look at the bean in the jar. Is the seed dry? (No)",["No, it's not.","No, they're not.","No, I'm not."],"No, it's not.","🫘"),
+      choice("d-u5-roots","Are the roots green? (No)",["No, they're not.","No, it's not.","No, she's not."],"No, they're not.","🌱"),
+      choice("d-u5-duck1","The life cycle of a duck: what comes FIRST?",["egg","duckling","duck"],"egg","🥚"),
+      choice("d-u5-duck2","egg → duckling → …",["duck","chick","hen"],"duck","🦆")
+    ],"One thing: it's not. More than one: they're not. A baby duckling grows into a duck: egg → duckling → duck."),
+    la("Think deeper · Unit 5 · The Little Red Hen","Learner's Book pages 94–95.",[
+      choice("d-u5-why","Why does Little Red Hen pick, grind and make the bread herself?",["Duck and Chick don't help. They are busy.","She is busy.","Duck is sick."],"Duck and Chick don't help. They are busy.","🐔"),
+      choice("d-u5-value","What is the value of the story?",["Helping others","Water is precious.","Stay safe!"],"Helping others","🤝")
+    ],"Duck and Chick say “Sorry, I'm busy. – Me too.”, so Little Red Hen does everything herself. Values: Helping others.",{readingId:"u5-hen-story"}),
+    la("Think deeper · Unit 5 · Plant parts","Learner's Book page 90. Grow a bean plant. Put a bean seed in a jar or plastic bag. Plant parts: leaf, stem, seed, roots.",[
+      pic(word("d-u5-roots","Look at the bean plant. The arrow at the bottom points to the …",["roots"]),IMG("u05-bean-plant")),
+      pic(word("d-u5-leaf","The arrow at the top points to a …",["leaf","leaves"]),IMG("u05-bean-plant")),
+      pic(choice("d-u5-where","Where do the roots grow?",["down in the soil in the jar","above the ground","in the water bottle"],"down in the soil in the jar"),IMG("u05-bean-plant")),
+      choice("d-u5-water","Why do we give the bean plant water?",["Living things need food and water to grow.","Water makes the seed dry.","Plants are not living things."],"Living things need food and water to grow.","💧")
+    ],"Plant parts: leaf, stem, seed, roots. The roots grow down in the soil. Plants are living things, and living things need food and water to grow.")
   ];
   reg("cam-s1-en-u5","Unit 5 · On the farm","Global English 1 · Unit 5 · Learner's Book pp. 84–95 · Workbook pp. 64–77",
     [["What can you find on a farm?","5.1 · Learner's Book p. 85 · Workbook p. 65",2],["Living on the farm","5.2 · Learner's Book pp. 86–87",3],["Life cycles","5.3 · Learner's Book pp. 88–89 · Workbook p. 68",3],
-     ["What is happening on the farm?","5.4 · Learner's Book pp. 90–91 · Workbook p. 70",3],["Short i","5.5 · Learner's Book pp. 92–93 · Workbook p. 73",3],["The Little Red Hen","5.6 · Learner's Book pp. 94–95",1]],
+     ["What is happening on the farm?","5.4 · Learner's Book pp. 90–91 · Workbook p. 70",3],["Short i","5.5 · Learner's Book pp. 92–93 · Workbook p. 73",3],["The Little Red Hen","5.6 · Learner's Book pp. 94–95",1],["New words","Type the words · Unit 5",3],["Use it & think deeper","Short answers · life cycles · The Little Red Hen",2],["Plant parts","Grow a bean plant · Learner's Book p. 90",1]],
     U5_Q,[
       remember("notes-cam-s1-en-u5","Remember — Unit 5","Global English 1 · Unit 5",[
         ["Learner's Book · Unit 5 · On the farm",[
@@ -684,7 +877,8 @@
           "Animals that lay eggs: turtle, hen, fish",
           "Baby animals: lamb – sheep, chick – hen, puppy – dog, tadpole – frog, duckling – duck",
           "Rhymes: stick – chick, truck – duck, ring – swing"
-        ]]
+        ]],
+        ["New words · Unit 5",["New words: tractor, sheep, goat, hen, picking, planting, lamb, frog, duckling, diagram"]]
       ]),
       ref("u5-living","Living things","Learner's Book page 87 · 5.2",["u05-living-things"],
         "On a farm, there are animals and plants.\nAnimals are living things. Plants are living things too.\nLiving things need food and water to grow.\nLittle animals grow. They become big animals.\nLittle plants grow. They become big plants."),
@@ -759,11 +953,47 @@
       select("u6-trunk","The elephant's trunk feels like a …",["rope","wall","big strong tree","giant fan","long wiggly snake"],"long wiggly snake"),
       choice("u6-apples","The elephant likes the taste of …",["apples","bananas","fish"],"apples","🍎"),
       choice("u6-help","What do the five friends do at the end?",["They help the man take care of the elephant.","They go home.","They ride the elephant."],"They help the man take care of the elephant.","🤝")
-    ],"tail – rope · side – wall · leg – big strong tree · ear – giant fan · trunk – long wiggly snake. The elephant smells like a horse, has a loud voice and likes the taste of apples. All of you are right! The friends help the man take care of the elephant.",{readingId:"u6-elephant"})
+    ],"tail – rope · side – wall · leg – big strong tree · ear – giant fan · trunk – long wiggly snake. The elephant smells like a horse, has a loud voice and likes the taste of apples. All of you are right! The friends help the man take care of the elephant.",{readingId:"u6-elephant"}),
+    la("New words · Unit 6 · Pictures","Learner's Book pages 101–102. Look at the picture. Write the word.",[
+      pic(word("nw-u6-violin","What instrument is it? Write the word.",["violin"]),IMG("u06-violin")),
+      pic(word("nw-u6-saxophone","What instrument is it? Write the word.",["saxophone"]),IMG("u06-saxophone")),
+      pic(word("nw-u6-triangle","What instrument is it? Write the word.",["triangle"]),IMG("u06-triangle")),
+      pic(word("nw-u6-smell","Which sense is it? Write the word.",["smell"]),IMG("u06-smell")),
+      pic(word("nw-u6-taste","Which sense is it? Write the word.",["taste"]),IMG("u06-taste")),
+      pic(word("nw-u6-touch","Which sense is it? Write the word.",["touch"]),IMG("u06-touch"))
+    ],"violin · saxophone · triangle · smell · taste · touch."),
+    la("New words · Unit 6 · Clues","Workbook page 79 and Learner's Book pages 105–107. Write the word.",[
+      word("nw-u6-eyes","I see with my …",["eyes"],"👀"),
+      word("nw-u6-ears","I hear with my …",["ears"],"👂"),
+      word("nw-u6-hard","soft or …",["hard"],"🪨"),
+      word("nw-u6-long","short or …",["long"],"📏"),
+      word("nw-u6-quiet","A guitar can make loud sounds and ___ sounds.",["quiet"],"🎸")
+    ],"eyes · ears · soft or hard · short or long · loud or quiet."),
+    la("New words · Unit 6 · Sentences","Learner's Book pages 101–106. Write the sentence.",[
+      order("nw-u6-lemon",["lemon","A","sweet","not","is"],["A lemon is not sweet"],"🍋"),
+      order("nw-u6-piano",["playing","you","Are","piano","the"],["Are you playing the piano"],"🎹"),
+      sentence("nw-u6-sound","Write about your favourite sound: My favourite sound is …","My favourite sound is rain.",["sound"],"🎵")
+    ],"A lemon is not sweet! Are you playing the piano? My favourite sound is …"),
+    la("Use it · Unit 6 · Describe and sort sounds","Learner's Book pages 105–108.",[
+      choice("d-u6-sweet","Song: “Strawberries are lovely and …”",["sweet","loud","hard"],"sweet","🍓"),
+      choice("d-u6-o","Which word has the short o sound?",["fox","fish","bus"],"fox","🦊"),
+      choice("d-u6-log","Which word rhymes with log?",["frog","fish","leg"],"frog","🐸")
+    ],"Strawberries are lovely and sweet. Short o: fox, frog, log, rock, pond. frog – log rhyme."),
+    la("Think deeper · Unit 6 · Five Friends and the Elephant","Learner's Book pages 110–113.",[
+      choice("d-u6-why","Why do the five friends touch the elephant?",["They can't see.","They are scared.","It is very small."],"They can't see.","✋"),
+      choice("d-u6-right","Why are all the friends right?",["Each part of the elephant feels different.","The elephant is a rope.","They are all wrong."],"Each part of the elephant feels different.","🐘"),
+      choice("d-u6-value","What is the value of the story?",["Everyone is included.","Saying thank you","Water is precious."],"Everyone is included.","🤝")
+    ],"The friends are blind, so they use their other senses. Each part of the elephant feels different, so all of them are right. Values: Everyone is included.",{readingId:"u6-elephant"}),
+    la("Use it · Unit 6 · Talk about smells","Learner's Book page 104. Smells: onion, fish, soap, mango, flowers, smoke.",[
+      pic(word("d-u6-onion","What is it? Write the word.",["onion"]),IMG("u06-onion")),
+      pic(word("d-u6-smoke","What is it? Write the word.",["smoke"]),IMG("u06-smoke")),
+      choice("d-u6-nose","Which part of the body do you use to smell?",["my nose","my ears","my hand"],"my nose","👃"),
+      choice("d-u6-likesmell","“Do you like the smell of onion?” (No)",["No, I don't.","No, I can't.","No, it isn't."],"No, I don't.","🧅")
+    ],"onion · smoke. I smell with my nose (one little nose to smell what's sweet). Do you like the smell of onion? – Yes, I do. / No, I don't.")
   ];
   reg("cam-s1-en-u6","Unit 6 · My five senses","Global English 1 · Unit 6 · Learner's Book pp. 100–115 · Workbook pp. 78–91",
     [["How do we use our five senses?","6.1 · Learner's Book p. 101 · Workbook p. 79",2],["What do you hear?","6.2 · Learner's Book pp. 102–103",2],["Using your five senses","6.3 · Learner's Book pp. 104–105",2],
-     ["Sweet and loud","6.4 · Learner's Book pp. 106–107 · Workbook p. 84",2],["Short o","6.5 · Learner's Book pp. 108–109 · Workbook p. 87",2],["Five Friends and the Elephant","6.6 · Learner's Book pp. 110–113",1]],
+     ["Sweet and loud","6.4 · Learner's Book pp. 106–107 · Workbook p. 84",2],["Short o","6.5 · Learner's Book pp. 108–109 · Workbook p. 87",2],["Five Friends and the Elephant","6.6 · Learner's Book pp. 110–113",1],["New words","Type the words · Unit 6",3],["Use it & think deeper","Describe · sounds · the elephant story",2],["Talk about smells","Learner's Book p. 104",1]],
     U6_Q,[
       remember("notes-cam-s1-en-u6","Remember — Unit 6","Global English 1 · Unit 6",[
         ["Learner's Book · Unit 6 · My five senses",[
@@ -782,7 +1012,8 @@
           "I see with my eyes. I hear with my ears. I smell with my nose. I taste with my mouth. I touch with my hand.",
           "This drum is loud. This piano is big. This saxophone is long.",
           "Elephant parts: leg, trunk, side, tail, ear"
-        ]]
+        ]],
+        ["New words · Unit 6",["New words: violin, saxophone, triangle, smell, taste, touch, eyes, ears, hard, long, quiet"]]
       ]),
       ref("u6-tick","Tick, tock, hop!","Learner's Book page 109 · 6.5 · Phonics story",["u06-tick-tock-hop"],
         "1 Hi. My name is Bob. – Bob the frog hops to the pond. Hop, hop, stop. Hop, hop, stop.\n2 Hi, Fred. What's that? – It's a clock. – Bob hears an odd sound. Tick, tock. Tick, tock. He sees his friend Fred, the fox.\n3 I like that sound! – Fred hits a rock with two sticks. Tap-tap, bop! Tap-tap, bop!\n4 We like that sound! – The fish in the pond hear the sound. Flip, flop. Flip, flop.\n5 Come on, Bob! You can hop too. – Two rabbits hear the sound. Hop, hop, hop! Hop, hop, hop!\n6 Tick, tock. Hop, hop, hop! We can dance to the sound of the clock!"),
@@ -853,11 +1084,44 @@
       select("u7-car","Stay safe in your car.",["Wear a helmet!","Wear a seat belt!","Stay behind the yellow line."],"Wear a seat belt!","🚗"),
       select("u7-skate","skateboard",["People-powered vehicle","Motor-powered vehicle"],"People-powered vehicle","🛹"),
       select("u7-train","underground train",["People-powered vehicle","Motor-powered vehicle"],"Motor-powered vehicle","🚇")
-    ],"Bike: wear a helmet! Car: wear a seat belt! Underground: stay behind the yellow line. People-powered: skateboard, bicycle. Motor-powered: underground train, tractor.")
+    ],"Bike: wear a helmet! Car: wear a seat belt! Underground: stay behind the yellow line. People-powered: skateboard, bicycle. Motor-powered: underground train, tractor."),
+    la("New words · Unit 7 · Pictures","Learner's Book pages 119 and 126. Look at the picture. Write the word.",[
+      pic(word("nw-u7-slide","What is she doing? Write the word.",["slide"]),IMG("u07-slide")),
+      pic(word("nw-u7-float","What are they doing? Write the word.",["float"]),IMG("u07-float")),
+      pic(word("nw-u7-fly","What is she doing? Write the word.",["fly"]),IMG("u07-fly")),
+      pic(word("nw-u7-tree","Long e (ee): what is it?",["tree"]),IMG("u07-tree")),
+      pic(word("nw-u7-teeth","Long e (ee): what are they?",["teeth"]),IMG("u07-teeth")),
+      pic(word("nw-u7-knee","Long e (ee): what is it?",["knee"]),IMG("u07-knee"))
+    ],"slide · float · fly · tree · teeth · knee."),
+    la("New words · Unit 7 · Clues","Learner's Book pages 120–130. Write the word.",[
+      word("nw-u7-skis","Snowmobiles have ___ instead of wheels.",["skis"],"🎿"),
+      word("nw-u7-fold","Key word: ___ the piece of paper down the middle.",["fold"],"✈️"),
+      word("nw-u7-two","Bicycles have ___ wheels.",["two"],"🚲"),
+      word("nw-u7-ball","A zorb is a very big …",["ball"],"⚪")
+    ],"skis · fold · two · ball."),
+    la("New words · Unit 7 · Sentences","Learner's Book pages 124 and 131. Write the sentence.",[
+      order("nw-u7-boat",["big","My","boat","blue"],["My big blue boat"],"⛵"),
+      order("nw-u7-helmet",["helmet","a","Wear"],["Wear a helmet"],"⛑️"),
+      sentence("nw-u7-travel","My favourite way to travel: write a sentence. I like travelling in a …","I like travelling in a train.",["like"],"🚆")
+    ],"My big blue boat. Wear a helmet! I like travelling in a train."),
+    la("Use it · Unit 7 · Describing and asking","Learner's Book pages 120–127 and Workbook page 98.",[
+      choice("d-u7-order","Which is in the right order?",["There is one small black car.","There is one black small car.","There is black one small car."],"There is one small black car.","🚗"),
+      choice("d-u7-motor","Does a bus have a motor? (Yes)",["Yes, it does.","Yes, it is.","Yes, I can."],"Yes, it does.","🚌"),
+      choice("d-u7-sleep","Long e: which word rhymes with sheep?",["sleep","ship","shop"],"sleep","🐑")
+    ],"Number – size – colour: one small black car. Does a bus have a motor? – Yes, it does. sheep – sleep rhyme (ee)."),
+    la("Think deeper · Unit 7 · Vehicles and safety","Learner's Book pages 120 and 131.",[
+      choice("d-u7-snow","Why do Alaskan children ride a snowmobile to school in winter?",["There is lots of snow.","It is very hot.","There are no roads in summer."],"There is lots of snow.","❄️"),
+      choice("d-u7-safe","Why do we wear a seat belt in the car?",["To stay safe.","To go fast.","To sleep."],"To stay safe.","🚗")
+    ],"In Alaska there is lots of snow in winter, so children ride a snowmobile. When we travel, we must remember to stay safe: wear a seat belt."),
+    la("Use it · Unit 7 · Words that start with wh","Learner's Book pages 126–127. The word wheel begins with wh. Many question words also begin with wh: When? Why? …",[
+      word("d-u7-where","“___ do sheep sleep?” – “Sheep sleep in a field.”",["Where"],"🐑"),
+      word("d-u7-what","“___ do bees make?” – “Bees make honey.”",["What"],"🐝"),
+      choice("d-u7-wh","Which word begins with wh?",["wheel","sheep","teeth"],"wheel","🛞")
+    ],"wh: wheel, When? Why? What? Where? Who? · Where do sheep sleep? – In a field. What do bees make? – Honey.")
   ];
   reg("cam-s1-en-u7","Unit 7 · Let's go!","Global English 1 · Unit 7 · Learner's Book pp. 118–133 · Workbook pp. 92–105",
     [["How do we travel around?","7.1 · Learner's Book p. 119 · Workbook p. 93",2],["Vehicles","7.2 · Learner's Book pp. 120–121",2],["Make a helicopter and a plane","7.3 · Learner's Book pp. 122–123",1],
-     ["Describing things","7.4 · Learner's Book pp. 124–125 · Workbook p. 97",2],["Long e spelling ee","7.5 · Learner's Book pp. 126–127",2],["Travelling around","7.6 · Learner's Book pp. 128–131",2]],
+     ["Describing things","7.4 · Learner's Book pp. 124–125 · Workbook p. 97",2],["Long e spelling ee","7.5 · Learner's Book pp. 126–127",2],["Travelling around","7.6 · Learner's Book pp. 128–131",2],["New words","Type the words · Unit 7",3],["Use it & think deeper","Describing · vehicles and safety",2],["Words with wh","Learner's Book pp. 126–127",1]],
     U7_Q,[
       remember("notes-cam-s1-en-u7","Remember — Unit 7","Global English 1 · Unit 7",[
         ["Learner's Book · Unit 7 · Let's go!",[
@@ -875,7 +1139,8 @@
         ["Workbook · Unit 7",[
           "Fun Land: Slide down the slide! Float down the river! Drive a car! Climb up the tower! Fly in a plane!",
           "Which order?: number – size – colour – vehicle · I see three big red snowmobiles."
-        ]]
+        ]],
+        ["New words · Unit 7",["New words: slide, float, fly, tree, teeth, knee, skis, fold, two, ball"]]
       ]),
       ref("u7-snow","Take a ride in a snowmobile","Learner's Book page 120 · 7.2",["u07-snowmobile"],
         "In Alaska there is lots of snow in winter. You can ride a snowmobile.\nSnowmobiles have skis instead of wheels, and the driver sits in the front.\nThey also have motors, which are very noisy.\nMany Alaskan children ride a snowmobile to get to school in winter.\nIn spring, summer and autumn, children ride in a taxi, a seaplane or in a boat."),
@@ -952,11 +1217,42 @@
     la("Workbook 8.6 · Where is the goose?","Workbook page 117. Look at each picture. Words: in, next to, on.",[
       pic(choice("u8-goose-bus","The goose is ___ the bus.",["in","on","next to"],"in"),IMG("u08-wb-goose-bus")),
       pic(choice("u8-goose-table","The goose is ___ the table.",["on","in","next to"],"on"),IMG("u08-wb-goose-table"))
-    ],"The goose is in the bus. The goose is on the table.")
+    ],"The goose is in the bus. The goose is on the table."),
+    la("New words · Unit 8 · Pictures","Learner's Book pages 135 and 139. Look at the picture. Write the word.",[
+      pic(word("nw-u8-pavement","The red arrow points to the …",["pavement","sidewalk"]),IMG("u08-pavement")),
+      pic(word("nw-u8-light","What is it? Write the words.",["traffic light","traffic lights"]),IMG("u08-traffic-light")),
+      pic(word("nw-u8-busstop","What is it? Write the words.",["bus stop"]),IMG("u08-bus-stop")),
+      pic(word("nw-u8-park","What place is it? Write the word.",["park"]),IMG("u08-park")),
+      pic(word("nw-u8-library","What place is it? Write the word.",["library"]),IMG("u08-library")),
+      pic(word("nw-u8-zoo","What place is it? Write the word.",["zoo"]),IMG("u08-zoo"))
+    ],"pavement (American English: sidewalk) · traffic light · bus stop · park · library · zoo."),
+    la("New words · Unit 8 · Clues","Workbook page 111 (mystery words) and Learner's Book page 143 (opposites). Write the word.",[
+      word("nw-u8-bin","Put your litter in this.",["bin"],"🗑️"),
+      word("nw-u8-pond","You can find this in a park. Fish live in it.",["pond"],"🐟"),
+      word("nw-u8-buildings","These can be tall or short. They have windows and doors.",["buildings"],"🏢"),
+      word("nw-u8-dirty","The opposite of clean is …",["dirty"],"🧹"),
+      word("nw-u8-quiet","The opposite of noisy is …",["quiet"],"🤫")
+    ],"bin · pond · buildings · dirty – clean · noisy – quiet."),
+    la("New words · Unit 8 · Sentences","Learner's Book pages 139–141. Write the sentence.",[
+      order("nw-u8-city",["is","This","city","my"],["This is my city"],"🏙️"),
+      order("nw-u8-icecream",["an","Can","have","I","ice-cream","please"],["Can I have an ice-cream please","Can I have an ice cream please"],"🍦"),
+      sentence("nw-u8-see","What can you see in a city? Write a sentence: I can see …","I can see shops.",["see"],"👀")
+    ],"This is my city. Can I have an ice-cream, please? I can see …"),
+    la("Use it · Unit 8 · this / these and -y","Workbook page 113 and Learner's Book page 142.",[
+      choice("d-u8-buses","___ buses.",["These are","This is"],"These are","🚌"),
+      choice("d-u8-car","___ a car.",["This is","These are"],"This is","🚗"),
+      choice("d-u8-fly","fly has 1 syllable. The -y sounds like long …",["i","e"],"i","🦸")
+    ],"More than one: These are buses. One: This is a car. 1 syllable (fly, my, sky): -y sounds like long i."),
+    la("Think deeper · Unit 8 · City life","Learner's Book pages 136–147.",[
+      choice("d-u8-litter","Why do we put our litter in a bin?",["We all need to keep our city clean.","The bin is pretty.","To feed the fish."],"We all need to keep our city clean.","🗑️"),
+      choice("d-u8-light","When is it important to watch the traffic light?",["when you cross the road","when you eat ice-cream","when you read a book"],"when you cross the road","🚦"),
+      choice("d-u8-umbrella","Poem: when do people have umbrellas?",["When it rains and pours.","When it is sunny.","When they ride taxis."],"When it rains and pours.","☂️"),
+      choice("d-u8-value","Some people like living in a big city. Some like living on a farm. What does the book say?",["We like different things – and that's great!","Everyone must live in a city.","Farms are bad."],"We like different things – and that's great!","🏡")
+    ],"Keep our city clean: put litter in a bin. Watch the traffic light when you cross the road. People with umbrellas when it rains and pours. Values: We like different things – and that's great!",{readingId:"u8-city"})
   ];
   reg("cam-s1-en-u8","Unit 8 · City places","Global English 1 · Unit 8 · Learner's Book pp. 134–149 · Workbook pp. 106–119",
     [["What can you see, hear and do?","8.1 · Learner's Book p. 135",2],["Around the city","8.2 · Learner's Book pp. 136–137 · Workbook p. 109",3],["City living","8.3 · Learner's Book pp. 138–139 · Workbook p. 110",3],
-     ["This or these?","8.4 · Learner's Book pp. 140–141 · Workbook pp. 112–113",1],["-y endings","8.5 · Learner's Book pp. 142–143",2],["Sing a Song of People","8.6 · Learner's Book pp. 144–147 · Workbook pp. 116–117",2]],
+     ["This or these?","8.4 · Learner's Book pp. 140–141 · Workbook pp. 112–113",1],["-y endings","8.5 · Learner's Book pp. 142–143",2],["Sing a Song of People","8.6 · Learner's Book pp. 144–147 · Workbook pp. 116–117",2],["New words","Type the words · Unit 8",3],["Use it & think deeper","this / these · -y · city life",2]],
     U8_Q,[
       remember("notes-cam-s1-en-u8","Remember — Unit 8","Global English 1 · Unit 8",[
         ["Learner's Book · Unit 8 · City places",[
@@ -975,7 +1271,8 @@
           "Patterns: tall, short, short, tall … · red and blue cars",
           "This is a bike. These are bikes. This is a ball. These are zebras.",
           "Where is the goose?: in, next to, on"
-        ]]
+        ]],
+        ["New words · Unit 8",["New words: pavement (sidewalk), traffic light, bus stop, park, library, zoo, bin, pond, buildings, dirty, quiet"]]
       ]),
       ref("u8-city","I like living in a city","Learner's Book page 138 · 8.3",["u08-city-living"],
         "I live in a city. It's a great place to live.\nThere are tall buildings and short buildings. Some buildings have gardens on top!\nThere's a park in my city. It's very pretty. It has flowers, a pond, and an ice-cream seller! I like eating ice-cream in the park.\nSometimes parks and cities get dirty. We all need to keep our city clean. Don't forget to put your litter in a bin!"),
@@ -1047,11 +1344,41 @@
       select("u9-need","Animals need water to live.",["real","make-believe"],"real","💧"),
       pic(choice("u9-first","Workbook page 130: What happens FIRST in the story?",["It is very dry. The plants and the animals need water.","Toad asks the Emperor to send rain.","The Emperor sends rain to the earth."],"It is very dry. The plants and the animals need water."),IMG("u09-wb-toad-order")),
       pic(choice("u9-next","Toad and his friends go to the Emperor in the castle. What happens NEXT?",["Toad asks the Emperor to send rain.","Now Toad sings when the earth is dry.","It is very dry."],"Toad asks the Emperor to send rain."),IMG("u09-wb-toad-order"))
-    ],"Real: toads sometimes croak before it rains; animals need water to live; without rain, the earth is dry. Make-believe: toads can talk to emperors; an emperor can make it rain. Order: very dry → go to the castle → ask for rain → the Emperor sends rain → Toad sings when the earth is dry.")
+    ],"Real: toads sometimes croak before it rains; animals need water to live; without rain, the earth is dry. Make-believe: toads can talk to emperors; an emperor can make it rain. Order: very dry → go to the castle → ask for rain → the Emperor sends rain → Toad sings when the earth is dry."),
+    la("New words · Unit 9 · Pictures","Learner's Book pages 151–152. Look at the picture. Write the word.",[
+      pic(word("nw-u9-windy","What's the weather like? Write the word.",["windy"]),IMG("u09-windy")),
+      pic(word("nw-u9-sunny","What's the weather like? Write the word.",["sunny"]),IMG("u09-sunny")),
+      pic(word("nw-u9-cold","What's the weather like? Write the word.",["cold"]),IMG("u09-cold")),
+      pic(word("nw-u9-boots","Don't forget your …",["boots"]),IMG("u09-boots")),
+      pic(word("nw-u9-raincoat","What is it? Write the word.",["raincoat"]),IMG("u09-raincoat")),
+      pic(word("nw-u9-umbrella","What is it? Write the word.",["umbrella"]),IMG("u09-umbrella"))
+    ],"windy · sunny · cold · boots · raincoat · umbrella."),
+    la("New words · Unit 9 · Clues","Learner's Book pages 153–158. Write the word.",[
+      word("nw-u9-tuesday","Days of the week: Monday, ___, Wednesday",["Tuesday"],"📅"),
+      word("nw-u9-saturday","Days of the week: Friday, ___, Sunday",["Saturday"],"📅"),
+      word("nw-u9-lookup","Key word: ___ the English words for the animals in a dictionary.",["look up"],"📖"),
+      word("nw-u9-rain","Long a (ai): “___, ___, go away. Come again some other day.”",["rain"],"🌧️")
+    ],"Tuesday · Saturday · look up · rain."),
+    la("New words · Unit 9 · Sentences","Learner's Book pages 152–156. Write the sentence.",[
+      order("nw-u9-pear",["float","pear","The","doesn't"],["The pear doesn't float","The pear doesnt float","The pear does not float"],"🍐"),
+      order("nw-u9-boots2",["Don't","boots","forget","your"],["Don't forget your boots","Dont forget your boots","Do not forget your boots"],"👢"),
+      sentence("nw-u9-plants","Why do plants need water? Write a sentence.","Plants need water to grow.",["grow"],"🌱")
+    ],"The pear doesn't float. Don't forget your boots! Plants need water to grow."),
+    la("Use it · Unit 9 · does / doesn't and ai / ay","Learner's Book pages 156–158.",[
+      choice("d-u9-clip","Does the paper clip float? (No)",["No, it doesn't.","No, it isn't.","No, I don't."],"No, it doesn't.","📎"),
+      choice("d-u9-apple","The apple ___.",["floats","float"],"floats","🍎"),
+      select("d-u9-snail","snail: ai or ay?",["ai","ay"],"ai","🐌"),
+      select("d-u9-play","play: ai or ay?",["ai","ay"],"ay","🎈")
+    ],"Does the paper clip float? – No, it doesn't. The apple floats. ai in the middle (snail), ay at the end (play)."),
+    la("Think deeper · Unit 9 · The Song of the Toad","Learner's Book pages 160–163.",[
+      choice("d-u9-farmers","How do the farmers feel when they hear the song of the toad?",["happy","angry","scared"],"happy","👨‍🌾"),
+      choice("d-u9-croak","The folktale answers a question: why do toads croak before it rains?",["When the Emperor hears Toad's song, he sends rain.","Toads like to sing at night.","Toads are scared of rain."],"When the Emperor hears Toad's song, he sends rain.","🐸"),
+      choice("d-u9-value","What is the value of this unit?",["Water is precious.","Saying thank you","Be a good sport!"],"Water is precious.","💧")
+    ],"The farmers are happy: they know rain will come soon. The Emperor says: When I hear your song, I will send the rain. Values: Water is precious. Don't waste water.",{readingId:"u9-toad"})
   ];
   reg("cam-s1-en-u9","Unit 9 · Wonderful water","Global English 1 · Unit 9 · Learner's Book pp. 150–165 · Workbook pp. 120–133",
     [["Why is water important?","9.1 · Learner's Book p. 151 · Workbook p. 121",2],["Day by day","9.2 · Learner's Book pp. 152–153 · Workbook p. 122",2],["Facts about water","9.3 · Learner's Book pp. 154–155 · Workbook p. 124",2],
-     ["Things that float","9.4 · Learner's Book pp. 156–157",1],["Long a spellings ai and ay","9.5 · Learner's Book pp. 158–159",2],["The Song of the Toad","9.6 · Learner's Book pp. 160–163 · Workbook p. 130",2]],
+     ["Things that float","9.4 · Learner's Book pp. 156–157",1],["Long a spellings ai and ay","9.5 · Learner's Book pp. 158–159",2],["The Song of the Toad","9.6 · Learner's Book pp. 160–163 · Workbook p. 130",2],["New words","Type the words · Unit 9",3],["Use it & think deeper","does / doesn't · ai / ay · The Song of the Toad",2]],
     U9_Q,[
       remember("notes-cam-s1-en-u9","Remember — Unit 9","Global English 1 · Unit 9",[
         ["Learner's Book · Unit 9 · Wonderful water",[
@@ -1070,7 +1397,8 @@
           "Raining → umbrella · sunny → sun hat · cold → scarf and gloves",
           "Living things: turtle, apple tree, rabbit (not rock, boots)",
           "Floats / doesn't float: pencil, paper, elastic band, ruler, paper clip, leaf"
-        ]]
+        ]],
+        ["New words · Unit 9",["New words: windy, sunny, cold, boots, raincoat, umbrella, Tuesday, Saturday, look up, rain"]]
       ]),
       ref("u9-water","We all need water","Learner's Book page 154 · 9.3",["u09-need-water"],
         "All living things need water.\nPlants need water to grow.\nAnimals need water to drink.\nPeople need water to drink too.\nWater comes from rain and snow.\nWhen there is no rain, the land becomes dry and brown.\nWhen rain comes, the land becomes green again.\nPlants can grow again.\nAnimals and people have water to drink again.\nAll living things need water."),
