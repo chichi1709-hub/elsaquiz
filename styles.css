@@ -646,7 +646,10 @@ html{scroll-behavior:auto}body{overflow-y:auto;overscroll-behavior-y:auto}.top-n
 .big-field-visual>.math-visual{width:auto}
 @media(max-width:699px){.mv-token{width:36px;height:36px;flex-basis:36px}.mv-text{font-size:1.6rem}.mv-emoji{font-size:1.7rem}.mv-blank{width:32px;height:32px;flex-basis:32px}
   .mv-frame{grid-template-columns:repeat(var(--cols),32px)}.mv-frame>span,.mv-frame>button{width:32px;height:32px}.mv-dot{width:22px;height:22px}
-  .mv-table th,.mv-table td{min-width:34px;padding:5px 6px}.mv-picgraph td{font-size:1.05rem;min-width:28px;padding:2px}}
+  .mv-table th,.mv-table td{min-width:34px;padding:5px 6px}.mv-picgraph td{font-size:1.05rem;min-width:28px;padding:2px}
+  /* Hàng 10 ô (nhóm chục, đếm 10 vị trí) phải hiện đủ 10 ô trên điện thoại: ô nhỏ lại */
+  .mv-frame[style*="--cols:10"]{grid-template-columns:repeat(10,25px)}.mv-frame[style*="--cols:10"]>span,.mv-frame[style*="--cols:10"]>button{width:25px;height:25px}.mv-frame[style*="--cols:10"] .mv-dot{width:17px;height:17px}
+  .mv-counters .mv-counter-row>.mv-dot{width:14px;height:14px}}
 .mv-picgraph .mv-token{width:30px;height:30px;flex-basis:30px;vertical-align:middle}
 /* Dãy hình / picture graph cần đọc liền một hàng → ô câu hỏi trải hết chiều ngang */
 .compound-activity>.compound-field:has(.mv-row,.mv-picgraph){grid-column:1/-1}

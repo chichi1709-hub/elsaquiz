@@ -1097,4 +1097,136 @@
       sel("basket","How many syllables? bas-ket-ball",["1","2","3"],"3","🏀"),
       sel("banana","How many syllables? ba-na-na",["1","2","3"],"3","🍌")
     ],"Vowels: A E I O U. Open syllables: ti-ger, pi-lot. Closed syllables: sand-wich, car-pet, pic-nic. bas-ket-ball and ba-na-na have 3 syllables.")]});
+
+  // ───────── 93. Video "Maps and Directions | Types of Maps | Cardinal Directions" (learning junction, phụ đề) — LA 18/11 warm-up ─────────
+  bonus({id:"bonus-video-maps-and-directions",urls:["https://youtu.be/mtsx8V3mE8o","https://www.youtube.com/watch?v=mtsx8V3mE8o"],title:"Maps and Directions",source:"Video · Maps and Directions · Types of Maps · Cardinal Directions",
+    remember:["A map is an illustration of an area such as a city, a country or a continent. It is a drawing that gives special clues about an area.","The sun rises in the east. North is at the top of a map and south is at the bottom.","North, south, east and west are called the cardinal directions."],
+    cards:[card("Maps and Directions","Watch the video. Choose the answer.",[
+      ch("map","A map is…",["a drawing that gives special clues about an area","a story about animals","a song about the sun"],"a drawing that gives special clues about an area","🗺️"),
+      ch("park","At the start, the child in the park looks at a…",["park map","phone","book"],"park map","🏞️"),
+      ch("east","The sun rises in the…",["east","west","north"],"east","🌅"),
+      ch("north","On a map, what is at the top?",["north","south","east"],"north","⬆️"),
+      ch("south","On a map, what is at the bottom?",["south","north","west"],"south","⬇️"),
+      multi("cardinal","Which are the cardinal directions? Choose 4.",["north","south","east","west","left","up"],["north","south","east","west"],"🧭"),
+      ch("capital","On a world map, capitals are shown by a…",["star","dot","line"],"star","⭐"),
+      ch("road","A road map shows major roads and minor roads. Which places did the road map show?",["a school, a hotel and a restaurant","a beach and a volcano","a farm and a zoo"],"a school, a hotel and a restaurant","🛣️")
+    ],"A map is an illustration of an area: a drawing that gives special clues about an area. The sun rises in the east. North is at the top, south at the bottom. North, south, east and west are the cardinal directions. Capitals are shown by a star. The road map showed a school, a hotel and a restaurant.")]});
+
+  // ───────── 94. Video "Consonant Pairs Ch, Sh, Wh, Th" (bài hát → chỉ dựng câu từ các từ trên màn hình) — LA 18/11 ─────────
+  const PAIRS=[["chick","ch","🐤"],["cheese","ch","🧀"],["chair","ch","🪑"],["shark","sh","🦈"],["shell","sh","🐚"],["shoe","sh","👟"],["whale","wh","🐋"],["wheel","wh","🛞"],["whistle","wh","📯"],["three","th","3️⃣"],["thumb","th","👍"],["thread","th","🧵"]];
+  bonus({id:"bonus-video-consonant-pairs-ch-sh-wh-th",urls:["https://youtu.be/FrdxnYuLwTI","https://www.youtube.com/watch?v=FrdxnYuLwTI"],title:"Consonant Pairs Ch, Sh, Wh, Th",source:"Video · Consonant Pairs Ch, Sh, Wh, Th",
+    remember:["Two letters blend together and make one new sound.","ch: chick · cheese · chair","sh: shark · shell · shoe","wh: whale · wheel · whistle","th: three · thumb · thread"],
+    cards:[card("Consonant Pairs","Watch the video. Which pair of letters starts the word?",[
+      ch("two","A consonant pair is two letters that make…",["one new sound","two sounds","no sound"],"one new sound","🎩"),
+      ...PAIRS.map(([w,d,i])=>sel(`cp-${w}`,w,["ch","sh","wh","th"],d,i))],
+      "ch: chick, cheese, chair · sh: shark, shell, shoe · wh: whale, wheel, whistle · th: three, thumb, thread.")]});
+
+  // ───────── 95. Baamboozle 5059149 "ch wh phonics" (30 câu nguyên văn trang game) — LA 18/11 ─────────
+  const CHWH=[["It is brown and sweet. What is it?","chocolate"],["It is yellow. Mice like to eat it. We like to eat it too! What is it?","cheese"],["It is a place. We go there to pray and sing songs. Where is it?","church"],["It is a big animal. It lives in the sea. What is it?","whale"],["It is a colour. What is it?","white"],["We use these to eat food in Hong Kong and China. What are they?","chopsticks"],["It is round. Cars and bicycles and buses have them. What is it?","wheel"],["This is part of a story or textbook. What is it?","chapter"],["This is a question word. We use it to find out a place. What is it?","where"],["This is a question word. We use it to find out a reason. What is it?","why"],["This is a fruit. It is red and there is a stone in the middle. What is it?","cherry"],["It is silver. It is noisy. The P.E teachers use it during the sports competitions and games. What is it?","whistle"],["We sit on this every day. What is it?","chair"],["This is an adjective. It means 'not expensive'. What is it?","cheap"],["This is a bird. It is yummy at KFC. What is it?","chicken"]];
+  const CHWH_RIDDLE_OPT={chocolate:["cherry","cheese"],cheese:["chocolate","chicken"],church:["chair","chapter"],whale:["wheel","white"],white:["whale","why"],chopsticks:["chairs","wheels"],wheel:["whale","whistle"],chapter:["church","chair"],where:["why","white"],why:["where","when"],cherry:["cheese","chocolate"],whistle:["wheel","whale"],chair:["cheap","church"],cheap:["chair","cherry"],chicken:["cheese","cherry"]};
+  const PA=[["Say \"top\". Now add /s/ to the beginning.","stop",["spot","tops"]],["Say \"fill\" without the /f/.","ill",["fit","fin"]],["Say \"at\". Now add /k/ to the beginning.","cat",["hat","act"]],["Say \"feet\" without the /f/.","eat",["fee","meet"]],["Say \"ox\". Now add /b/ to the beginning.","box",["fox","oxen"]],["Say \"bin\" without the /b/.","in",["bit","pin"]],["Say \"tray\". Now add /n/ to the end.","train",["tree","rain"]],["Say \"in\". Now add /p/ to the beginning.","pin",["tin","nip"]],["Say \"cheat\" without the \"ch\".","eat",["cheese","sheet"]],["Say \"mean\" without the /n/.","me",["men","bean"]],["Say \"app\". Now add /t/ to the beginning.","tap",["cap","apt"]],["Say \"tea\". Now add /m/ to the end.","team",["meat","teeth"]],["Say \"crow\" without the /k/.","row",["cow","crew"]],["Say \"rose\" without the /z/.","row",["nose","rope"]],["Say \"smile\" without the /s/.","mile",["smell","mail"]]];
+  bonus({id:"bonus-baamboozle-ch-wh-phonics",urls:["https://www.baamboozle.com/game/5059149"],title:"ch wh phonics",source:"Game · Baamboozle · 30 questions",
+    remember:["ch words: chocolate · cheese · church · chopsticks · chapter · cherry · chair · cheap · chicken","wh words: whale · white · wheel · where · why · whistle","Add a sound: at + /k/ → cat · ox + /b/ → box · in + /p/ → pin · tray + /n/ → train"],
+    cards:[...chunk(CHWH,8).map((rows,k)=>card("ch or wh? Guess the word",`Read the clue. Choose the ch or wh word. (${k*8+1}–${k*8+rows.length})`,rows.map(([q,a],i)=>ch(`r${k}${i}`,q,[a,...CHWH_RIDDLE_OPT[a]],a,"🔎")),rows.map(([q,a])=>a).join(" · "))),
+      ...chunk(PA,8).map((rows,k)=>card("Add or take away a sound",`Say the word. Add or take away a sound. (${k*8+16}–${k*8+15+rows.length})`,rows.map(([q,a,o],i)=>ch(`p${k}${i}`,q,[a,...o],a,"🗣️")),rows.map(([q,a])=>`${q} → ${a}`).join(" · ")))]});
+
+  // ───────── 96. Video "Irregular Plural Nouns" (Superlexia, phụ đề) — LA 25/11 ─────────
+  bonus({id:"bonus-video-irregular-plural-nouns-superlexia",urls:["https://youtu.be/uQwlDUAQY6g","https://www.youtube.com/watch?v=uQwlDUAQY6g"],title:"Irregular Plural Nouns",source:"Video · Superlexia · Irregular Plural Nouns",
+    remember:["Most nouns become plural by adding -s, -es or -ies. Irregular plural nouns do not follow this rule.","child → children · person → people · man → men · woman → women · mouse → mice · tooth → teeth · foot → feet","sheep, deer and moose stay the same.","f or fe → -ves: leaf → leaves · knife → knives · wolf → wolves"],
+    cards:[card("Irregular Plural Nouns","Watch the video. One… Many…",[
+      ch("rule","Most nouns become plural by adding…",["-s, -es or -ies","-ing","-ed"],"-s, -es or -ies","➕"),
+      ch("child","one child → many ___",["children","childs","childes"],"children","🧒"),
+      ch("person","one person → many ___",["people","persons","peoples"],"people","👥"),
+      ch("man","one man → two ___",["men","mans","manes"],"men","👨"),
+      ch("mouse","one mouse → three ___",["mice","mouses","mousees"],"mice","🐭"),
+      ch("tooth","one tooth → many ___",["teeth","tooths","toothes"],"teeth","🦷"),
+      ch("foot","one foot → two ___",["feet","foots","footes"],"feet","🦶"),
+      ch("sheep","one sheep → many ___",["sheep","sheeps","sheepes"],"sheep","🐑"),
+      ch("leaf","one leaf → many ___",["leaves","leafs","leafes"],"leaves","🍂"),
+      ch("knife","one knife → three ___",["knives","knifes","knifees"],"knives","🔪")
+    ],"Irregular plural nouns: child → children · person → people · man → men · woman → women · mouse → mice · tooth → teeth · foot → feet. sheep, deer, moose stay the same. f/fe → -ves: leaf → leaves, knife → knives, wolf → wolves.")]});
+
+  // ───────── 97. Liveworksheets 47664 "Irregular plurals" (14 từ, đáp án từ dữ liệu trang) — LA 25/11 ─────────
+  const LW=[["man","men"],["foot","feet"],["knife","knives"],["woman","women"],["child","children"],["sheep","sheep"],["tooth","teeth"],["fish","fish"],["person","people"],["mouse","mice"],["leaf","leaves"],["wolf","wolves"],["scarf","scarves"],["goose","geese"]];
+  bonus({id:"bonus-liveworksheets-irregular-plurals",urls:["https://www.liveworksheets.com/worksheet/en/english-second-language-esl/47664","https://www.liveworksheets.com/worksheet/en/esl-grammar/47664"],title:"Irregular plurals",source:"Worksheet · Liveworksheets · 14 nouns",
+    remember:LW.map(([s,p])=>`${s} → ${p}`),
+    cards:chunk(LW,7).map((rows,k)=>card("Irregular plurals",`Write the plural of the following nouns. (${k*7+1}–${k*7+rows.length})`,rows.map(([s,p],i)=>({id:`lw${k}${i}`,label:`${s} → ___`,type:"fill",answer:[p],icon:"✏️"})),rows.map(([s,p])=>`${s} → ${p}`).join(" · ")))});
+
+  // ───────── 98. Baamboozle 374315 "Irregular Plural Nouns/Irregular Plurals" (28 câu nguyên văn) — LA 25/11 ─────────
+  const IRP=[["One foot.  Two ___.","feet","foots"],["One child. Several ___.","children","childs"],["One tooth.  Many ___.","teeth","tooths"],["One man.   Two ___.","men","mans"],["One woman.  Three ___.","women","womans"],["One box.  Three ___.","boxes","boxs"],["One mouse.  Three ___.","mice","mouses"],["One person.  Many ___.","people","persons"],["One leaf.  Many ___.","leaves","leafs"],["One dish.  Five ___.","dishes","dishs"],["One goose. Three ___.","geese","gooses"],["One cherry.  Many ___.","cherries","cherrys"],["One berry.  Many ___.","berries","berrys"],["One butterfly.  Many ___.","butterflies","butterflys"],["One sheep.  Many ___.","sheep","sheeps"],["One fish.  Many ___.","fish","fishs"],["One deer.  Many ___.","deer","deers"],["One shelf. Three ___.","shelves","shelfs"],["One tomato.  Many ___.","tomatoes","tomatos"],["One bus.  Many ___.","buses","buss"],["One wolf.  Many ___.","wolves","wolfs"],["One knife.  Three ___.","knives","knifes"],["One calf. Two ___.","calves","calfs"],["One hair brush.  Many hair ___.","brushes","brushs"],["One potato.  Many ___.","potatoes","potatos"],["One Scarf.  Three ___.","scarves","scarfs"],["One loaf of bread. Two ___ of bread.","loaves","loafs"],["One dress. Many ___.","dresses","dresss"]];
+  bonus({id:"bonus-baamboozle-irregular-plurals",urls:["https://www.baamboozle.com/game/374315"],title:"Irregular Plural Nouns",source:"Game · Baamboozle · 28 questions",
+    remember:["-es: box → boxes · dish → dishes · bus → buses · dress → dresses · brush → brushes · tomato → tomatoes · potato → potatoes","Irregular: foot → feet · child → children · tooth → teeth · man → men · woman → women · mouse → mice · person → people · goose → geese","Same: sheep · fish · deer","-ves: leaf → leaves · shelf → shelves · wolf → wolves · knife → knives · calf → calves · scarf → scarves · loaf → loaves"],
+    cards:chunk(IRP,7).map((rows,k)=>card("One… Many…",`Choose the plural. (${k*7+1}–${k*7+rows.length})`,rows.map(([q,a,b],i)=>ch(`ip${k}${i}`,q,[a,b],a,"🔢")),rows.map(([q,a])=>q.replace("___",a)).join(" · ")))});
+
+  // ───────── 99. Video "Which Way on the Map?" (Wonders Grade 1 Unit 2 Week 5, đọc trang sách) — LA 25/11, 26/11 ─────────
+  bonus({id:"bonus-video-which-way-on-the-map",urls:["https://www.youtube.com/watch?v=ng-ujm2Ugxs","https://youtu.be/ng-ujm2Ugxs"],title:"Which Way on the Map?",source:"Video · Wonders Grade 1 Unit 2 Week 5 · Shared Read",
+    remember:["Mitch and Steph live in a big town. The map shows each place in town.","The school has red bricks. The park is by a lake. The post office has a big box: they get stamps and drop a letter.","Where can Mitch and Steph get lunch? Check the map!"],
+    cards:[card("Which Way on the Map?","Watch the video. Choose the answer.",[
+      ch("who","Who lives in a big town?",["Mitch and Steph","Phil and Phin","Ella and Victor"],"Mitch and Steph","👫"),
+      ch("map","The map shows each ___ in town.",["place","tree","car"],"place","🗺️"),
+      ch("school","This place has red bricks. Many children go here. Which place is this?",["the school","the park","the post office"],"the school","🏫"),
+      ch("park","This place is by a lake. People chat on benches. Which place is this?",["the park","the school","the post office"],"the park","🏞️"),
+      ch("post","This place has a big box. Mitch and Steph stop and get stamps. Which place is this?",["the post office","the school","the park"],"the post office","🏤"),
+      ch("catch","At the park, Mitch and Steph will run and play ___.",["catch","chess","tag"],"catch","🥎"),
+      fixed("last","What do Mitch and Steph look for LAST?",["a place to get lunch","the school","the park"],"a place to get lunch","🍱"),
+      ch("town","What does the sign on the map say?",["Welcome to Chatham","Welcome to Bell Park","Welcome to Chatwell"],"Welcome to Chatham","🪧")
+    ],"Mitch and Steph live in a big town (Chatham). School: red bricks. Park: by a lake, people chat on benches, they play catch. Post office: a big box, stamps, a letter. Last: Where can Mitch and Steph get lunch? Check the map!")]});
+
+  // ───────── 100. Video "Guess The Animal Sounds For Kids" (trò đoán 20 con vật) — Science 26/11 ─────────
+  const GUESS=["rooster","sheep","chicken","lion","dog","camel","cow","duck","whale","horse","tiger","owl","cat","turkey","pig","elephant","goat","bear","gorilla","dolphin"];
+  bonus({id:"bonus-video-guess-animal-sounds",subjectKey:"science",urls:["https://www.youtube.com/watch?v=Z-2LjBgEEhE","https://youtu.be/Z-2LjBgEEhE"],title:"Guess The Animal Sounds",source:"Video · Guess The Animal Sounds For Kids · 20 animals",
+    remember:["Listen carefully: What animal makes this sound?","Animals in the game: "+GUESS.join(" · ")],
+    cards:[card("Guess The Animal Sounds","Watch the video. Listen carefully: What animal makes this sound?",[
+      ch("ask","What does the video ask?",["What animal makes this sound?","What color is the animal?","Where does the animal live?"],"What animal makes this sound?","👂"),
+      fixed("first","Which animal is FIRST?",["rooster","dolphin","lion"],"rooster","🐓"),
+      fixed("last","Which animal is LAST?",["dolphin","rooster","cat"],"dolphin","🐬"),
+      multi("in","Which animals are in the game? Choose 4.",["lion","whale","owl","elephant","penguin","frog"],["lion","whale","owl","elephant"],"🦁"),
+      multi("sea","Which animals in the game live in the sea? Choose 2.",["whale","dolphin","camel","goat"],["whale","dolphin"],"🌊"),
+      {id:"fav",label:"Which animal sound do you like best? Write it.",type:"text-any",icon:"🔊"}
+    ],"Animals: "+GUESS.join(", ")+". First: rooster. Last: dolphin. Animals communicate with sounds.")]});
+
+  // ───────── 101. Video "ph | Fun Phonics" (Kids vs Phonics, đọc chữ trên màn hình) — LA 26/11 ─────────
+  bonus({id:"bonus-video-ph-fun-phonics",urls:["https://youtu.be/DXvp4Ybx0W4","https://www.youtube.com/watch?v=DXvp4Ybx0W4"],title:"ph | Fun Phonics",source:"Video · Kids vs Phonics · ph",
+    remember:["ph makes the /f/ sound: photo · phone · dolphin · elephant · Phin · Phil · phew","Phil the elephant phones Phin the dolphin from the pay phone."],
+    cards:[card("ph | Fun Phonics","Watch the video. Choose the answer.",[
+      ch("sound","The letters ph make the sound…",["/f/","/p/","/h/"],"/f/","🔤"),
+      multi("words","Which words from the video have ph? Choose 4.",["photo","phone","dolphin","elephant","fish","pen"],["photo","phone","dolphin","elephant"],"📸"),
+      ch("phil","Who is Phil?",["an elephant","a dolphin","a fish"],"an elephant","🐘"),
+      ch("phin","Who is Phin?",["a dolphin","an elephant","a bird"],"a dolphin","🐬"),
+      ch("lost","Phil lost his phone. How did he call Phin?",["from a pay phone","with a letter","with a drum"],"from a pay phone","☎️"),
+      ch("end","Where is ph in dolphin and elephant?",["in the middle","at the start","at the end"],"in the middle","🔎")
+    ],"ph makes the /f/ sound: photo, phone, dolphin, elephant, Phin, Phil, phew. Phil the elephant lost his phone, so he phoned Phin the dolphin from the pay phone.")]});
+
+  // ───────── 102. Baamboozle 577948 "TH/CH/SH/WH/PH" (23 câu: tranh → từ) — LA 26/11 ─────────
+  const BZ_DG5_577948=[["dolphin","ph","🐬"],["phone","ph","📱"],["white","wh","⚪"],["whisker","wh","🐱"],["graph","ph","📊"],["shell","sh","🐚"],["wheel","wh","🛞"],["tooth","th","🦷"],["sheep","sh","🐑"],["chip","ch","🍟"],["chop","ch","🔪"],["witch","ch","🧙"],["thorn","th","🌹"],["sloth","th","🦥"],["children","ch","🧒"],["whale","wh","🐋"],["mouth","th","👄"],["whipcream","wh","🍦"],["thank you","th","🙏"],["ship","sh","🚢"],["photo","ph","📷"],["whistle","wh","📯"],["chick","ch","🐤"]];
+  bonus({id:"bonus-baamboozle-th-ch-sh-wh-ph",urls:["https://www.baamboozle.com/game/577948"],title:"TH/CH/SH/WH/PH",source:"Game · Baamboozle · 23 questions",
+    remember:["th: tooth · thorn · sloth · mouth · thank you","ch: chip · chop · children · chick · witch (tch)","sh: shell · sheep · ship","wh: white · whisker · wheel · whale · whistle","ph: dolphin · phone · graph · photo"],
+    cards:chunk(BZ_DG5_577948,8).map((rows,k)=>card("What is this sound?",`Which letters make the sound? (${k*8+1}–${k*8+rows.length})`,rows.map(([w,d,i],j)=>sel(`dg${k}${j}`,w,["th","ch","sh","wh","ph"],d,i)),rows.map(([w,d])=>`${w} (${d})`).join(" · ")))});
+
+  // ───────── 103. Baamboozle 852100 "Plural -s or -es" (17 câu nguyên văn) — LA 27/11 ─────────
+  const SES=[["brush","-es","brushes"],["beach","-es","beaches"],["box","-es","boxes"],["wish","-es","wishes"],["bus","-es","buses"],["couch","-es","couches"],["bench","-es","benches"],["witch","-es","witches"],["eye","-s","eyes"],["piece","-s","pieces"],["place","-s","places"],["teacher","-s","teachers"],["friend","-s","friends"],["nose","-s","noses"],["plant","-s","plants"],["cat","-s","cats"],["pencil","-s","pencils"]];
+  bonus({id:"bonus-baamboozle-plural-s-or-es",urls:["https://www.baamboozle.com/game/852100"],title:"Plural -s or -es",source:"Game · Baamboozle · 17 questions",
+    remember:["-es: brushes · beaches · boxes · wishes · buses · couches · benches · witches","-s: eyes · pieces · places · teachers · friends · noses · plants · cats · pencils"],
+    cards:chunk(SES,9).map((rows,k)=>card("Plural -s or -es",`Add -s or -es? (${k*9+1}–${k*9+rows.length})`,rows.map(([w,e],i)=>sel(`se${k}${i}`,w,["-s","-es"],e,"➕")),rows.map(([w,e,p])=>`${w} → ${p}`).join(" · ")))});
+
+  // ───────── 104. Wordwall 60964182 "Sources Of Sound" (15 câu nguyên văn content-model; câu 14–15 lựa chọn là tranh → ghi tên tranh) — Science 27/11 ─────────
+  const SOS=[["How do humans make sounds?","By talking.",["By listening.","By writing."],"🗣️"],["How do we make sounds with our body?","By whistling, claping, stomping.",["By waving","By writing and reading."],"👏"],["What happend when you clap hard?","You make a loud sound",["You make a soft sound","You make no sound"],"👐"],["Which part of the body allows us to hear things?","Ear",["Eyes","Nose"],"👂"],["What do you do to listen to soft sounds?","stay silent and pay attention",["stay away","cover our ears with hand"],"🤫"],["What should you do to protect your hearing when you hear loud sound?","Cover our ears with our hands / wear earmuffs",["Get closer to the sound sources","stay silent"],"🎧"],["What sound this animal make? (a cat)","meow",["moo","squeak"],"🐱"],["What sound this animal make? (a tiger)","roar",["moo","woof"],"🐯"],["What sound this animal make? (a cow)","moo",["meow","roar"],"🐮"],["What happens to your friend's voice when they moves farther away","their voice get softer",["their voice still stable","their voice get louder"],"🚶"],["what other things make sounds?","musical instruments",["whiteboard","table"],"🎺"],["To make sound, we use our hands to?","clap",["snap","stomp"],"🙌"],["To make sound, we use our feet to?","stomp",["whistle","snap"],"🦶"],["which animal makes a loud sound","a monkey",["an ant","a rabbit"],"🐒"],["Which things makes a quiet sound","a clock",["a trumpet","a desk bell"],"🕰️"]];
+  bonus({id:"bonus-wordwall-sources-of-sound",subjectKey:"science",urls:["https://wordwall.net/resource/60964182/sources-of-sound"],title:"Sources Of Sound",source:"Game · Wordwall · Open the box · 15 questions",
+    remember:["We hear sounds with our ears. Humans make sounds by talking, whistling, clapping and stomping.","Clap hard → a loud sound. When a friend moves farther away, their voice gets softer.","Protect your hearing from loud sounds: cover your ears with your hands or wear earmuffs."],
+    cards:chunk(SOS,8).map((rows,k)=>card("Sources Of Sound",`Open the box. Choose the answer. (${k*8+1}–${k*8+rows.length})`,rows.map(([q,a,o,i],j)=>ch(`so${k}${j}`,q,[a,...o],a,i)),rows.map(([q,a])=>`${q} → ${a}`).join(" · ")))});
+
+  // ───────── 105. Video "Fun with Maps: Wonders Story" (Literature Anthology 86–93, đọc trang sách) — LA 27/11 ─────────
+  bonus({id:"bonus-video-fun-with-maps",urls:["https://www.youtube.com/watch?v=XW6Kc5kD6rY","https://youtu.be/XW6Kc5kD6rY"],title:"Fun with Maps",source:"Video · Wonders Story · Literature Anthology pages 86–93",
+    remember:["A map is a drawing of a place. A map shows us where we are. It shows us how to get around, too.","A map can be of a small place (Phil’s room), a big place (a town), a fun place (a park) or an imaginary place (a treasure map).","The symbols on maps stand for real things. A key tells what the symbols mean."],
+    cards:[card("Fun with Maps","Watch the video. Choose the answer.",[
+      ch("map","A map is a drawing of a ___.",["place","person","song"],"place","🗺️"),
+      ch("small","Which map is of a small place?",["Phil’s room","the town","the treasure map"],"Phil’s room","🛏️"),
+      ch("big","Which map is of a big place?",["the town","Phil’s room","the park"],"the town","🏙️"),
+      ch("fun","Which map is of a fun place?",["the park","the town","Phil’s room"],"the park","🎡"),
+      ch("imag","Which map is of an imaginary place?",["the treasure map","the town","the park"],"the treasure map","🏴‍☠️"),
+      ch("symbol","The symbols on maps stand for…",["real things","nothing","colors"],"real things","🔣"),
+      ch("key","A ___ tells what the symbols mean.",["key","title","page"],"key","🔑"),
+      ch("swing","On the park map, what does the swing-set symbol stand for?",["playground","pond","snack bar"],"playground","🛝"),
+      ch("gold","What do the routes on the treasure map lead to?",["the chest of gold","a school","a library"],"the chest of gold","💰")
+    ],"A map is a drawing of a place. Small place: Phil’s room · big place: a town · fun place: a park (Bell Park) · imaginary place: a treasure map. The symbols on maps stand for real things. A key tells what the symbols mean. The swing set stands for the playground. The routes lead to the chest of gold.")]});
 })();
