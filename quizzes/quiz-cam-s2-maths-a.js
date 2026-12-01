@@ -45,6 +45,19 @@
   const order=(id,words,answers)=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon:"🔀"});
   const sentence=(id,label,sample,keys,icon)=>({id,label,type:"fill",answer:[sample,...keys],flexible:true,icon});
   const nwCard=(title,text,fields,explain,extra)=>math(`New words · ${title}`,text,fields,explain,extra);
+  // ───── Cambridge practice (spec mục 9, 01/12): Vocabulary Write 1st/2nd try, Listen and write, Look and match, gap-fill có Word Bank. Nội dung 100% từ sách. ─────
+  const copy=(id,w,img,answers=[w])=>({id,label:`1st try — look and copy: ${w}`,type:"fill",answer:answers,img,bigImg:true,icon:"✏️"});
+  const again=(id,w,answers=[w])=>({id,label:`2nd try — listen and write it again ${hint(w)}`,type:"fill",answer:answers,say:w,icon:"🔊"});
+  const listen=(id,text,answers)=>({id,label:"Listen and write.",type:"fill",answer:answers,say:text,icon:"🎧"});
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
+  const gap=(id,label,answer)=>({id,label,type:"fill",answer:[answer],icon:"📝"});
+  const cp=(title,text,fields,explain,extra)=>math(`Cambridge practice · ${title}`,text,fields,explain,extra);
+  const cpUnit=(vocab,listens,matchField,gapText,bank,gaps,explains)=>[
+    cp("Vocabulary Write",vocab.text,vocab.fields,explains[0]),
+    cp("Listen and write","Press 🔊, listen and write. You can write the word or the number.",listens,explains[1]),
+    cp("Look and match","Tap a picture, then tap the word that goes with it.",[matchField],explains[2]),
+    cp("Read and complete",gapText,gaps,explains[3],{wordBank:bank})
+  ];
 
   // ═════════ UNIT 1 · Numbers to 100 (LB pp. 10–28 + Project 1; WB pp. 8–26) ═════════
   const U1=[
@@ -153,10 +166,22 @@
       sentence("nw-sent","How many tens does 43 have? Write a sentence.","43 has 4 tens.",["4","tens"],"✍️")
     ],"digit · row · column · sequence · estimate. Worked example 1: The ones change when I count. 43 has 4 tens.")
   );
+  U1.push(...cpUnit({text:"Learner's Book pages 14–17 · Look at the picture. Copy the word, then listen and write it again.",fields:[
+      copy("cv-row","row",IMG("u01-lb-q2-rows")),again("cv-row2","row"),
+      copy("cv-col","column",IMG("u01-lb-q3-columns")),again("cv-col2","column"),
+      copy("cv-tens","tens",IMG("u01-lb-ex12-q2")),again("cv-tens2","tens")]},
+    [listen("cl-47","forty-seven",["forty-seven","forty seven","47"]),listen("cl-64","sixty-four",["sixty-four","sixty four","64"])],
+    match("cm-num","Which 2-digit numbers are represented? Match each picture to its number word.",[{img:IMG("u01-lb-q4a")},{img:IMG("u01-lb-q4b")},{img:IMG("u01-lb-q4c")},{img:IMG("u01-wb-q4b")}],
+      ["seventy-one","thirty-eight","thirty-two","forty-seven"],["thirty-two","forty-seven","seventy-one","thirty-eight"]),
+    "Learner's Book pages 13–25 · Worked examples. Tap a word in the Word Bank to fill the next blank.",["row","ones","tens","order"],[
+      gap("cg-row","This is a ___ from the 100 square.","row"),
+      gap("cg-ones","Count on in tens. The number of ___ stays the same.","ones"),
+      gap("cg-tens","43 has 4 ___. 34 only has 3 tens.","tens")],
+    ["row · column · tens.","forty-seven (47) · sixty-four (64).","32 = thirty-two · 47 = forty-seven · 71 = seventy-one · 38 = thirty-eight.","This is a row from the 100 square. The number of ones stays the same. 43 has 4 tens."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u1",title:"Unit 1 · Numbers to 100",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 1 · Learner's Book pp. 10–28 · Workbook pp. 8–26",
       groups:groupsOf([["Getting started","Facts about 14 · even numbers",1],["1.1 Numbers to 100","Tens and ones · 100 square",4],["1.2 Counting up to 100 objects","Tens and ones · counting in twos",2],
-        ["1.3 Comparing and ordering numbers","Ordinal numbers · sequences · order",2],["Check your progress","Learner's Book page 27",1],["Project 1","Possibly odd",1],["Workbook","Exercises 1.1–1.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+        ["1.3 Comparing and ordering numbers","Ordinal numbers · sequences · order",2],["Check your progress","Learner's Book page 27",1],["Project 1","Possibly odd",1],["Workbook","Exercises 1.1–1.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U1,
       readings:[
         remember(1,"Unit 1 · Numbers to 100","Unit 1",[
@@ -300,10 +325,22 @@
       vis(sentence("nw-sent","What shape is it? Write a sentence.","It is a square.",["square"]),V.row(["square:green"]))
     ],"face · edge · vertex · quarter · symmetrical. Learner's Book page 36: A 2D shape is flat. It is a square.")
   );
+  U2.push(...cpUnit({text:"Learner's Book page 30 and Workbook page 40 · Look at the shape. Copy the word, then listen and write it again.",fields:[
+      copy("cv-hex","hexagon",IMG("u02-wb-hexagon")),again("cv-hex2","hexagon"),
+      copy("cv-oct","octagon",IMG("u02-wb-octagon")),again("cv-oct2","octagon"),
+      copy("cv-pent","pentagon",IMG("u02-wb-pentagon")),again("cv-pent2","pentagon")]},
+    [listen("cl-sph","sphere",["sphere"]),listen("cl-vert","vertices",["vertices"])],
+    match("cm-3d","Workbook page 29 · Match each 3D shape to its name.",[{img:IMG("u02-wb-cp-cuboid")},{img:IMG("u02-wb-cp-sphere")},{img:IMG("u02-wb-cp-cylinder")},{img:IMG("u02-wb-cp-cube")},{img:IMG("u02-wb-cp-pyramid")}],
+      ["cube","pyramid","cuboid","cylinder","sphere"],["cuboid","sphere","cylinder","cube","pyramid"]),
+    "Learner's Book pages 30 and 36. Tap a word in the Word Bank to fill the next blank.",["flat","symmetrical","sides","curved"],[
+      gap("cg-flat","A 2D shape is ___.","flat"),
+      gap("cg-sym","Something is ___ when it is the same on both sides.","symmetrical"),
+      gap("cg-sides","You will be introduced to a hexagon, which has 6 ___.","sides")],
+    ["hexagon · octagon · pentagon.","sphere · vertices.","cuboid · sphere · cylinder · cube · pyramid.","A 2D shape is flat. Something is symmetrical when it is the same on both sides. A hexagon has 6 sides."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u2",title:"Unit 2 · Geometry",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 2 · Learner's Book pp. 29–51 · Workbook pp. 27–52",
       groups:groupsOf([["Getting started","Match 3D shapes and 2D faces",1],["2.1 3D shapes","Faces · vertices · hidden faces",2],["2.2 2D shape and symmetry","Symmetry · polygons · Carroll diagram",2],
-        ["2.3 Fractions of shapes","Quarters and three-quarters",1],["Check your progress","Learner's Book page 50",1],["Project 2","Strange submarines",1],["Workbook","Exercises 2.1–2.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+        ["2.3 Fractions of shapes","Quarters and three-quarters",1],["Check your progress","Learner's Book page 50",1],["Project 2","Strange submarines",1],["Workbook","Exercises 2.1–2.3",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U2,
       readings:[
         remember(2,"Unit 2 · Geometry","Unit 2",[
@@ -429,9 +466,21 @@
       pic(sentence("nw-sent","How long is bar b? Write a sentence.","Bar b is 8 centimetres long.",["8"],"✍️"),IMG("u03-lb-q5b"))
     ],"one hundred · twenty-four · fourteen. Learner's Book page 54: A metre is longer than a centimetre. Bar b is 8 centimetres long.")
   );
+  U3.push(...cpUnit({text:"Learner's Book pages 57–59 · Look at the picture. Copy the word, then listen and write it again.",fields:[
+      copy("cv-ruler","ruler",IMG("u03-lb-q5a")),again("cv-ruler2","ruler"),
+      copy("cv-height","height",IMG("u03-lb-cp-height")),again("cv-height2","height"),
+      copy("cv-metres","metres",IMG("u03-lb-q3-ladders"),["metres","meters"]),again("cv-metres2","metres",["metres","meters"])]},
+    [listen("cl-cm","centimetre",["centimetre","centimeter","centimetres","centimeters"]),listen("cl-24","twenty-four",["twenty-four","twenty four","24"])],
+    match("cm-bars","Learner's Book page 59 · How long is each coloured bar? Match.",[{img:IMG("u03-lb-q5a")},{img:IMG("u03-lb-q5b")},{img:IMG("u03-lb-q5c")},{img:IMG("u03-lb-q5d")}],
+      ["6 centimetres","12 centimetres","3 centimetres","8 centimetres"],["12 centimetres","8 centimetres","3 centimetres","6 centimetres"]),
+    "Learner's Book page 54. Tap a word in the Word Bank to fill the next blank.",["shorter","centimetres","width","height"],[
+      gap("cg-short","Centimetres are best for ___ lengths and metres for longer ones.","shorter"),
+      gap("cg-cm","A metre is made of 100 ___.","centimetres"),
+      gap("cg-width","Measuring the shortest side gives us the ___ of the object.","width")],
+    ["ruler · height · metres.","centimetre · twenty-four (24).","a: 3 to 15 = 12 cm · b: 0 to 8 = 8 cm · c: 8 to 11 = 3 cm · d: 9 to 15 = 6 cm.","Centimetres are best for shorter lengths. A metre is made of 100 centimetres. The shortest side gives the width."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u3",title:"Unit 3 · Measures",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 3 · Learner's Book pp. 52–67 · Workbook pp. 53–71",
-      groups:groupsOf([["3.1 Length","Centimetres and metres · rulers · difference",5],["3.2 Drawing and measuring lines","Longer and shorter · make a ruler",1],["Workbook","Exercises 3.1–3.2",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+      groups:groupsOf([["3.1 Length","Centimetres and metres · rulers · difference",5],["3.2 Drawing and measuring lines","Longer and shorter · make a ruler",1],["Workbook","Exercises 3.1–3.2",3],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U3,
       readings:[
         remember(3,"Unit 3 · Measures","Unit 3",[
@@ -551,9 +600,21 @@
       sentence("nw-sent","Snack tally chart: which snack is most common? Write a sentence.","Fruit is the most common snack.",["fruit"],"✍️")
     ],"sixteen · thirty-four · twenty-two · 14. Learner's Book page 71: One mark shows one object. Fruit is the most common snack.")
   );
+  U4.push(...cpUnit({text:"Learner's Book pages 71–72 · Look at the picture. Copy the word, then listen and write it again.",fields:[
+      copy("cv-car","car",IMG("u04-lb-nw-car")),again("cv-car2","car"),
+      copy("cv-bike","bike",IMG("u04-lb-cp-bike")),again("cv-bike2","bike"),
+      copy("cv-tally","tally",IMG("u04-lb-tally-intro")),again("cv-tally2","tally")]},
+    [listen("cl-chart","tally chart",["tally chart"]),listen("cl-34","thirty-four",["thirty-four","thirty four","34"])],
+    match("cm-things","Learner's Book page 72 · Things that pass the school. Match each picture to its word.",[{img:IMG("u04-lb-cp-person")},{img:IMG("u04-lb-nw-car")},{img:IMG("u04-lb-cp-bike")},{img:IMG("u04-lb-nw-truck")}],
+      ["truck","people","bike","car"],["people","car","bike","truck"]),
+    "Learner's Book pages 70–71. Tap a word in the Word Bank to fill the next blank.",["fives","object","sort","tally"],[
+      gap("cg-fives","A tally chart uses marks known as a tally. The marks are grouped in ___.","fives"),
+      gap("cg-obj","One mark shows one ___.","object"),
+      gap("cg-sort","A Carroll diagram is used to ___ objects according to whether they have or have not a given feature.","sort")],
+    ["car · bike · tally.","tally chart · thirty-four (34).","people · car · bike · truck.","The marks are grouped in fives. One mark shows one object. A Carroll diagram is used to sort objects."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u4",title:"Unit 4 · Statistics",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 4 · Learner's Book pp. 68–78 · Workbook pp. 72–77",
-      groups:groupsOf([["Getting started","Carroll diagram of animals",1],["4.1 Carroll diagrams and tally charts","Tally charts · Carroll diagrams · questions",5],["Check your progress","Learner's Book pages 77–78",1],["Workbook","Exercise 4.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+      groups:groupsOf([["Getting started","Carroll diagram of animals",1],["4.1 Carroll diagrams and tally charts","Tally charts · Carroll diagrams · questions",5],["Check your progress","Learner's Book pages 77–78",1],["Workbook","Exercise 4.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U4,
       readings:[
         remember(4,"Unit 4 · Statistics","Unit 4",[
@@ -702,10 +763,22 @@
       sentence("nw-sent","Share 6 buns equally between 2 plates. How many buns are on each plate? Write a sentence.","There are 3 buns on each plate.",["3"],"✍️")
     ],"add (+) · subtract (−) · sixty-eight. Worked example 1: The ones have not changed. 6 ÷ 2 = 3 buns on each plate.")
   );
+  U5.push(...cpUnit({text:"Learner's Book pages 89–94 · Look at the picture. Copy the words, then listen and write them again.",fields:[
+      copy("cv-array","array",IMG("u05-lb-cp-chocolate")),again("cv-array2","array"),
+      copy("cv-eq","equal groups",IMG("u05-lb-cp-beans")),again("cv-eq2","equal groups"),
+      copy("cv-share","sharing",IMG("u05-lb-division-intro")),again("cv-share2","sharing")]},
+    [listen("cl-mult","multiply",["multiply"]),listen("cl-68","sixty-eight",["sixty-eight","sixty eight","68"])],
+    match("cm-arrays","Learner's Book pages 91 and 97 · Match each array to its number sentence.",[{img:IMG("u05-lb-cp-beans")},{img:IMG("u05-lb-cp-chocolate")},{img:IMG("u05-lb-cp-frogs")},{img:IMG("u05-lb-cp-wheels")}],
+      ["16 ÷ 2 = 8","40 ÷ 10 = 4","4 × 5 = 20","2 × 6 = 12"],["4 × 5 = 20","2 × 6 = 12","16 ÷ 2 = 8","40 ÷ 10 = 4"]),
+    "Learner's Book page 80. Tap a word in the Word Bank to fill the next blank.",["add","subtract","divide","multiply"],[
+      gap("cg-add","We calculate every day. We might ___ to find out how many of something …","add"),
+      gap("cg-sub","… and ___ to find out how many are left.","subtract"),
+      gap("cg-div","We can ___ to find how many groups we can make.","divide")],
+    ["array · equal groups · sharing.","multiply · sixty-eight (68).","4 groups of 5 beans = 20 · 2 × 6 = 12 squares · 16 frogs ÷ 2 = 8 · 40 wheels ÷ 10 = 4.","We might add to find how many and subtract to find how many are left. We can divide to find how many groups we can make."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u5",title:"Unit 5 · Working with numbers to 100",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 5 · Learner's Book pp. 79–101 · Workbook pp. 78–108",
       groups:groupsOf([["Getting started","Number bonds for 10",1],["5.1 Addition","Add ones and tens · complements · 3 numbers",2],["5.2 Subtraction","Subtract ones and tens · word problems",2],
-        ["5.3 Multiplication","Repeated addition · arrays · counting stick",1],["5.4 Division","Grouping · sharing · repeated subtraction",1],["Check your progress","Learner's Book page 100",1],["Project 3","Borrowing pencils",1],["Workbook","Exercises 5.1–5.4",4],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+        ["5.3 Multiplication","Repeated addition · arrays · counting stick",1],["5.4 Division","Grouping · sharing · repeated subtraction",1],["Check your progress","Learner's Book page 100",1],["Project 3","Borrowing pencils",1],["Workbook","Exercises 5.1–5.4",4],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U5,
       readings:[
         remember(5,"Unit 5 · Working with numbers to 100","Unit 5",[
@@ -808,9 +881,21 @@
       sentence("nw-sent","How many cents is a dime worth? Write a sentence.","A dime is worth 10 cents.",["dime","10"],"✍️")
     ],"currency · value · worth · price · dollar · yen. Learner's Book page 104: Coins and banknotes have their value written on them. A dime is worth 10 cents.")
   );
+  U6.push(...cpUnit({text:"Learner's Book pages 104–108 · Look at the coin. Copy the word, then listen and write it again.",fields:[
+      copy("cv-penny","penny",IMG("u06-lb-cp-penny")),again("cv-penny2","penny"),
+      copy("cv-nickel","nickel",IMG("u06-lb-cp-nickel")),again("cv-nickel2","nickel"),
+      copy("cv-dime","dime",IMG("u06-lb-cp-dime")),again("cv-dime2","dime")]},
+    [listen("cl-qd","quarter dollar",["quarter dollar"]),listen("cl-25","twenty-five",["twenty-five","twenty five","25"])],
+    match("cm-coins","Learner's Book page 104 · How many cents is each coin worth? Match.",[{img:IMG("u06-lb-cp-penny")},{img:IMG("u06-lb-cp-nickel")},{img:IMG("u06-lb-cp-dime")},{img:IMG("u06-lb-cp-quarter")},{img:IMG("u06-lb-cp-half")}],
+      ["25c","1c","50c","10c","5c"],["1c","5c","10c","25c","50c"]),
+    "Learner's Book pages 103–104. Tap a word in the Word Bank to fill the next blank.",["money","value","currency","price"],[
+      gap("cg-money","We use ___ to buy the things we need or want.","money"),
+      gap("cg-value","Coins and banknotes have their ___ written on them.","value"),
+      gap("cg-curr","Many countries have their own ___.","currency")],
+    ["penny · nickel · dime.","quarter dollar · twenty-five (25).","penny 1c · nickel 5c · dime 10c · quarter dollar 25c · half dollar 50c.","We use money to buy things. Coins and banknotes have their value written on them. Many countries have their own currency."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u6",title:"Unit 6 · Money",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 6 · Learner's Book pp. 102–108 · Workbook pp. 109–115",
-      groups:groupsOf([["Getting started","Coin patterns",1],["6.1 Money","US dollars and cents",3],["Check your progress","Learner's Book page 108",1],["Workbook","Exercise 6.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+      groups:groupsOf([["Getting started","Coin patterns",1],["6.1 Money","US dollars and cents",3],["Check your progress","Learner's Book page 108",1],["Workbook","Exercise 6.1",1],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U6,
       readings:[
         remember(6,"Unit 6 · Money","Unit 6",[
@@ -917,9 +1002,21 @@
       sentence("nw-sent","How many days are in a week? Write a sentence.","There are 7 days in a week.",["7","days"],"✍️")
     ],"calendar · weekend · year · second · date. Workbook page 116: A week is a lot longer than an hour. There are 7 days in a week.")
   );
+  U7.push(...cpUnit({text:"Learner's Book pages 109–114 · Look at the picture. Copy the word, then listen and write it again.",fields:[
+      copy("cv-cal","calendar",IMG("u07-lb-q6-calendars")),again("cv-cal2","calendar"),
+      copy("cv-oct","October",IMG("u07-lb-cyp2")),again("cv-oct2","October"),
+      copy("cv-wed","Wednesday",IMG("u07-lb-gs")),again("cv-wed2","Wednesday")]},
+    [listen("cl-thu","Thursday",["Thursday"]),listen("cl-sep","September",["September"])],
+    match("cm-units","Learner's Book page 112 · Match the units of time that are the same.",[{img:IMG("u07-lb-cp-year")},{img:IMG("u07-lb-cp-month")},{img:IMG("u07-lb-cp-week")},{img:IMG("u07-lb-cp-hour")}],
+      ["7 days","60 minutes","12 months","about 4 weeks"],["12 months","about 4 weeks","7 days","60 minutes"]),
+    "Learner's Book page 110. Tap a word in the Word Bank to fill the next blank.",["second","year","calendar","minute"],[
+      gap("cg-sec","In everyday life, a ___ is the shortest unit of time …","second"),
+      gap("cg-year","… and a ___ is the longest.","year"),
+      gap("cg-cal","A ___ shows us an arrangement of days and months usually for 1 year.","calendar")],
+    ["calendar · October · Wednesday.","Thursday · September.","1 year = 12 months · 1 month = about 4 weeks · 1 week = 7 days · 1 hour = 60 minutes.","A second is the shortest unit of time and a year is the longest. A calendar shows days and months."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u7",title:"Unit 7 · Time",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 7 · Learner's Book pp. 109–115 · Workbook pp. 116–123",
-      groups:groupsOf([["Getting started","Days and months",1],["7.1 Units of time and the calendar","Units of time · dates",1],["Check your progress","Learner's Book page 114",1],["Project 4","Time a task",1],["Workbook","Exercise 7.1",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+      groups:groupsOf([["Getting started","Days and months",1],["7.1 Units of time and the calendar","Units of time · dates",1],["Check your progress","Learner's Book page 114",1],["Project 4","Time a task",1],["Workbook","Exercise 7.1",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U7,
       readings:[
         remember(7,"Unit 7 · Time","Unit 7",[
@@ -1037,9 +1134,21 @@
       sentence("nw-sent","What is half of 10? Write a sentence.","Half of 10 is 5.",["half","5"],"✍️")
     ],"hyphen · denominator · numerator · regroup · half. Worked example 1: 74 is closer to 70 than 80. Half of 10 is 5.")
   );
+  U8.push(...cpUnit({text:"Learner's Book pages 121–124 · Look at the picture. Copy the word, then listen and write it again.",fields:[
+      copy("cv-half","half",IMG("u08-lb-q1-half")),again("cv-half2","half"),
+      copy("cv-quar","quarter",IMG("u08-lb-q5-quarter")),again("cv-quar2","quarter"),
+      copy("cv-regr","regroup",IMG("u08-lb-q6-31")),again("cv-regr2","regroup")]},
+    [listen("cl-92","ninety-two",["ninety-two","ninety two","92"]),listen("cl-36","thirty-six",["thirty-six","thirty six","36"])],
+    match("cm-words","Learner's Book page 118 and Workbook page 124 · Match each number to its number word.",[{img:IMG("u08-lb-cp-84")},{img:IMG("u08-lb-cp-57")},{img:IMG("u08-wb-cp-53")},{img:IMG("u08-wb-cp-71")}],
+      ["fifty-three","seventy-one","eighty-four","fifty-seven"],["eighty-four","fifty-seven","fifty-three","seventy-one"]),
+    "Learner's Book pages 118–122. Tap a word in the Word Bank to fill the next blank.",["words","denominator","closer","numerator"],[
+      gap("cg-words","Sometimes numbers are written in ___.","words"),
+      gap("cg-den","Finding a fraction of a number is the same as dividing the whole by the ___.","denominator"),
+      gap("cg-closer","74 is ___ to 70 than 80.","closer")],
+    ["half · quarter · regroup.","ninety-two (92) · thirty-six (36).","84 = eighty-four · 57 = fifty-seven · 53 = fifty-three · 71 = seventy-one.","Sometimes numbers are written in words. Divide the whole by the denominator. 74 is closer to 70 than 80."]));
   registerQuiz({...BASE,id:"cam-s2-ma-u8",title:"Unit 8 · Numbers to 100 2",
     subject:{...SUBJ,subtitle:"Primary Mathematics 2 · Unit 8 · Learner's Book pp. 116–127 · Workbook pp. 124–134",
-      groups:groupsOf([["Getting started","Tens and ones · quarters",1],["8.1 Numbers in words, rounding and regrouping","Number words · nearest 10 · regroup",2],["8.2 Fractions of numbers","Halves · quarters · adding fractions",2],["Check your progress","Learner's Book page 127",1],["Workbook","Exercises 8.1–8.2",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2]]),
+      groups:groupsOf([["Getting started","Tens and ones · quarters",1],["8.1 Numbers in words, rounding and regrouping","Number words · nearest 10 · regroup",2],["8.2 Fractions of numbers","Halves · quarters · adding fractions",2],["Check your progress","Learner's Book page 127",1],["Workbook","Exercises 8.1–8.2",2],["Practice","New question types",1],["New words","Numbers, key words and sentences to type",2],["Cambridge practice","Look, listen, write and match",4]]),
       questions:U8,
       readings:[
         remember(8,"Unit 8 · Numbers to 100 (2)","Unit 8",[

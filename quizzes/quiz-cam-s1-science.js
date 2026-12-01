@@ -20,7 +20,7 @@
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
   const SUBJ={name:"Science",icon:"🐾",accent:"#31a66d",soft:"#f5efff"};
   const BASE={uploadDate:"cam-s1-science",uploadLabel:"Science · Primary Science 1",uploadSet:"Cambridge Stage 1",subjectKey:"science"};
-  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images,text});
+  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images,text,say:true});   // 01/12: bài khoa học được đọc to
   const remember=(id,unit,title,lb,wb)=>({id,title:`Remember — Unit ${unit}`,byline:`Primary Science 1 · Unit ${unit} · ${title}`,mode:"notes",
     days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${title}`,items:lb},{date:"",heading:`Workbook · Unit ${unit}`,items:wb}]});
   const LN=["living","non-living"];
@@ -31,6 +31,12 @@
   const order=(id,words,answers,icon)=>({id,label:`Put the words in order: ${words}`,type:"fill",answer:answers,icon});
   const flex=(id,label,sample,keys,icon)=>({id,label,type:"fill",answer:[sample,...keys],flexible:true,icon});
   const C=(name,img)=>[name,IMG(img)];
+  // Bổ sung 01/12 (spec mục 9): Vocabulary Write 1st/2nd try, nghe-viết, nối cặp.
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
+  const vw=(id,w,img,alts=[])=>[pic({id:`${id}-1`,label:`1st try — look and copy: ${w}`,type:"fill",answer:[w,...alts],icon:"✏️"},IMG(img)),
+    {...word(`${id}-2`,"2nd try — listen and write it again",[w,...alts],"🔁"),say:w}];
+  const listen=(id,w,alts=[])=>({id,label:"Listen and write the word.",type:"fill",answer:[w,...alts],say:w,icon:"🎧"});
+  const gap=(id,label,ans,alts=[])=>({id,label,type:"fill",answer:[ans,...alts],icon:"✍️"});
 
   // ───────── UNIT 1 · LIVING THINGS ───────── (LB tr. 2–19, WB tr. 2–14)
   // Ghi chú: Check your progress câu 3 có ảnh cây màu đỏ (không rõ cần gì) → chỉ dùng ảnh cánh đồng ngô khô.
@@ -156,11 +162,26 @@
       order("o-need","need / living / All / food / things",["All living things need food"],"🧩"),
       flex("f-water","Write a sentence: what do plants need? Use the word water.","Plants need water.",["water"],"✍️"),
       pic(flex("f-cave","Write a sentence: why can't plants grow in the cave? Use the word light.","There is no light.",["light"],"✍️"),IMG("u01-cave"))
-    ],"Plants make their own food. All living things need food. Plants need water. Plants can't grow in the cave because there is no light.")
+    ],"Plants make their own food. All living things need food. Plants need water. Plants can't grow in the cave because there is no light."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-plant","plant","c01-tree"),...vw("v-animal","animal","c01-lion"),...vw("v-seeds","seeds","u01-amy",["seed"])
+    ],"plant · animal · seeds."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-leaf","leaf"),listen("l-flower","flower"),
+      match("m-words","Look and match each picture to a key word.",[{img:IMG("c01-lion")},{img:IMG("c01-tree")},{img:IMG("c01-watering-can")},{img:IMG("u01-amy")},{img:IMG("u01-marcus-bent")}],
+        ["seeds","light","animal","water","plant"],["animal","plant","water","seeds","light"])
+    ],"leaf · flower. Lion: animal. Tree: plant. Watering can: water. Amy's sunflower packet: seeds. The plant grows towards the light."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book page 6: Sofia tells us what the parts of a plant do. Listen, then choose a word from the box.",[
+      gap("g-seeds","The flower is the part where the ___ are made.","seeds"),
+      gap("g-food","The leaf makes ___ for the plant.","food"),
+      gap("g-water","The roots collect ___. The roots hold the plant still.","water")
+    ],"The flower is the part where the seeds are made. The leaf makes food for the plant. The roots collect water.",
+    {say:"The flower is the part where the seeds are made. The leaf makes food for the plant. The roots collect water. The roots hold the plant still. The stem holds the leaves and flowers up.",wordBank:["seeds","food","water","light","soil"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u1",title:"Unit 1 · Living things",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 1 · Learner's Book pp. 2–19 · Workbook pp. 2–14",scoreByField:true,
-      groups:groupsOf([["Animals and plants alive!","Topic 1.1 · living and non-living",5],["Parts of a plant","Topic 1.2 · flower, leaf, stem, root",3],["Plants and light","Topic 1.3 · light and dark",3],["Plants need water","Topic 1.4 · predict and record",3],["Project and Check your progress","Gardens and gardeners · Unit 1 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Animals and plants alive!","Topic 1.1 · living and non-living",5],["Parts of a plant","Topic 1.2 · flower, leaf, stem, root",3],["Plants and light","Topic 1.3 · light and dark",3],["Plants need water","Topic 1.4 · predict and record",3],["Project and Check your progress","Gardens and gardeners · Unit 1 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U1,
       readings:[
         remember("notes-cam-s1-sc-u1",1,"Living things",[
@@ -313,11 +334,26 @@
       order("o-hear","hear / We / sounds / our / with / ears",["We hear sounds with our ears"],"🧩"),
       order("o-damage","can / damage / Very / sounds / your / loud / ears",["Very loud sounds can damage your ears"],"🧩"),
       flex("f-safe","Write a sentence: how can you keep your ears safe? Use the word loud.","Do not listen to very loud sounds.",["loud"],"✍️")
-    ],"We hear sounds with our ears. Very loud sounds can damage your ears. Do not listen to very loud sounds.")
+    ],"We hear sounds with our ears. Very loud sounds can damage your ears. Do not listen to very loud sounds."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-ear","ear","c02-ear",["ears"]),...vw("v-loud","loud","c02-lion"),...vw("v-quiet","quiet","c02-mouse")
+    ],"ear · loud (a lion can make a loud sound) · quiet (a mouse makes a quiet sound)."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-sound","sound"),listen("l-listen","listen"),
+      match("m-words","Look and match each picture to a word.",[{img:IMG("c02-ear")},{img:IMG("c02-lion")},{img:IMG("c02-mouse")},{img:IMG("c02-trumpet")}],
+        ["quiet","instrument","ear","loud"],["ear","loud","quiet","instrument"])
+    ],"sound · listen. Ear: ear. Lion: loud. Mouse: quiet. Trumpet: instrument."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book page 21. Listen, then choose a word from the box.",[
+      gap("g-source","A thing that makes a sound is called a sound ___.","source"),
+      gap("g-elec","Some sound sources use ___.","electricity"),
+      gap("g-ears","We hear sounds with our ___.","ears")
+    ],"A thing that makes a sound is called a sound source. Some sound sources use electricity. We hear sounds with our ears.",
+    {say:"A thing that makes a sound is called a sound source. Some sound sources use electricity. We hear sounds with our ears. To keep your ears safe, do not listen to very loud sounds.",wordBank:["source","electricity","ears","eyes","music"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u2",title:"Unit 2 · Sound",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 2 · Learner's Book pp. 20–40 · Workbook pp. 15–22",scoreByField:true,
-      groups:groupsOf([["Sound sources","Topic 2.1 · sources, electricity, results",4],["Loud and quiet","Topic 2.2 · hearing, big ears, ear care",7],["Sound moves","Topic 2.3 · near and far, keep safe",3],["Project and Check your progress","Musical instruments · Unit 2 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Sound sources","Topic 2.1 · sources, electricity, results",4],["Loud and quiet","Topic 2.2 · hearing, big ears, ear care",7],["Sound moves","Topic 2.3 · near and far, keep safe",3],["Project and Check your progress","Musical instruments · Unit 2 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U2,
       readings:[
         remember("notes-cam-s1-sc-u2",2,"Sound",[
@@ -473,11 +509,26 @@
       order("o-clothes","made / Clothes / fabric / from / are",["Clothes are made from fabric"],"🧩"),
       order("o-rubber","is / Rubber / elastic / an / material",["Rubber is an elastic material"],"🧩"),
       pic(flex("f-metal","Write a sentence about this metal can. Use the words metal and strong.","This metal is strong.",["metal","strong"],"✍️"),IMG("c03-tin-can"))
-    ],"Clothes are made from fabric. Rubber is an elastic material. This metal is strong.")
+    ],"Clothes are made from fabric. Rubber is an elastic material. This metal is strong."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-metal","metal","c03-keys"),...vw("v-glass","glass","c03-glass-bottle"),...vw("v-paper","paper","c03-newspaper")
+    ],"metal (keys) · glass (bottle) · paper (newspaper)."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-rubber","rubber"),listen("l-fabric","fabric"),
+      match("m-words","What is it made of? Look and match.",[{img:IMG("c03-keys")},{img:IMG("c03-glass-bottle")},{img:IMG("c03-newspaper")},{img:IMG("c03-plastic-bottle")},{img:IMG("c03-scarf")}],
+        ["plastic","fabric","metal","paper","glass"],["metal","glass","paper","plastic","fabric"])
+    ],"rubber · fabric. Keys: metal. Green bottle: glass. Newspaper: paper. Yellow bottle: plastic. Scarf: fabric."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book pages 45 and 55. Listen, then choose a word from the box.",[
+      gap("g-fabric","Clothes are made from ___.","fabric"),
+      gap("g-flexible","Many fabrics are soft and ___.","flexible"),
+      gap("g-elastic","Materials that stretch and then go back to their old shape are called ___.","elastic")
+    ],"Clothes are made from fabric. Many fabrics are soft and flexible. Materials that stretch and then go back to their old shape are called elastic.",
+    {say:"Clothes are made from fabric. Many fabrics are soft and flexible. Materials that stretch and then go back to their old shape are called elastic. Rubber is an elastic material.",wordBank:["fabric","flexible","elastic","rigid","glass"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u3",title:"Unit 3 · Materials in my world",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 3 · Learner's Book pp. 41–60 · Workbook pp. 23–36",scoreByField:true,
-      groups:groupsOf([["Different materials","Topic 3.1 · naming materials",3],["Properties of materials","Topic 3.2 · strong, soft, flexible, rough",3],["Sorting materials","Topic 3.3 · recycle, observe, test",3],["Changing materials","Topic 3.4 · stretch, compress, twist, bend",3],["Project and Check your progress","Reusing materials · Unit 3 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Different materials","Topic 3.1 · naming materials",3],["Properties of materials","Topic 3.2 · strong, soft, flexible, rough",3],["Sorting materials","Topic 3.3 · recycle, observe, test",3],["Changing materials","Topic 3.4 · stretch, compress, twist, bend",3],["Project and Check your progress","Reusing materials · Unit 3 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U3,
       readings:[
         remember("notes-cam-s1-sc-u3",3,"Materials in my world",[
@@ -638,11 +689,26 @@
       order("o-ball","Planet / is / Earth / like / a / ball",["Planet Earth is like a ball"],"🧩"),
       order("o-star","is / This / the / star / Sun",["This star is the Sun"],"🧩"),
       flex("f-eyes","Write a sentence: why must you never look at the Sun? Use the word eyes.","It will hurt your eyes.",["eyes"],"✍️")
-    ],"Planet Earth is like a ball. This star is the Sun. Never look at the Sun. It will hurt your eyes.")
+    ],"Planet Earth is like a ball. This star is the Sun. Never look at the Sun. It will hurt your eyes."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-sun","Sun","c04-sun"),...vw("v-soil","soil","c04-soil-hands"),...vw("v-astro","astronaut","u04-astronaut")
+    ],"Sun · soil · astronaut."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-rock","rock",["rocks"]),listen("l-star","star",["stars"]),
+      match("m-words","Look and match each picture to a word.",[{img:IMG("c04-sun")},{img:IMG("u04-earth")},{img:IMG("c04-earthworm")},{img:IMG("u04-quarry")},{img:IMG("u04-telescope")}],
+        ["quarry","telescope","Sun","earthworm","Earth"],["Sun","Earth","earthworm","quarry","telescope"])
+    ],"rock · star. Sun · Earth · earthworm · quarry · telescope."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book page 67. Listen, then choose a word from the box.",[
+      gap("g-sun","One star is much closer to planet Earth. This star is the ___.","Sun"),
+      gap("g-light","The Sun gives the heat and ___ we need.","light"),
+      gap("g-eyes","Never look at the Sun. It will hurt your ___.","eyes")
+    ],"This star is the Sun. The Sun gives the heat and light we need. Never look at the Sun. It will hurt your eyes.",
+    {say:"One star is much closer to planet Earth. This star is the Sun. The Sun gives the heat and light we need. Never look at the Sun. It will hurt your eyes.",wordBank:["Sun","light","eyes","Moon","ears"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u4",title:"Unit 4 · The Earth",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 4 · Learner's Book pp. 61–87 · Workbook pp. 37–49",scoreByField:true,
-      groups:groupsOf([["Planet Earth","Topic 4.1 · land, water, astronaut",3],["Heat and light from the Sun","Topic 4.2 · the Sun is a star",4],["Rocks","Topic 4.3 · quarry, sorting rocks, hard and soft",4],["Soil","Topic 4.4 · rock, living things, earthworms",3],["Project and Check your progress","Scientists learn about planets · Unit 4 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Planet Earth","Topic 4.1 · land, water, astronaut",3],["Heat and light from the Sun","Topic 4.2 · the Sun is a star",4],["Rocks","Topic 4.3 · quarry, sorting rocks, hard and soft",4],["Soil","Topic 4.4 · rock, living things, earthworms",3],["Project and Check your progress","Scientists learn about planets · Unit 4 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U4,
       readings:[
         remember("notes-cam-s1-sc-u4",4,"The Earth",[
@@ -800,11 +866,26 @@
       order("o-eyes","use / We / to / our / eyes / see",["We use our eyes to see"],"🧩"),
       order("o-air","air / All / need / alive / animals / to / stay",["All animals need air to stay alive"],"🧩"),
       flex("f-healthy","Write a sentence: name a healthy food. Use the word healthy.","Fruit is healthy.",["healthy"],"✍️")
-    ],"We use our eyes to see. All animals need air to stay alive. Fruit is healthy.")
+    ],"We use our eyes to see. All animals need air to stay alive. Fruit is healthy."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-smell","smell","c05-smelling"),...vw("v-twins","twins","u05-twins"),...vw("v-healthy","healthy","c05-vegetables")
+    ],"smell · twins · healthy (vegetables are healthy)."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-nose","nose"),listen("l-taste","taste"),
+      match("m-words","Look and match each picture to a word.",[{img:IMG("c05-smelling")},{img:IMG("u05-twins")},{img:IMG("u05-femi-dan")},{img:IMG("c05-cake")},{img:IMG("c05-vegetables")}],
+        ["healthy","smell","unhealthy","twins","tall"],["smell","twins","tall","unhealthy","healthy"])
+    ],"nose · taste. Smelling: smell. Two girls who look the same: twins. Femi: tall. Cakes: unhealthy. Vegetables: healthy."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book page 92: Humans have five senses. Listen, then choose a word from the box.",[
+      gap("g-eyes","Sight: we use our ___ to see.","eyes"),
+      gap("g-ears","Hearing: we use our ___ to hear.","ears"),
+      gap("g-nose","Smell: we use our ___ to smell.","nose")
+    ],"Sight: eyes. Hearing: ears. Smell: nose. Touch: skin. Taste: mouth.",
+    {say:"Humans have five senses. Sight: we use our eyes to see. Hearing: we use our ears to hear. Smell: we use our nose to smell. Touch: we use our skin to touch. Taste: we use our mouth to taste.",wordBank:["eyes","ears","nose","hands","feet"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u5",title:"Unit 5 · Humans",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 5 · Learner's Book pp. 88–107 · Workbook pp. 50–63",scoreByField:true,
-      groups:groupsOf([["Our bodies","Topic 5.1 · body parts, comparing bodies",3],["Our amazing senses","Topic 5.2 · five senses",4],["Similar and different","Topic 5.3 · twins, groups",2],["Staying alive","Topic 5.4 · air, water, healthy food",3],["Project and Check your progress","Healthy salad · Unit 5 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Our bodies","Topic 5.1 · body parts, comparing bodies",3],["Our amazing senses","Topic 5.2 · five senses",4],["Similar and different","Topic 5.3 · twins, groups",2],["Staying alive","Topic 5.4 · air, water, healthy food",3],["Project and Check your progress","Healthy salad · Unit 5 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U5,
       readings:[
         remember("notes-cam-s1-sc-u5",5,"Humans",[
@@ -993,11 +1074,26 @@
       order("o-float","float / Some / in / things / water",["Some things float in water"],"🧩"),
       order("o-force","need / They / a / to / all / force / make / them / move",["They all need a force to make them move"],"🧩"),
       pic(flex("f-magnet","Write a sentence about the magnet and the paper clips. Use the word magnet.","The magnet pulls the paper clips.",["magnet"],"✍️"),IMG("u06-anita"))
-    ],"Some things float in water. They all need a force to make them move. The magnet pulls the metal paper clips.")
+    ],"Some things float in water. They all need a force to make them move. The magnet pulls the metal paper clips."),
+    // ── Bổ sung 01/12: Cambridge practice
+    sci("Cambridge practice · Vocabulary write","Look, copy and write. Then listen and write the word again.",[
+      ...vw("v-magnet","magnet","c06-magnet"),...vw("v-float","float","c06-duck"),...vw("v-push","push","u06-bulldozer")
+    ],"magnet · float (the duck floats) · push (the bulldozer uses a pushing force)."),
+    sci("Cambridge practice · Listen and match","Listen and write. Then look and match.",[
+      listen("l-pull","pull"),listen("l-sink","sink"),
+      match("m-words","Look and match each picture to a word.",[{img:IMG("c06-magnet")},{img:IMG("c06-duck")},{img:IMG("u06-run")},{img:IMG("u06-swing")},{img:IMG("u06-jump")}],
+        ["jump","magnet","swing","float","run"],["magnet","float","run","swing","jump"])
+    ],"pull · sink. Magnet · float (duck) · run · swing · jump."),
+    sci("Cambridge practice · Listen and fill in the blanks","Learner's Book pages 128 and 133. Listen, then choose a word from the box.",[
+      gap("g-float","Some things ___ in water.","float"),
+      gap("g-sink","Lots of things ___ in water.","sink"),
+      gap("g-attracted","Magnetic materials are pulled towards magnets. We say that they are ___ to magnets.","attracted")
+    ],"Some things float in water. Lots of things sink in water. Magnetic materials are attracted to magnets.",
+    {say:"Some things float in water. Lots of things sink in water. Some materials are magnetic. They are pulled towards magnets. We say that they are attracted to magnets.",wordBank:["float","sink","attracted","push","rigid"]})
   ];
   registerQuiz({...BASE,id:"cam-s1-sc-u6",title:"Unit 6 · Forces",
     subject:{...SUBJ,subtitle:"Primary Science 1 · Unit 6 · Learner's Book pp. 108–140 · Workbook pp. 64–79",scoreByField:true,
-      groups:groupsOf([["Moving things","Topic 6.1 · force, ways of moving",4],["Push and pull forces","Topic 6.2 · push, pull, slide",3],["Making things move","Topic 6.3 · bigger pushes, electricity",3],["Floating and sinking","Topic 6.4 · float, sink, air",3],["Magnets can pull","Topic 6.5 · magnetic and non-magnetic",2],["Project and Check your progress","My things that move · Unit 6 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2]]),
+      groups:groupsOf([["Moving things","Topic 6.1 · force, ways of moving",4],["Push and pull forces","Topic 6.2 · push, pull, slide",3],["Making things move","Topic 6.3 · bigger pushes, electricity",3],["Floating and sinking","Topic 6.4 · float, sink, air",3],["Magnets can pull","Topic 6.5 · magnetic and non-magnetic",2],["Project and Check your progress","My things that move · Unit 6 review",2],["Think deeper","Connect, why and how",2],["New words","Type the key words and sentences",2],["Cambridge practice","Write, listen and match",3]]),
       questions:U6,
       readings:[
         remember("notes-cam-s1-sc-u6",6,"Forces",[

@@ -45,6 +45,12 @@
   const order=(id,words,answers,icon="🔀")=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon});
   const sent=(id,label,sentence,keys,icon="✍️")=>({id,label,type:"fill",answer:[sentence,keys],flexible:true,icon});
   const GL="Learner's Book Glossary pages 242–261";
+  // ───── Cambridge practice (spec mục 9): Vocabulary Write 1st/2nd try, Listen and write (say), Look and match (match), gap-fill có wordBank.
+  // say chỉ đọc chính từ cần viết ở ô 2nd try / Listen and write (dạng nghe-viết); các ô khác không có say.
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
+  const try1=(id,word,icon)=>({id,label:`1st try — look and copy: ${word}`,type:"fill",answer:[word],icon});
+  const try2=(id,word,icon)=>({...nw(id,"2nd try — listen and write it again.",[word],icon),say:word});
+  const listen=(id,text,answers,icon="🎧")=>({id,label:"Listen and write.",type:"fill",answer:answers,say:text,icon});
 
   // ═════════ UNIT 1 · Numbers to 10 ═════════ LB tr. 10–35 · WB tr. 8–29
   // Số liệu đã đếm trên ảnh: hà mã 2; robot 4; domino câu 4 = 3/4/5 chấm; kẹo 9, khối 7; công viên: thỏ 7, bướm 5, ếch 7;
@@ -150,12 +156,34 @@
       vis(sent("s6","There are 6 counters. Is 6 odd or even? Write a sentence.","6 is even.","even"),V.ten(6,"blue"))
     ],"estimate · odd · even · pair · “7 is less than 9.” · “6 is even.” (6 counters make 3 pairs)")
   ];
+  // Cambridge practice Unit 1: số đếm trên ảnh WB tr. 24 (nhện 3, hoa 5, ô tô 6, gấu 9); câu gap-fill LB tr. 12 và 22.
+  const CP1=[
+    math("Cambridge practice · Vocabulary write",`${LBp(27)}–34. Look and copy the word. Then listen and write it again.`,[
+      vis(try1("c7","seven","7️⃣"),V.ten(7,"red")),try2("c7b","seven","🔊"),
+      vis(try1("c4","four","4️⃣"),V.ten(4,"blue")),try2("c4b","four","🔊"),
+      vis(try1("cEven","even","2️⃣"),V.ten(6,"green")),try2("cEvenb","even","🔊")
+    ],"seven · four · even (6 counters make 3 pairs)"),
+    math("Cambridge practice · Listen and write",`${LBp(27)}. Listen. Write the number or the number word.`,[
+      listen("l9","nine",["nine","9"]),
+      listen("l10","ten",["ten","10"])
+    ],"nine (9) · ten (10)"),
+    math("Cambridge practice · Look and match",`${WBp(24)}. Count each set. Match the set to the number word.`,[
+      match("mSets","Look and match. Draw a line from each set to its number word.",
+        [{img:IMG("u01-wb-set-spiders")},{img:IMG("u01-wb-set-sunflowers")},{img:IMG("u01-wb-set-cars")},{img:IMG("u01-wb-set-bears")}],
+        ["six","nine","three","five"],["three","five","six","nine"])
+    ],"3 spiders → three · 5 sunflowers → five · 6 cars → six · 9 teddy bears → nine"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(12)} and ${LBp(22)}. Choose a word from the box.`,[
+      fill("gLast","The ___ number you say tells you how many objects there are.","last","✏️"),
+      fill("gLess","Fewer means the same as ___.","less","✏️"),
+      fill("gGreater","More means the same as ___.","greater","✏️")
+    ],"The last number you say tells you how many objects there are. Fewer means the same as less. More means the same as greater.",{wordBank:["last","less","greater","first"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u1",title:"Unit 1 · Numbers to 10",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 1 · Learner's Book pp. 10–35 · Workbook pp. 8–29",
       groups:groupsOf([["Getting started","Learner's Book page 10",1],["1.1 Counting sets of objects","Learner's Book",2],["1.2 Numbers to 10","Learner's Book",1],
         ["1.3 Comparing numbers","Learner's Book",1],["1.4 Number words","Learner's Book",1],["1.5 Odd and even numbers","Learner's Book",1],["Check your progress","Learner's Book page 35",1],
-        ["Workbook 1.1–1.5","Workbook pages 9–29",5],["New question types","Ten frames · counters · number track",2],["New words","Type the words",NW1.length]]),
-      questions:[...U1,...NW1],
+        ["Workbook 1.1–1.5","Workbook pages 9–29",5],["New question types","Ten frames · counters · number track",2],["New words","Type the words",NW1.length],["Cambridge practice","Write · listen · match",CP1.length]]),
+      questions:[...U1,...NW1,...CP1],
       readings:[
         notes("notes-cam-s1-ma-u1","Remember — Unit 1","Primary Mathematics 1 · Unit 1",[
           {date:"",heading:"Learner's Book · Unit 1 · Numbers to 10",items:[
@@ -272,11 +300,33 @@
       order("hold",["can't","I","a","hold","2D","shape"],["I can't hold a 2D shape","I cannot hold a 2D shape"])
     ],"rectangle · face · edge · curved · straight · “I can't hold a 2D shape.”")
   ];
+  // Cambridge practice Unit 2: hình cắt riêng từ LB tr. 36 (cube, sphere, cylinder) và tr. 47 (circle, square, triangle); câu LB tr. 42–43.
+  const CP2=[
+    math("Cambridge practice · Vocabulary write",`${LBp(36)}–43. Look and copy the word. Then listen and write it again.`,[
+      pic(try1("cSphere","sphere","🔵"),IMG("u02-lb-m-sphere")),try2("cSphereb","sphere","🔊"),
+      pic(try1("cTri","triangle","🔺"),IMG("u02-lb-m-triangle")),try2("cTrib","triangle","🔊"),
+      try1("cFace","face","⬛"),try2("cFaceb","face","🔊")
+    ],"sphere · triangle · face (a flat surface on a 3D shape)"),
+    math("Cambridge practice · Listen and write",`${LBp(38)} and ${LBp(42)}. Listen. Write the shape word.`,[
+      listen("lRect","rectangle",["rectangle"]),
+      listen("lEdge","edge",["edge"])
+    ],"rectangle · edge"),
+    math("Cambridge practice · Look and match",`${LBp(36)} and ${LBp(47)}. Match each shape to its name.`,[
+      match("mShapes","Look and match. Draw a line from each shape to its name.",
+        [{img:IMG("u02-lb-m-circle")},{img:IMG("u02-lb-m-square")},{img:IMG("u02-lb-m-cube")},{img:IMG("u02-lb-m-cylinder")}],
+        ["cylinder","circle","cube","square"],["circle","square","cube","cylinder"])
+    ],"yellow round shape → circle · blue shape → square · pink 3D shape → cube · orange 3D shape → cylinder"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(42)}–43. Choose a word or number from the box.`,[
+      fill("gSq","Squares have ___ sides.","4","✏️"),
+      fill("gTri","Triangles have ___ sides.","3","✏️"),
+      fill("gCirc","A circle has one ___ side.","curved","✏️")
+    ],"Squares have 4 sides. Triangles have 3 sides. A circle has one curved side.",{wordBank:["4","3","curved","straight"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u2",title:"Unit 2 · Geometry",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 2 · Learner's Book pp. 36–47 · Workbook pp. 30–42",
       groups:groupsOf([["Getting started","Learner's Book page 36",1],["2.1 3D shapes","Learner's Book pages 38–41",3],["2.2 2D shapes","Learner's Book pages 42–44",2],
-        ["Check your progress","Learner's Book page 47",1],["Workbook 2.1–2.2","Workbook pages 30–41",3],["New question types","Shapes · table",1],["New words","Type the words",NW2.length]]),
-      questions:[...U2,...NW2],
+        ["Check your progress","Learner's Book page 47",1],["Workbook 2.1–2.2","Workbook pages 30–41",3],["New question types","Shapes · table",1],["New words","Type the words",NW2.length],["Cambridge practice","Write · listen · match",CP2.length]]),
+      questions:[...U2,...NW2,...CP2],
       readings:[
         notes("notes-cam-s1-ma-u2","Remember — Unit 2","Primary Mathematics 1 · Unit 2",[
           {date:"",heading:"Learner's Book · Unit 2 · Geometry",items:[
@@ -371,11 +421,33 @@
       sent("sFraction","What is a fraction? Write a sentence.","A fraction is part of a whole.","part whole")
     ],"“Two shoes make a pair.” · “One shoe is half of that pair.” · “Both parts are the same size.” · “It is cut in half.” · “A fraction is part of a whole.”")
   ];
+  // Cambridge practice Unit 3: bánh quy nguyên / cắt đôi (LB tr. 48), đôi giày (LB tr. 49); câu LB tr. 48–50.
+  const CP3=[
+    math("Cambridge practice · Vocabulary write",`${LBp(48)}–50. Look and copy the word. Then listen and write it again.`,[
+      pic(try1("cHalf","half","🌗"),IMG("u03-lb-m-cookie-cut")),try2("cHalfb","half","🔊"),
+      pic(try1("cWhole","whole","🍪"),IMG("u03-lb-m-cookie")),try2("cWholeb","whole","🔊"),
+      try1("cPart","part","🧩"),try2("cPartb","part","🔊")
+    ],"half · whole · part"),
+    math("Cambridge practice · Listen and write",`${LBp(48)}–49. Listen. Write the word.`,[
+      listen("lFraction","fraction",["fraction"]),
+      listen("lEqual","equal",["equal"])
+    ],"fraction · equal"),
+    math("Cambridge practice · Look and match",`${LBp(48)}–49. Match each picture to the words.`,[
+      match("mHalf","Look and match. Draw a line from each picture to the words.",
+        [{img:IMG("u03-lb-m-cookie")},{img:IMG("u03-lb-m-cookie-cut")},{img:IMG("u03-lb-m-shoes")}],
+        ["a pair","a whole","two halves"],["a whole","two halves","a pair"])
+    ],"the cookie → a whole · the cut cookie → two halves · two shoes → a pair"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(48)}–50. Choose a word from the box.`,[
+      fill("gWhole","A fraction is part of a ___.","whole","✏️"),
+      fill("gPair","Two shoes make a ___.","pair","✏️"),
+      fill("gSame","Each part is a half. Both parts are the ___ size.","same","✏️")
+    ],"A fraction is part of a whole. Two shoes make a pair. Both parts are the same size.",{wordBank:["whole","pair","same","different"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u3",title:"Unit 3 · Fractions",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 3 · Learner's Book pp. 48–55 · Workbook pp. 43–48",
       groups:groupsOf([["Getting started","Learner's Book page 48",1],["3.1 Fractions","Learner's Book pages 49–53",4],["Check your progress","Learner's Book pages 54–55",1],
-        ["Workbook 3.1","Workbook pages 45–48",2],["New question types","Shoes · tap to colour half",1],["New words","Type the words",NW3.length]]),
-      questions:[...U3,...NW3],
+        ["Workbook 3.1","Workbook pages 45–48",2],["New question types","Shoes · tap to colour half",1],["New words","Type the words",NW3.length],["Cambridge practice","Write · listen · match",CP3.length]]),
+      questions:[...U3,...NW3,...CP3],
       readings:[
         notes("notes-cam-s1-ma-u3","Remember — Unit 3","Primary Mathematics 1 · Unit 3",[
           {date:"",heading:"Learner's Book · Unit 3 · Fractions",items:[
@@ -481,11 +553,33 @@
       pic(sent("sOstrich","Look at the last ostrich. Write a sentence.","It is the tallest.","tallest"),IMG("u04-lb-cyp-ostriches"))
     ],"taller · longer · wider · tallest · “The bus is longer than the car.” · “It is the tallest.”")
   ];
+  // Cambridge practice Unit 4: tháp khối WE1 (vẽ bằng code), cá sấu/ếch CYP tr. 65; match: xe buýt, hươu, kẹo mút, cửa (LB tr. 61–63).
+  const CP4=[
+    math("Cambridge practice · Vocabulary write",`${LBp(57)}–65. Look and copy the word. Then listen and write it again.`,[
+      vis(try1("cTallest","tallest","🗼"),TOWERS),try2("cTallestb","tallest","🔊"),
+      pic(try1("cLongest","longest","🐊"),IMG("u04-lb-cyp-crocodiles")),try2("cLongestb","longest","🔊"),
+      pic(try1("cShortest","shortest","🐸"),IMG("u04-lb-cyp-frogs")),try2("cShortestb","shortest","🔊")
+    ],"tallest · longest · shortest"),
+    math("Cambridge practice · Listen and write",`${LBp(57)}. Listen. Write the word.`,[
+      listen("lWide","wide",["wide"]),
+      listen("lShort","short",["short"])
+    ],"wide · short"),
+    math("Cambridge practice · Look and match",`${LBp(61)}–63. Match each picture to a length word.`,[
+      match("mLength","Look and match. Draw a line from each picture to the word.",
+        [{img:IMG("u04-lb-m-bus")},{img:IMG("u04-lb-m-giraffe")},{img:IMG("u04-lb-m-lollipop")},{img:IMG("u04-lb-m-door")}],
+        ["thin","wide","long","tall"],["long","tall","thin","wide"])
+    ],"bus → long · giraffe → tall · lollipop → thin · door → wide (“This is a wide door.”)"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(57)} and ${LBp(62)}. Choose a word from the box.`,[
+      fill("gOther","Length is the measurement of something from one end to the ___.","other","✏️"),
+      fill("gLonger","The bus is ___ than the car.","longer","✏️"),
+      fill("gShorter","The car is ___ than the bus.","shorter","✏️")
+    ],"Length is the measurement of something from one end to the other. The bus is longer than the car. The car is shorter than the bus.",{wordBank:["other","longer","shorter","taller"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u4",title:"Unit 4 · Measures",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 4 · Learner's Book pp. 56–66 (Project 1) · Workbook pp. 49–55",
       groups:groupsOf([["Getting started","Learner's Book page 56",1],["4.1 Length","Learner's Book pages 57–63",3],["Check your progress","Learner's Book page 65",1],
-        ["Project 1 · Snakes","Learner's Book page 66",1],["Workbook 4.1","Workbook pages 50–53",2],["New question types","Towers · table · caterpillar",1],["New words","Type the words",NW4.length]]),
-      questions:[...U4,...NW4],
+        ["Project 1 · Snakes","Learner's Book page 66",1],["Workbook 4.1","Workbook pages 50–53",2],["New question types","Towers · table · caterpillar",1],["New words","Type the words",NW4.length],["Cambridge practice","Write · listen · match",CP4.length]]),
+      questions:[...U4,...NW4,...CP4],
       readings:[
         notes("notes-cam-s1-ma-u4","Remember — Unit 4","Primary Mathematics 1 · Unit 4",[
           {date:"",heading:"Learner's Book · Unit 4 · Measures",items:[
@@ -601,11 +695,33 @@
       vis(sent("s42","Blue counters and red counters. Write the number sentence in words, like “3 add 2 equals 5”.","4 add 2 equals 6.","4 add 2 equals 6"),V.counters([["blue",4],["red",2]],6))
     ],"add · take away · total · altogether · “3 add 2 equals 5.” · “5 take away 2 equals 3.” · “4 add 2 equals 6.”")
   ];
+  // Cambridge practice Unit 5: match số lượng: hoa 6 (LB tr. 67), khối 3 (tr. 69), hạt 7 (tr. 78), ten frame 4 (tr. 70); câu LB tr. 73, 79, 84.
+  const CP5=[
+    math("Cambridge practice · Vocabulary write",`${LBp(69)}–84. Look and copy the word. Then listen and write it again.`,[
+      vis(try1("cAdd","add","➕"),V.counters([["blue",3],["red",2]],5)),try2("cAddb","add","🔊"),
+      pic(try1("cTake","take away","➖"),IMG("u05-lb-m-beads")),try2("cTakeb","take away","🔊"),
+      try1("cBond","number bond","🔗"),try2("cBondb","number bond","🔊")
+    ],"add · take away · number bond (5 + 1 = 6 is a number bond for 6)"),
+    math("Cambridge practice · Listen and write",`${LBp(67)}–85. Listen. Write the number or the number word.`,[
+      listen("l8","eight",["eight","8"]),
+      listen("l6","six",["six","6"])
+    ],"eight (8) · six (6)"),
+    math("Cambridge practice · Look and match",`${LBp(67)}–78. Count. Match each picture to its number word.`,[
+      match("mCount","Look and match. Draw a line from each picture to its number word.",
+        [{img:IMG("u05-lb-m-flowers")},{img:IMG("u05-lb-cubes3")},{img:IMG("u05-lb-m-beads")},{img:IMG("u05-lb-tf4")}],
+        ["seven","four","six","three"],["six","three","seven","four"])
+    ],"6 flowers → six · 3 cubes → three · 7 beads → seven · 4 counters → four"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(73)}, ${LBp(79)} and ${LBp(84)}. Choose a word from the box.`,[
+      fill("gAdd","3 ___ 2 equals 5.","add","✏️"),
+      fill("gTake","5 ___ 2 equals 3.","take away","✏️"),
+      fill("gSub","___ is another way of saying take away.","subtract","✏️")
+    ],"3 add 2 equals 5. 5 take away 2 equals 3. Subtract is another way of saying take away.",{wordBank:["add","take away","subtract","equals"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u5",title:"Unit 5 · Working with numbers to 10",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 5 · Learner's Book pp. 67–86 (Project 2) · Workbook pp. 56–69",
       groups:groupsOf([["Getting started","Learner's Book pages 67–68",1],["5.1 Addition as combining","Learner's Book pages 69–77",4],["5.2 Subtraction as take away","Learner's Book pages 78–83",2],
-        ["Check your progress","Learner's Book page 85",1],["Project 2 · Compare the rows","Learner's Book page 86",1],["Workbook 5.1–5.2","Workbook pages 57–69",1],["New question types","Ten frames · counters · table",1],["New words","Type the words",NW5.length]]),
-      questions:[...U5,...NW5],
+        ["Check your progress","Learner's Book page 85",1],["Project 2 · Compare the rows","Learner's Book page 86",1],["Workbook 5.1–5.2","Workbook pages 57–69",1],["New question types","Ten frames · counters · table",1],["New words","Type the words",NW5.length],["Cambridge practice","Write · listen · match",CP5.length]]),
+      questions:[...U5,...NW5,...CP5],
       readings:[
         notes("notes-cam-s1-ma-u5","Remember — Unit 5","Primary Mathematics 1 · Unit 5",[
           {date:"",heading:"Learner's Book · Unit 5 · Working with numbers to 10",items:[
@@ -723,11 +839,33 @@
       pic(sent("sMouse","Where is the mouse? Write a sentence.","The mouse is under the table.","mouse under table"),IMG("u06-lb-cyp-room"))
     ],"above · between · next to · under · in · “I put my ball under the chair.” · “The mouse is under the table.”")
   ];
+  // Cambridge practice Unit 6: con cáo cắt riêng (LB tr. 91: in, behind, on, next to); câu LB tr. 89–90.
+  const CP6=[
+    math("Cambridge practice · Vocabulary write",`${LBp(89)}–93. Look and copy the word. Then listen and write it again.`,[
+      pic(try1("cUnder","under","⚽"),IMG("u06-lb-room")),try2("cUnderb","under","🔊"),
+      pic(try1("cAbove","above","⬆️"),IMG("u06-lb-ball")),try2("cAboveb","above","🔊"),
+      try1("cThird","third","🥉"),try2("cThirdb","third","🔊")
+    ],"under · above · third (3rd)"),
+    math("Cambridge practice · Listen and write",`${LBp(89)}–90. Listen. Write the word.`,[
+      listen("lFifth","fifth",["fifth","5th"]),
+      listen("lBetween","between",["between"])
+    ],"fifth (5th) · between"),
+    math("Cambridge practice · Look and match",`${LBp(91)}. Where is the fox? Match each picture to the position word.`,[
+      match("mFox","Look and match. Draw a line from each picture to the position word.",
+        [{img:IMG("u06-lb-m-fox-in")},{img:IMG("u06-lb-m-fox-behind")},{img:IMG("u06-lb-m-fox-on")},{img:IMG("u06-lb-m-fox-next")}],
+        ["on","next to","in","behind"],["in","behind","on","next to"])
+    ],"fox in the box → in · fox behind the box → behind · fox on the box → on · fox beside the box → next to"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(89)}–90. Choose a word from the box.`,[
+      fill("gPos","Ordinal numbers tell us the ___ of numbers or objects.","position","✏️"),
+      fill("gBall","I put my ball ___ the chair.","under","✏️"),
+      fill("gHigh","The green balloon flew the ___.","highest","✏️")
+    ],"Ordinal numbers tell us the position of numbers or objects. I put my ball under the chair. The green balloon flew the highest.",{wordBank:["position","under","highest","lowest"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u6",title:"Unit 6 · Position",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 6 · Learner's Book pp. 87–96 · Workbook pp. 70–78",
       groups:groupsOf([["Getting started","Learner's Book page 87",1],["6.1 Position","Learner's Book pages 89–94",4],["Check your progress","Learner's Book pages 95–96",1],
-        ["Workbook 6.1","Workbook pages 70–78",2],["New question types","Rows · clue table",1],["New words","Type the words",NW6.length]]),
-      questions:[...U6,...NW6],
+        ["Workbook 6.1","Workbook pages 70–78",2],["New question types","Rows · clue table",1],["New words","Type the words",NW6.length],["Cambridge practice","Write · listen · match",CP6.length]]),
+      questions:[...U6,...NW6,...CP6],
       readings:[
         notes("notes-cam-s1-ma-u6","Remember — Unit 6","Primary Mathematics 1 · Unit 6",[
           {date:"",heading:"Learner's Book · Unit 6 · Position",items:[
@@ -839,11 +977,33 @@
       pic(sent("sMore","Compare the bears. Write a sentence with the word more.","There are more orange bears than other bears.","more orange"),IMG("u07-lb-gs-bears"))
     ],"six · four · three · “When we sort we look for something that is the same.” · “We label the circle girls.” · “There are more orange bears than other bears.”")
   ];
+  // Cambridge practice Unit 7: gấu cắt riêng từ Getting started LB tr. 97 (phân loại theo màu); câu LB tr. 98–99, 102.
+  const CP7=[
+    math("Cambridge practice · Vocabulary write",`${LBp(98)}–102. Look and copy the word. Then listen and write it again.`,[
+      pic(try1("cSort","sort","🗂️"),IMG("u07-lb-sort-green")),try2("cSortb","sort","🔊"),
+      try1("cSet","set","⭕"),try2("cSetb","set","🔊"),
+      try1("cGroup","group","🧺"),try2("cGroupb","group","🔊")
+    ],"sort · set · group"),
+    math("Cambridge practice · Listen and write",`${LBp(98)} and ${LBp(102)}. Listen. Write the word.`,[
+      listen("lData","data",["data"]),
+      listen("lVenn","Venn diagram",["Venn diagram"])
+    ],"data · Venn diagram"),
+    math("Cambridge practice · Look and match",`${LBp(97)}. We can sort the bears by colour. Match each bear to its colour.`,[
+      match("mBears","Look and match. Draw a line from each bear to its colour.",
+        [{img:IMG("u07-lb-m-bear-orange")},{img:IMG("u07-lb-m-bear-green")},{img:IMG("u07-lb-m-bear-pink")},{img:IMG("u07-lb-m-bear-blue")}],
+        ["blue","pink","orange","green"],["orange","green","pink","blue"])
+    ],"orange · green · pink · blue"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(98)}, ${LBp(99)} and ${LBp(102)}. Choose a word from the box.`,[
+      fill("gSame","When we sort we look for something that is the ___.","same","✏️"),
+      fill("gData","A Venn diagram helps you to organise ___.","data","✏️"),
+      fill("gSets","We need to know about organising into ___ so that we can sort objects into which things belong together and which don't.","sets","✏️")
+    ],"When we sort we look for something that is the same. A Venn diagram helps you to organise data. We need to know about organising into sets.",{wordBank:["same","data","sets","labels"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u7",title:"Unit 7 · Statistics",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 7 · Learner's Book pp. 97–109 · Workbook pp. 79–96",
       groups:groupsOf([["Getting started","Learner's Book page 97",1],["7.1 Sets","Learner's Book pages 98–100",2],["7.2 Venn diagrams","Learner's Book pages 102–107",2],
-        ["Check your progress","Learner's Book pages 108–109",1],["Workbook 7.1–7.2","Workbook pages 81–94",2],["New question types","Pictograms · counters",1],["New words","Type the words",NW7.length]]),
-      questions:[...U7,...NW7],
+        ["Check your progress","Learner's Book pages 108–109",1],["Workbook 7.1–7.2","Workbook pages 81–94",2],["New question types","Pictograms · counters",1],["New words","Type the words",NW7.length],["Cambridge practice","Write · listen · match",CP7.length]]),
+      questions:[...U7,...NW7,...CP7],
       readings:[
         notes("notes-cam-s1-ma-u7","Remember — Unit 7","Primary Mathematics 1 · Unit 7",[
           {date:"",heading:"Learner's Book · Unit 7 · Statistics",items:[
@@ -959,11 +1119,33 @@
       pic(sent("sHalf8","Write the time on this clock in a sentence.","It is half past 8.","half past 8"),IMG("u08-lb-half8"))
     ],"two o'clock · Tuesday · Saturday · “The long hand is the minute hand.” · “There are 7 days in a week.” · “It is half past 8.”")
   ];
+  // Cambridge practice Unit 8: đồng hồ cắt riêng LB tr. 113 câu 4 (5, 1, 9, 7 o'clock); câu LB tr. 111.
+  const CP8=[
+    math("Cambridge practice · Vocabulary write",`${LBp(111)}–113. Look and copy the word. Then listen and write it again.`,[
+      pic(try1("cClock","clock","🕰️"),IMG("u08-lb-m-clock5")),try2("cClockb","clock","🔊"),
+      try1("cHour","hour","⏳"),try2("cHourb","hour","🔊"),
+      try1("cTomorrow","tomorrow","➡️"),try2("cTomorrowb","tomorrow","🔊")
+    ],"clock · hour · tomorrow"),
+    math("Cambridge practice · Listen and write",`${LBp(111)}–113. Listen. Write the word.`,[
+      listen("lWed","Wednesday",["Wednesday"]),
+      listen("lHalf","half past",["half past"])
+    ],"Wednesday · half past"),
+    math("Cambridge practice · Look and match",`${LBp(113)}. Match each clock to its o'clock time.`,[
+      match("mClocks","Look and match. Draw a line from each clock to the time.",
+        [{img:IMG("u08-lb-m-clock5")},{img:IMG("u08-lb-m-clock1")},{img:IMG("u08-lb-m-clock9")},{img:IMG("u08-lb-m-clock7")}],
+        ["9 o'clock","7 o'clock","1 o'clock","5 o'clock"],["5 o'clock","1 o'clock","9 o'clock","7 o'clock"])
+    ],"blue clock → 5 o'clock · orange clock → 1 o'clock · red clock → 9 o'clock · purple clock → 7 o'clock"),
+    math("Cambridge practice · Fill in the blanks",`${LBp(111)}. Choose a word from the box.`,[
+      fill("gMin","The long hand is the ___ hand.","minute","✏️"),
+      fill("gHour","The short hand is the ___ hand.","hour","✏️"),
+      fill("gWeek","There are 7 days in a ___.","week","✏️")
+    ],"The long hand is the minute hand. The short hand is the hour hand. There are 7 days in a week.",{wordBank:["minute","hour","week","day"]})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u8",title:"Unit 8 · Time",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 8 · Learner's Book pp. 110–117 · Workbook pp. 97–104",
       groups:groupsOf([["8.1 Clocks and days","Learner's Book pages 111–113",2],["8.1 O'clock and half past","Learner's Book pages 112–115",3],["Check your progress","Learner's Book pages 116–117",1],
-        ["Workbook 8.1","Workbook pages 97–104",3],["New question types","Days of the week",1],["New words","Type the words",NW8.length]]),
-      questions:[...U8,...NW8],
+        ["Workbook 8.1","Workbook pages 97–104",3],["New question types","Days of the week",1],["New words","Type the words",NW8.length],["Cambridge practice","Write · listen · match",CP8.length]]),
+      questions:[...U8,...NW8,...CP8],
       readings:[
         notes("notes-cam-s1-ma-u8","Remember — Unit 8","Primary Mathematics 1 · Unit 8",[
           {date:"",heading:"Learner's Book · Unit 8 · Time",items:[

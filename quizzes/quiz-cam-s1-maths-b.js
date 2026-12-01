@@ -38,7 +38,13 @@
   const NEW=p=>`Source: Learner's Book page ${p} · new question types`,NEWWB=p=>`Source: Workbook page ${p} · new question types`;
   const notes=(id,unit,lbHeading,lbItems,wbItems)=>({id,title:`Remember — Unit ${unit}`,byline:`Primary Mathematics 1 · Unit ${unit}`,mode:"notes",
     days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${lbHeading}`,items:lbItems},{date:"",heading:`Workbook · Unit ${unit}`,items:wbItems}]});
-  const ref=(id,title,byline,images,text)=>({id,title,byline,mode:"reference",images,text});
+  const ref=(id,title,byline,images,text)=>({id,title,byline,mode:"reference",images,text,say:true});   // say:true: nút 🔊 đọc to bài đọc
+  // ── "Cambridge practice" (spec mục 9, 01/12): Vocabulary Write 1st/2nd try, Listen and write, match, gap-fill có Word Bank.
+  const v1=(id,w)=>fill(id,`1st try — look and copy: ${w}`,w,"✏️");
+  const v2=(id,w)=>({...fill(id,`2nd try — listen and write it again. ${"("+w.split(" ").map(x=>[...x].map((c,i)=>i===0||!/[a-z]/i.test(c)?c:"_").join(" ")).join("   ")+")"}`,w,"🔊"),say:w});
+  const lw=(id,w,alts=[])=>({...fill(id,"Listen and write what you hear.",w,"🎧"),answer:[w,...alts],say:w});
+  const match=(id,label,left,right,answer)=>({id,label,type:"match",left,right,answer});
+  const cp=(title,text,fields,explain,extra={})=>math(`Cambridge practice · ${title}`,text,fields,explain,extra);
   // ── "New words" (spec mục 7, 27/11): bé tự gõ chữ. Gợi ý chữ cái đầu + số ô, vd "(f _ _ _ _ _ _)". Không dùng strict.
   const H=w=>"("+w.split(" ").map(x=>[...x].map((c,i)=>i===0||!/[a-z]/i.test(c)?c:"_").join(" ")).join("   ")+")";
   const word=(id,label,w,icon,alts=[])=>({...fill(id,`${label} ${H(w)}`,w,icon),answer:[w,...alts]});
@@ -152,10 +158,28 @@
       sentence("sen","Write a sentence about 20. Use the words two tens.","20 is the name for two tens.",["20 two tens","twenty two tens"])
     ],"teen numbers · digit · even · odd · counting on. “15 is greater than 13.” “20 is the name for two tens.”")
   ];
+  // Cambridge practice Unit 9: số 11–20 (ten-frame đôi), nghe-viết số, nối tranh sách ↔ chữ số, điền từ câu sách (LB 118, 127)
+  const CP9=[
+    cp("Vocabulary Write","Learner's Book pages 119–122 · Look, copy, then listen and write it again.",[
+      vis(v1("c15a","fifteen"),V.ten2(15,"red")),v2("c15b","fifteen"),
+      vis(v1("c12a","twelve"),V.ten2(12,"blue")),v2("c12b","twelve"),
+      vis(v1("c20a","twenty"),V.ten2(20,"green")),v2("c20b","twenty")
+    ],"fifteen (15) · twelve (12) · twenty (20)."),
+    cp("Listen, look and match","Learner's Book pages 125–126 and 133.",[
+      lw("l17","seventeen",["17"]),
+      lw("l19","nineteen",["19"]),
+      match("m9","Count the objects. Match each picture to its number word.",[{img:IMG("u09-balls")},{img:IMG("u09-bead-b")},{img:IMG("u09-pencils")}],["twelve","eighteen","thirteen"],["eighteen","thirteen","twelve"])
+    ],"You hear seventeen (17) and nineteen (19). Balls: 10 + 8 = eighteen. Beads: 10 + 3 = thirteen. Pencils: 2, 4, 6, 8, 10, 12 = twelve."),
+    cp("Listen and fill in the blanks","Learner's Book pages 118 and 127 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","There are ___ yellow cars than red cars.","more"),
+      fill("g2","15 is ___ than 13.","greater"),
+      fill("g3","20 is the name for two ___.","tens")
+    ],"There are more yellow cars than red cars. 15 is greater than 13. 20 is the name for two tens.",{wordBank:["more","greater","tens","fewer"],say:"There are more yellow cars than red cars. 15 is greater than 13. 20 is the name for two tens."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u9",title:"Unit 9 · Numbers to 20",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 9 · Learner's Book pp. 118–137 · Workbook pp. 105–124",
-      groups:groupsOf([["Getting started","Unit 9",1],["9.1 Counting to 20","Teen numbers, place value cards, number words",3],["9.2 Counting, comparing, ordering and estimating","Learner's Book",3],["9.3 Number patterns","Odd and even, count in twos and tens",2],["Check your progress and Project 3","Counting fish",2],["Workbook","Exercises 9.1–9.3",4],["New question types","Ten-frames to 20",2],["New words","Type the words",NW9.length]]),
-      questions:[...U9,...NW9],
+      groups:groupsOf([["Getting started","Unit 9",1],["9.1 Counting to 20","Teen numbers, place value cards, number words",3],["9.2 Counting, comparing, ordering and estimating","Learner's Book",3],["9.3 Number patterns","Odd and even, count in twos and tens",2],["Check your progress and Project 3","Counting fish",2],["Workbook","Exercises 9.1–9.3",4],["New question types","Ten-frames to 20",2],["New words","Type the words",NW9.length],["Cambridge practice","Write, listen, match and fill",CP9.length]]),
+      questions:[...U9,...NW9,...CP9],
       readings:[
         notes("notes-cam-s1-ma-u9",9,"Numbers to 20",[
           "New words: eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty; teen numbers, digit, even, odd, counting on.",
@@ -277,10 +301,28 @@
       pic(sentence("sen","Look at the sphere. Write a sentence about it. Use the word curved.","The sphere has a curved surface.",["sphere curved"]),IMG("u10-wb-dot-sphere"))
     ],"hexagon · pentagon · face · edge · rotate · rectangle. “A cube is a 3D shape with 6 faces.” “The sphere has a curved surface.”")
   ];
+  // Cambridge practice Unit 10: tên khối 3D theo ảnh sách, nghe-viết, nối hình ↔ tên, điền từ LB 140
+  const CP10=[
+    cp("Vocabulary Write","Learner's Book page 138 and Workbook page 125 · Look, copy, then listen and write it again.",[
+      pic(v1("cba","cube"),IMG("u10-gs-cube")),v2("cbb","cube"),
+      pic(v1("cya","cylinder"),IMG("u10-gs-cylinder")),v2("cyb","cylinder"),
+      pic(v1("pya","pyramid"),IMG("u10-wb-dot-pyramid")),v2("pyb","pyramid")
+    ],"cube · cylinder · pyramid."),
+    cp("Listen, look and match","Learner's Book pages 140–152 and Workbook page 125.",[
+      lw("lsph","sphere"),
+      lw("lhex","hexagon"),
+      match("m10","Look and match each shape to its name.",[{img:IMG("u10-wb-dot-sphere")},{img:IMG("u10-wb-dot-cuboid")},{img:IMG("u10-gs-cylinder")},{img:IMG("u10-face-pyramid")}],["pyramid","cylinder","sphere","cuboid"],["sphere","cuboid","cylinder","pyramid"])
+    ],"You hear sphere and hexagon. The shapes are a sphere, a cuboid, a cylinder and a pyramid."),
+    cp("Listen and fill in the blanks","Learner's Book page 140 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","A cube is a 3D shape with 6 ___.","faces"),
+      fill("g2","Each face is a ___.","square"),
+      fill("g3","Cylinders have two flat ends that are both the same size and are ___.","circles")
+    ],"A cube is a 3D shape with 6 faces. Each face is a square. Cylinders have two flat ends that are both the same size and are circles.",{wordBank:["faces","square","circles","edges"],say:"A cube is a 3D shape with 6 faces. Each face is a square. Cylinders have two flat ends that are both the same size and are circles."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u10",title:"Unit 10 · Geometry 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 10 · Learner's Book pp. 138–155 · Workbook pp. 125–143",
-      groups:groupsOf([["Getting started","Unit 10",1],["10.1 3D shapes","Faces, edges, What shape am I?",2],["10.2 2D shapes","Triangles, pentagon, hexagon, 2D or 3D",2],["Check your progress and Project 4","Which one doesn't belong?",2],["Workbook","Exercises 10.1–10.2",2],["New question types","Tables and patterns",2],["New words","Type the words",NW10.length]]),
-      questions:[...U10,...NW10],
+      groups:groupsOf([["Getting started","Unit 10",1],["10.1 3D shapes","Faces, edges, What shape am I?",2],["10.2 2D shapes","Triangles, pentagon, hexagon, 2D or 3D",2],["Check your progress and Project 4","Which one doesn't belong?",2],["Workbook","Exercises 10.1–10.2",2],["New question types","Tables and patterns",2],["New words","Type the words",NW10.length],["Cambridge practice","Write, listen, match and fill",CP10.length]]),
+      questions:[...U10,...NW10,...CP10],
       readings:[
         notes("notes-cam-s1-ma-u10",10,"Geometry (2)",[
           "New words: cube, cylinder, sphere, pyramid, cuboid, triangle, circle, hexagon, pentagon, rectangle, face, edge, rotate.",
@@ -390,10 +432,28 @@
       pic(sentence("sen","Here is ½ of a cake. Here is ½ of another cake. Do the two halves make a whole cake? Write a sentence.","No, they are halves of two different cakes.",["no different cakes","not whole cake"]),IMG("u11-cakes"))
     ],"five · eight · ten · eighteen · fourteen. “Half of 10 is 5.” “No, they are halves of two different cakes.”")
   ];
+  // Cambridge practice Unit 11: half, whole, equal; nghe-viết; nối "Half of …" (LB 158, 162) ↔ chữ số; điền từ LB 158–159
+  const CP11=[
+    cp("Vocabulary Write","Learner's Book pages 159, 161 and Workbook page 147 · Look, copy, then listen and write it again.",[
+      pic(v1("hfa","half"),IMG("u11-cakes")),v2("hfb","half"),
+      pic(v1("wha","whole"),IMG("u11-wb-wholes")),v2("whb","whole"),
+      pic(v1("eqa","equal"),IMG("u11-eggs")),v2("eqb","equal")
+    ],"half · whole · equal."),
+    cp("Listen and match","Learner's Book pages 158 and 162.",[
+      lw("l14","fourteen",["14"]),
+      lw("lhalve","halve"),
+      match("m11","Use counters to find half of these numbers. Match each one to its answer.",[{label:"Half of 10"},{label:"Half of 8"},{label:"Half of 18"},{label:"Half of 4"}],["nine","two","five","four"],["five","four","nine","two"])
+    ],"You hear fourteen (14) and halve. Half of 10 is five. Half of 8 is four. Half of 18 is nine. Half of 4 is two."),
+    cp("Listen and fill in the blanks","Learner's Book pages 158–159 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","When you cut something into two parts and both are the same ___, each one is a half.","size"),
+      fill("g2","You can also ___ numbers.","halve"),
+      fill("g3","Half of 10 is ___.","5")
+    ],"When you cut something into two parts and both are the same size, each one is a half. You can also halve numbers. Half of 10 is 5.",{wordBank:["size","halve","5","whole"],say:"When you cut something into two parts and both are the same size, each one is a half. You can also halve numbers. Half of 10 is 5."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u11",title:"Unit 11 · Fractions 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 11 · Learner's Book pp. 156–165 · Workbook pp. 144–155",
-      groups:groupsOf([["Getting started","Unit 11",1],["11.1 Halves","Objects, sets, numbers",3],["Check your progress and Project 5","Fair fruit",2],["Workbook","Exercise 11.1",3],["New question types","Halves on ten-frames",1],["New words","Type the words",NW11.length]]),
-      questions:[...U11,...NW11],
+      groups:groupsOf([["Getting started","Unit 11",1],["11.1 Halves","Objects, sets, numbers",3],["Check your progress and Project 5","Fair fruit",2],["Workbook","Exercise 11.1",3],["New question types","Halves on ten-frames",1],["New words","Type the words",NW11.length],["Cambridge practice","Write, listen, match and fill",CP11.length]]),
+      questions:[...U11,...NW11,...CP11],
       readings:[
         notes("notes-cam-s1-ma-u11",11,"Fractions (2)",[
           "New words: half, halve, whole, equal, fraction, part.",
@@ -500,10 +560,28 @@
       sentence("sen","Write a sentence about the elephant and the snake. Use the word heavier.","The elephant is heavier than the snake.",["elephant heavier snake"])
     ],"elephant · ruler. “The shoe is heavier than the cube.” “The elephant is heavier than the snake.”")
   ];
+  // Cambridge practice Unit 12: heavy, ruler, thermometer; nghe-viết; nối dụng cụ đo ↔ tên; điền từ LB 167
+  const CP12=[
+    cp("Vocabulary Write","Learner's Book pages 166 and 174 · Look, copy, then listen and write it again.",[
+      pic(v1("hva","heavy"),IMG("u12-gs-animals")),v2("hvb","heavy"),
+      pic(v1("rua","ruler"),IMG("u12-rulers")),v2("rub","ruler"),
+      pic(v1("tha","thermometer"),IMG("u12-thermometers")),v2("thb","thermometer")
+    ],"heavy (an elephant is heavy) · ruler · thermometer."),
+    cp("Listen, look and match","Learner's Book pages 167–177.",[
+      lw("lcap","capacity"),
+      lw("llight","light"),
+      match("m12","Look and match each picture to the instrument we use to measure.",[{img:IMG("u12-rulers")},{img:IMG("u12-thermometers")},{img:IMG("u12-balance-cubes")}],["balance scales","ruler","thermometer"],["ruler","thermometer","balance scales"])
+    ],"You hear capacity and light. Length: ruler. Temperature: thermometer. Mass: balance scales."),
+    cp("Listen and fill in the blanks","Learner's Book page 167 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","Mass looks at how ___ something is.","heavy"),
+      fill("g2","Capacity looks at how much something can ___.","hold"),
+      fill("g3","Temperature looks at how hot or ___ something is.","cold")
+    ],"Mass looks at how heavy something is. Capacity looks at how much something can hold. Temperature looks at how hot or cold something is.",{wordBank:["heavy","hold","cold","long"],say:"Mass looks at how heavy something is. Capacity looks at how much something can hold. Temperature looks at how hot or cold something is."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u12",title:"Unit 12 · Measures 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 12 · Learner's Book pp. 166–177 · Workbook pp. 156–169",
-      groups:groupsOf([["Getting started","Unit 12",1],["12.1 Mass and capacity","Heavier, lighter, balance",2],["12.2 How do we measure?","Ruler, thermometer, measuring jug",1],["Check your progress","Unit 12",1],["Workbook","Exercises 12.1–12.2",2],["New question types","Cubes on the balance",1],["New words","Type the words",NW12.length]]),
-      questions:[...U12,...NW12],
+      groups:groupsOf([["Getting started","Unit 12",1],["12.1 Mass and capacity","Heavier, lighter, balance",2],["12.2 How do we measure?","Ruler, thermometer, measuring jug",1],["Check your progress","Unit 12",1],["Workbook","Exercises 12.1–12.2",2],["New question types","Cubes on the balance",1],["New words","Type the words",NW12.length],["Cambridge practice","Write, listen, match and fill",CP12.length]]),
+      questions:[...U12,...NW12,...CP12],
       readings:[
         notes("notes-cam-s1-ma-u12",12,"Measures (2)",[
           "New words: heavy, light, capacity, mass, full, empty, thermometer, temperature, balance scales, ruler.",
@@ -616,10 +694,28 @@
       sentence("sen","There were 16 cookies on a plate. 9 were eaten. Write a sentence: how many cookies were left?","There were 7 cookies left.",["7 cookies left","seven cookies left"])
     ],"coin · banknote · price · value · method. “7 and 3 are complements to 10.” 16 − 9 = 7: “There were 7 cookies left.”")
   ];
+  // Cambridge practice Unit 13: seventeen, coin, number line; nghe-viết; nối number line của sách ↔ đáp số; điền từ LB 182–186
+  const CP13=[
+    cp("Vocabulary Write","Learner's Book pages 181–198 · Look, copy, then listen and write it again.",[
+      vis(v1("s17a","seventeen"),V.ten2(17,"red")),v2("s17b","seventeen"),
+      pic(v1("coa","coin"),IMG("u13-coins")),v2("cob","coin"),
+      pic(v1("nla","number line"),IMG("u13-tomas")),v2("nlb","number line")
+    ],"seventeen (17) · coin · number line."),
+    cp("Listen, look and match","Learner's Book pages 181–192 and 201.",[
+      lw("l11","eleven",["11"]),
+      lw("lsub","subtract"),
+      match("m13","Look at each number line. Match it to the answer.",[{img:IMG("u13-erin-add")},{img:IMG("u13-tomas")},{img:IMG("u13-sammy")},{label:"6 + 9"}],["seventeen","fifteen","nineteen","eleven"],["nineteen","seventeen","eleven","fifteen"])
+    ],"You hear eleven (11) and subtract. Erin: 14 + 5 = nineteen. Tomas: 8 + 9 = seventeen. Sammy: 17 − 6 = eleven. 6 + 9 = fifteen."),
+    cp("Listen and fill in the blanks","Learner's Book pages 182–186 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","7 and 3 are ___ to 10.","complements"),
+      fill("g2","Drawing one ___ is quicker than drawing 7 jumps!","jump"),
+      fill("g3","Number facts on each side of the equals sign have the same ___.","value")
+    ],"7 and 3 are complements to 10. Drawing one jump is quicker than drawing 7 jumps! Number facts on each side of the equals sign have the same value.",{wordBank:["complements","jump","value","price"],say:"7 and 3 are complements to 10. Drawing one jump is quicker than drawing 7 jumps! Number facts on each side of the equals sign have the same value."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u13",title:"Unit 13 · Working with numbers to 20",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 13 · Learner's Book pp. 178–202 · Workbook pp. 170–188",
-      groups:groupsOf([["Getting started","Unit 13",1],["13.1 Addition by counting on","Number line, complements to 10",1],["13.2 Subtraction by counting back","Decompose, difference",1],["13.3 Using the number line","Word problems",1],["13.4 Money","Coins and value",1],["Check your progress","Unit 13",1],["Workbook","Exercises 13.1–13.4",2],["New question types","Doubles, ten-frames, coin patterns",2],["New words","Type the words",NW13.length]]),
-      questions:[...U13,...NW13],
+      groups:groupsOf([["Getting started","Unit 13",1],["13.1 Addition by counting on","Number line, complements to 10",1],["13.2 Subtraction by counting back","Decompose, difference",1],["13.3 Using the number line","Word problems",1],["13.4 Money","Coins and value",1],["Check your progress","Unit 13",1],["Workbook","Exercises 13.1–13.4",2],["New question types","Doubles, ten-frames, coin patterns",2],["New words","Type the words",NW13.length],["Cambridge practice","Write, listen, match and fill",CP13.length]]),
+      questions:[...U13,...NW13,...CP13],
       readings:[
         notes("notes-cam-s1-ma-u13",13,"Working with numbers to 20",[
           "New words: add, subtract, double, total, coin, banknote, price, value, method.",
@@ -742,10 +838,28 @@
       pic(sentence("sen","Look at the sock pictogram. Write a sentence about the white socks. Use the word most.","White was the most popular colour of socks.",["white most"]),IMG("u14-cyp-socks"))
     ],"blue · yellow · six. “There are more chickens than ducks.” “White was the most popular colour of socks.”")
   ];
+  // Cambridge practice Unit 14: pictogram, block graph, Venn diagram; nghe-viết; nối biểu đồ ↔ tên; điền từ LB 205, 213
+  const CP14=[
+    cp("Vocabulary Write","Learner's Book pages 209–216 · Look, copy, then listen and write it again.",[
+      pic(v1("pga","pictogram"),IMG("u14-sports")),v2("pgb","pictogram"),
+      pic(v1("bga","block graph"),IMG("u14-zoo-block")),v2("bgb","block graph"),
+      pic(v1("vda","Venn diagram"),IMG("u14-venn-shapes")),v2("vdb","Venn diagram")
+    ],"pictogram · block graph · Venn diagram."),
+    cp("Listen, look and match","Learner's Book pages 205–216.",[
+      lw("ltitle","title"),
+      lw("ldata","data"),
+      match("m14","Look and match each picture to its name.",[{img:IMG("u14-zoo-block")},{img:IMG("u14-venn-shapes")},{img:IMG("u14-sports")}],["pictogram","block graph","Venn diagram"],["block graph","Venn diagram","pictogram"])
+    ],"You hear title and data. Blocks: block graph. Circle for sorting: Venn diagram. Pictures in rows: pictogram."),
+    cp("Listen and fill in the blanks","Learner's Book pages 205 and 213 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","A pictogram is a chart that uses ___ to show data.","pictures"),
+      fill("g2","A pictogram must have a ___ to show what each picture means.","title"),
+      fill("g3","A block graph uses 1 ___ for each object or answer.","block")
+    ],"A pictogram is a chart that uses pictures to show data. A pictogram must have a title to show what each picture means. A block graph uses 1 block for each object or answer.",{wordBank:["pictures","title","block","list"],say:"A pictogram is a chart that uses pictures to show data. A pictogram must have a title to show what each picture means. A block graph uses 1 block for each object or answer."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u14",title:"Unit 14 · Statistics 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 14 · Learner's Book pp. 203–220 · Workbook pp. 189–207",
-      groups:groupsOf([["Getting started","Unit 14",1],["14.1 Venn diagrams, Carroll diagrams and pictograms","Learner's Book",2],["14.2 Lists, tables and block graphs","Learner's Book",2],["Check your progress","Unit 14",1],["Workbook","Exercises 14.1–14.2",2],["New question types","Pictograms",2],["New words","Type the words",NW14.length]]),
-      questions:[...U14,...NW14],
+      groups:groupsOf([["Getting started","Unit 14",1],["14.1 Venn diagrams, Carroll diagrams and pictograms","Learner's Book",2],["14.2 Lists, tables and block graphs","Learner's Book",2],["Check your progress","Unit 14",1],["Workbook","Exercises 14.1–14.2",2],["New question types","Pictograms",2],["New words","Type the words",NW14.length],["Cambridge practice","Write, listen, match and fill",CP14.length]]),
+      questions:[...U14,...NW14,...CP14],
       readings:[
         notes("notes-cam-s1-ma-u14",14,"Statistics (2)",[
           "New words: pictogram, block graph, title, table, list, Carroll diagram, label, sort.",
@@ -859,10 +973,28 @@
       sentence("sen","Today is Friday. Write a sentence about tomorrow.","Tomorrow will be Saturday.",["tomorrow Saturday"])
     ],"month · week · year · yesterday · tomorrow · Tuesday · May. “The next month will be May.” “Tomorrow will be Saturday.”")
   ];
+  // Cambridge practice Unit 15: o'clock, half past, month; nghe-viết ngày/tháng; nối đồng hồ sách ↔ giờ; điền từ LB 223, WB 209
+  const CP15=[
+    cp("Vocabulary Write","Learner's Book pages 223–225 · Look, copy, then listen and write it again.",[
+      pic(v1("oca","o'clock"),IMG("u15-clock-a")),{...v2("ocb","o'clock"),answer:["o'clock","oclock","o clock"]},
+      pic(v1("hpa","half past"),IMG("u15-onehand-a")),v2("hpb","half past"),
+      pic(v1("moa","month"),IMG("u15-months-wheel")),v2("mob","month")
+    ],"o'clock · half past · month."),
+    cp("Listen, look and match","Learner's Book pages 223–224.",[
+      lw("lwed","Wednesday"),
+      lw("lfeb","February"),
+      match("m15","Look at each clock. Match it to the time.",[{img:IMG("u15-clock-a")},{img:IMG("u15-clock-b")},{img:IMG("u15-onehand-b")},{img:IMG("u15-onehand-c")}],["half past 7","8 o'clock","12 o'clock","half past 10"],["12 o'clock","half past 10","8 o'clock","half past 7"])
+    ],"You hear Wednesday and February. The clocks show 12 o'clock, half past 10, 8 o'clock (one hand on 8) and half past 7 (one hand between 7 and 8)."),
+    cp("Listen and fill in the blanks","Learner's Book page 223 and Workbook page 209 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","Many years ago, clocks only had one ___.","hand"),
+      fill("g2","The days of the week and the months of the year always come in the same ___, just like numbers.","order"),
+      fill("g3","When there is only one hand, it is an ___ hand.","hour")
+    ],"Many years ago, clocks only had one hand. The days of the week and the months of the year always come in the same order, just like numbers. When there is only one hand, it is an hour hand.",{wordBank:["hand","order","hour","minute"],say:"Many years ago, clocks only had one hand. The days of the week and the months of the year always come in the same order, just like numbers. When there is only one hand, it is an hour hand."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u15",title:"Unit 15 · Time 2",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 15 · Learner's Book pp. 221–229 · Workbook pp. 208–215",
-      groups:groupsOf([["Getting started","Unit 15",1],["15.1 Time","Clocks, days of the week, months of the year",3],["Check your progress","Unit 15",1],["Workbook","Exercise 15.1",2],["New question types","Days and months in order",1],["New words","Type the words",NW15.length]]),
-      questions:[...U15,...NW15],
+      groups:groupsOf([["Getting started","Unit 15",1],["15.1 Time","Clocks, days of the week, months of the year",3],["Check your progress","Unit 15",1],["Workbook","Exercise 15.1",2],["New question types","Days and months in order",1],["New words","Type the words",NW15.length],["Cambridge practice","Write, listen, match and fill",CP15.length]]),
+      questions:[...U15,...NW15,...CP15],
       readings:[
         notes("notes-cam-s1-ma-u15",15,"Time (2)",[
           "New words: o'clock, half past, hour, minute, clock, hands, week, month, year, yesterday, tomorrow.",
@@ -964,10 +1096,28 @@
       pic(sentence("sen","Where is the bird? Write a sentence.","The bird is between the flower and the house.",["bird between flower house"]),IMG("u16-wb-house"))
     ],"sequence · pattern · position · ordinal · sixth. “1, 2, 3, 4, 5 is a sequence of numbers.” “The bird is between the flower and the house.”")
   ];
+  // Cambridge practice Unit 16: above, between, pattern; nghe-viết; nối tranh + câu sách ↔ từ vị trí; điền từ LB 232
+  const CP16=[
+    cp("Vocabulary Write","Learner's Book pages 233, 236 and Workbook page 216 · Look, copy, then listen and write it again.",[
+      pic(v1("aba","above"),IMG("u16-q5-squares")),v2("abb","above"),
+      pic(v1("bea","between"),IMG("u16-wb-house")),v2("beb","between"),
+      pic(v1("paa","pattern"),IMG("u16-pattern")),v2("pab","pattern")
+    ],"above · between · pattern."),
+    cp("Listen, look and match","Learner's Book pages 232–237 and Workbook page 216.",[
+      lw("lseq","sequence"),
+      lw("lright","right"),
+      match("m16","Look at the picture and read. Match each sentence to the missing word.",[{img:IMG("u16-wb-house"),label:"The bird is ___ the flower and the house."},{img:IMG("u16-q5-squares"),label:"The green square is ___ the red square."},{img:IMG("u16-q5-squares"),label:"The blue square is ___ the yellow square."},{img:IMG("u16-shapes-grid"),label:"The red rectangle is ___ the yellow circle."}],["above","next to","between","below"],["between","below","above","next to"])
+    ],"You hear sequence and right. The bird is between the flower and the house. The green square is below the red square. The blue square is above the yellow square. The red rectangle is next to the yellow circle."),
+    cp("Listen and fill in the blanks","Learner's Book page 232 · Listen. Tap a word in the box to fill the next blank.",[
+      fill("g1","A sequence is a list of objects or numbers that are in a special ___.","order"),
+      fill("g2","A sequence has a ___.","rule"),
+      fill("g3","Patterns are ___.","everywhere")
+    ],"A sequence is a list of objects or numbers that are in a special order. A sequence has a rule. Patterns are everywhere.",{wordBank:["order","rule","everywhere","left"],say:"A sequence is a list of objects or numbers that are in a special order. A sequence has a rule. Patterns are everywhere."})
+  ];
   registerQuiz({...BASE,id:"cam-s1-ma-u16",title:"Unit 16 · Position, direction and patterns",
     subject:{...SUBJECT,subtitle:"Primary Mathematics 1 · Unit 16 · Learner's Book pp. 230–241 · Workbook pp. 216–227",
-      groups:groupsOf([["Getting started","Unit 16",1],["16.1 Position, direction and patterns","Learner's Book",4],["Project 6","Finding drawers",1],["Workbook","Exercise 16.1",2],["New question types","Patterns and rules",1],["New words","Type the words",NW16.length]]),
-      questions:[...U16,...NW16],
+      groups:groupsOf([["Getting started","Unit 16",1],["16.1 Position, direction and patterns","Learner's Book",4],["Project 6","Finding drawers",1],["Workbook","Exercise 16.1",2],["New question types","Patterns and rules",1],["New words","Type the words",NW16.length],["Cambridge practice","Write, listen, match and fill",CP16.length]]),
+      questions:[...U16,...NW16,...CP16],
       readings:[
         notes("notes-cam-s1-ma-u16",16,"Position, direction and patterns",[
           "New words: above, below, between, next to, left, right, sequence, pattern, position, ordinal.",

@@ -36,6 +36,11 @@
   const fillA=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,icon});
   const flex=(id,label,answers,icon)=>({id,label,type:"fill",answer:answers,flexible:true,icon});
   const order=(id,parts,answers,icon)=>({id,label:`Put the words in order: ${parts.join(" / ")}`,type:"fill",answer:answers,icon});
+  // "Cambridge practice" (spec mục 9): Vocabulary Write 1st/2nd try, nghe-viết (say), nối hình ↔ chữ, điền từ có Word Bank.
+  const copy1=(id,w,img,answers=[w])=>pic({id,label:`1st try — look and copy: ${w}`,type:"fill",answer:answers,icon:"✏️"},img);
+  const try2=(id,answers)=>({id,label:`2nd try — write it again ${hint(answers[0])}`,type:"fill",answer:answers,say:answers[0],icon:"🔊"});
+  const listen=(id,answers)=>({id,label:`Listen and write. ${hint(answers[0])}`,type:"fill",answer:answers,say:answers[0],icon:"🎧"});
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
 
   // Chung cho cả 7 unit
   const LB=p=>`Learner's Book page ${p}`,WB=p=>`Workbook page ${p}`;
@@ -167,11 +172,32 @@
       order("nw-ord",["favourite","the","is","Blue","colour"],["Blue is the favourite colour","Blue is the favorite colour","Blue is the favourite color","Blue is the favorite color"],"🔵"),
       pic(flex("nw-s1","Look at the pictogram. Write a sentence about the black cars.",["There are 8 black cars.","8 black","eight black"],"✍️"),IMG("u09-cars")),
       pic(flex("nw-s2","What is the most popular drink in Class 2? Write a sentence.",["Milk is the most popular drink.","milk popular","milk most"],"✍️"),IMG("u09-cyp-drinks"))
-    ],"twenty-nine · fourteen · 20 · Blue is the favourite colour. · There are 8 black cars. · Milk is the most popular drink.")
+    ],"twenty-nine · fourteen · 20 · Blue is the favourite colour. · There are 8 black cars. · Milk is the most popular drink."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 130–144. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","pictogram",IMG("u09-sunshine"),["pictogram"]),
+      try2("cp-t1",["pictogram"]),
+      copy1("cp-c2","block graph",IMG("u09-travel"),["block graph"]),
+      try2("cp-t2",["block graph"]),
+      copy1("cp-c3","Venn diagram",IMG("u09-cyp-venn"),["Venn diagram"]),
+      try2("cp-t3",["Venn diagram"])
+    ],"Words: pictogram · block graph · Venn diagram."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["data"]),
+      listen("cp-l2",["tally"])
+    ],"You heard: data · tally."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u09-sunshine")},{img:IMG("u09-travel")},{img:IMG("u09-venn-odd-40")},{img:IMG("u09-wb-fruit-table")}],["table", "Venn diagram", "pictogram", "block graph"],["pictogram", "block graph", "Venn diagram", "table"])
+    ],"picture 1: pictogram · picture 2: block graph · picture 3: Venn diagram · picture 4: table."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 130–144. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","Lists and tables let you read or count ___ easily.",["data"],"📝"),
+      fillA("cp-g2","A Venn diagram uses ___ to sort data into groups.",["rules"],"📝"),
+      fillA("cp-g3","A block graph uses blocks or coloured ___ to show information.",["squares"],"📝")
+    ],"Lists and tables let you read or count data easily. A Venn diagram uses rules to sort data into groups. A block graph uses blocks or coloured squares to show information.",{say:"Lists and tables let you read or count data easily. A Venn diagram uses rules to sort data into groups. A block graph uses blocks or coloured squares to show information.",wordBank:["data", "rules", "squares", "circles"]})
   ];
   reg(9,"Statistics 2","Primary Mathematics 2 · Unit 9 · Learner's Book pp. 128–145 · Workbook pp. 135–151",
     [["Getting started","Sorting shapes",1],["9.1 Venn diagrams","Learner's Book",3],["9.2 Pictograms and block graphs","Learner's Book",4],["Check your progress","Learner's Book pages 144–145",2],
-     ["9.1 Venn diagrams","Workbook",6],["9.2 Pictograms and block graphs","Workbook",3],["New question types","Pictograms, block graphs, tables",4],["New words","Venn diagram, pictogram, block graph, tally",2]],
+     ["9.1 Venn diagrams","Workbook",6],["9.2 Pictograms and block graphs","Workbook",3],["New question types","Pictograms, block graphs, tables",4],["New words","Venn diagram, pictogram, block graph, tally",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U9,[
       remember(9,"Statistics 2",[
         "Venn diagram: A Venn diagram uses rules to sort data into groups.",
@@ -189,7 +215,7 @@
         "Example: Can roll / Does not have wheels: the ball can roll but has no wheels, so it goes in the middle.",
         "Tip: How many more? Find the difference: 7 − 4 = 3."
       ]),
-      {id:"u9-venn",title:"Unit 9 · Statistics 2",byline:"Learner's Book pages 129–130",mode:"reference",images:[IMG("u09-bakery"),IMG("u09-we1-shapes")],
+      {id:"u9-venn",title:"Unit 9 · Statistics 2",byline:"Learner's Book pages 129–130",mode:"reference",say:true,images:[IMG("u09-bakery"),IMG("u09-we1-shapes")],
        text:"This unit will show you different ways to sort and show data so that you can choose the best way when you have collected information.\nYou will look again at Venn diagrams, lists and tables, pictograms and block graphs.\nHow many cakes did I sell today? What do I need to bake tomorrow? What is the most popular cake?\n\n9.1 Venn diagrams, lists and tables\nLists and tables let you read or count data easily. A Venn diagram uses rules to sort data into groups.\nWorked example 1: Sort these shapes into the 2 circles. Use the rule on the label. Use the letters next to each shape."}
     ]);
 
@@ -315,12 +341,33 @@
       fillA("nw-99","Write the number: ninety-nine.",["99"],"🔢"),
       order("nw-ord",["are","Addition and subtraction","connected","closely"],["Addition and subtraction are closely connected"],"🔗"),
       flex("nw-s1","Write a sentence: what is the inverse of addition?",["Subtraction is the inverse of addition.","subtraction inverse","subtract inverse"],"✍️")
-    ],"forty-five · sixty-seven · 99 · Addition and subtraction are closely connected. · Subtraction is the inverse of addition.")
+    ],"forty-five · sixty-seven · 99 · Addition and subtraction are closely connected. · Subtraction is the inverse of addition."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 148–168. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","fact family",IMG("u10-fact-houses"),["fact family"]),
+      try2("cp-t1",["fact family"]),
+      copy1("cp-c2","place value grid",IMG("u10-place-value"),["place value grid"]),
+      try2("cp-t2",["place value grid"]),
+      copy1("cp-c3","counting stick",IMG("u10-counting-stick"),["counting stick"]),
+      try2("cp-t3",["counting stick"])
+    ],"Words: fact family · place value grid · counting stick."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["product"]),
+      listen("cp-l2",["quotient"])
+    ],"You heard: product · quotient."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u10-place-value")},{img:IMG("u10-fact-houses")},{img:IMG("u10-counting-stick")},{img:IMG("u10-project-grids1")}],["counting stick", "100 square", "place value grid", "fact family"],["place value grid", "fact family", "counting stick", "100 square"])
+    ],"picture 1: place value grid · picture 2: fact family · picture 3: counting stick · picture 4: 100 square."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 148–168. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","Multiplication tables are lists of ___ about one number.",["facts"],"📝"),
+      fillA("cp-g2","Division is all about equal ___, just like multiplication.",["groups"],"📝"),
+      fillA("cp-g3","Addition and subtraction are closely ___.",["connected"],"📝")
+    ],"Multiplication tables are lists of facts about one number. Division is all about equal groups, just like multiplication. Addition and subtraction are closely connected.",{say:"Multiplication tables are lists of facts about one number. Division is all about equal groups, just like multiplication. Addition and subtraction are closely connected.",wordBank:["facts", "groups", "connected", "product"]})
   ];
   reg(10,"Calculating","Primary Mathematics 2 · Unit 10 · Learner's Book pp. 146–169 (Project 5) · Workbook pp. 152–174",
     [["Getting started","Calculating",1],["10.1 Adding and subtracting","Learner's Book",4],["10.2 Addition and subtraction","Learner's Book",3],["10.3 Multiplication","Learner's Book",2],
      ["10.4 Division","Learner's Book",2],["Check your progress","Learner's Book page 167",1],["Project 5","100 square",1],
-     ["Workbook 10.1–10.4","Focus · Practice · Challenge",5],["New question types","Tables, ten-frames, counters",4],["New words","Glossary words, number words, sentences",2]],
+     ["Workbook 10.1–10.4","Focus · Practice · Challenge",5],["New question types","Tables, ten-frames, counters",4],["New words","Glossary words, number words, sentences",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U10,[
       remember(10,"Calculating",[
         "swap: exchange one thing for another. For example, when you swap the digits in 37, it becomes 73.",
@@ -341,15 +388,15 @@
         "Example: Fact family for 7 = 4 + 3: 4 + 3 = 7, 7 = 4 + 3, 3 + 4 = 7, 7 = 3 + 4, 7 − 4 = 3, 3 = 7 − 4, 7 − 3 = 4, 4 = 7 − 3.",
         "Tip: When a product and a quotient have the same value, the facts are equivalent in value (6 × 1 = 12 ÷ 2)."
       ]),
-      {id:"u10-intro",title:"Unit 10 · Calculating",byline:"Learner's Book page 147",mode:"reference",images:[IMG("u10-intro")],
+      {id:"u10-intro",title:"Unit 10 · Calculating",byline:"Learner's Book page 147",mode:"reference",say:true,images:[IMG("u10-intro")],
        text:"We add, subtract, multiply and divide to solve all sorts of everyday problems.\nWhen there is an event in the school hall, you can help by getting the correct number of chairs and arranging them in groups or rows for the event.\n21 + 24 = 45. That's 9 towers of 5: 45 ÷ 5 = 9. Should we have some spare chairs? Another tower of 5? Do we put them in rows of 5 or 10? We could put two tables together and have 10 chairs around each table."},
-      {id:"u10-we1",title:"Worked example 1 · 67 − 32",byline:"Learner's Book page 149",mode:"reference",images:[IMG("u10-we1")],
+      {id:"u10-we1",title:"Worked example 1 · 67 − 32",byline:"Learner's Book page 149",mode:"reference",say:true,images:[IMG("u10-we1")],
        text:"67 − 32\nCross out 1, 2, 3 of the tens beans. Cross out 1, 2 of the ones beans. I have crossed out 32. I can count what I have not crossed out to find the answer.\n67 − 32 = 60 − 30 + 7 − 2 = 30 + 5 = 35. I split each number into tens and ones.\nI like to write the calculation out like the place value grid. I subtracted the ones then the tens."},
-      {id:"u10-ff",title:"10.2 Connecting addition and subtraction",byline:"Learner's Book pages 154–157",mode:"reference",images:[IMG("u10-part-whole"),IMG("u10-fact-houses")],
+      {id:"u10-ff",title:"10.2 Connecting addition and subtraction",byline:"Learner's Book pages 154–157",mode:"reference",say:true,images:[IMG("u10-part-whole"),IMG("u10-fact-houses")],
        text:"Addition and subtraction are closely connected. You can use the inverse calculation to help you estimate the solution, check the calculation, find a missing digit or number and much more."},
-      {id:"u10-p5",title:"Project 5 · 100 square",byline:"Learner's Book pages 168–169",mode:"reference",images:[IMG("u10-project-grids1"),IMG("u10-project-grids2")],
+      {id:"u10-p5",title:"Project 5 · 100 square",byline:"Learner's Book pages 168–169",mode:"reference",say:true,images:[IMG("u10-project-grids1"),IMG("u10-project-grids2")],
        text:"Here are pictures of parts of a 100 square. Fill in the empty squares in each of these with the correct numbers.\nNow we are looking at some diagonal lines of numbers taken from a 100 square. What does the question mark represent in each of these diagonal lines?\nThis next grid has something special! Look at the number in the top right-hand corner and compare it to the number in the bottom left-hand corner. What do you notice?"},
-      {id:"u10-wbwe1",title:"Worked example 1 · Find the difference",byline:"Workbook page 154",mode:"reference",images:[IMG("u10-wb-we1")],
+      {id:"u10-wbwe1",title:"Worked example 1 · Find the difference",byline:"Workbook page 154",mode:"reference",say:true,images:[IMG("u10-wb-we1")],
        text:"Find the difference between 26 and 38. Show both numbers on a 100 square or number line.\nCount on from 26 to 38. I counted on ten to 36. Then I counted on in ones to 37 then 38. That's 12. The difference between 26 and 38 is 12.\nAnswer: 38 − 26 = 12"}
     ]);
 
@@ -453,11 +500,32 @@
       pic(word("nw-centre","The dot in the middle of the 3rd circle shows the middle point of the shape. It is the ___.",["centre","center"],"🎯"),IMG("u11-cyp-dots")),
       order("nw-ord",["have","circles","a centre","All"],["All circles have a centre","All circles have a center"],"⭕"),
       flex("nw-s1","Write a sentence: what is a right angle?",["A right angle is a quarter turn.","right angle quarter","right angle quarter turn"],"✍️")
-    ],"circle · centre (center) · All circles have a centre. · A right angle is a quarter turn.")
+    ],"circle · centre (center) · All circles have a centre. · A right angle is a quarter turn."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 171–181. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","clockwise",IMG("u11-clock"),["clockwise"]),
+      try2("cp-t1",["clockwise"]),
+      copy1("cp-c2","circle",IMG("u11-wb-centre"),["circle"]),
+      try2("cp-t2",["circle"]),
+      copy1("cp-c3","centre",IMG("u11-cyp-dots"),["centre", "center"]),
+      try2("cp-t3",["centre", "center"])
+    ],"Words: clockwise · circle · centre."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["anticlockwise", "counterclockwise", "counter-clockwise"]),
+      listen("cp-l2",["right angle"])
+    ],"You heard: anticlockwise · right angle."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u11-tortoise")},{img:IMG("u11-wheels")},{img:IMG("u11-wb-clock")},{img:IMG("u11-wb-lyra")}],["clock", "ladybird", "tortoise", "wheels"],["tortoise", "wheels", "clock", "ladybird"])
+    ],"picture 1: tortoise · picture 2: wheels · picture 3: clock · picture 4: ladybird."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 171–181. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","An angle is the space between two ___.",["lines"],"📝"),
+      fillA("cp-g2","All circles have a ___.",["centre", "center"],"📝"),
+      fillA("cp-g3","A circle is a round ___ shape.",["2D", "2 D", "two D"],"📝")
+    ],"An angle is the space between two lines. All circles have a centre. A circle is a round 2D shape.",{say:"An angle is the space between two lines. All circles have a centre. A circle is a round 2D shape.",wordBank:["lines", "centre", "2D", "square"]})
   ];
   reg(11,"Geometry 2","Primary Mathematics 2 · Unit 11 · Learner's Book pp. 170–181 · Workbook pp. 175–186",
     [["Getting started","Left and right turns",1],["11.1 Angles and turns","Learner's Book",4],["11.2 Circles","Learner's Book",2],["Check your progress","Learner's Book pages 180–181",1],
-     ["11.1 Angles and turns","Workbook",5],["11.2 Circles","Workbook",1],["New question types","Turns and shapes",2],["New words","Turns, angles and circles",2]],
+     ["11.1 Angles and turns","Workbook",5],["11.2 Circles","Workbook",1],["New question types","Turns and shapes",2],["New words","Turns, angles and circles",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U11,[
       remember(11,"Geometry 2",[
         "angle: a measurement of turn. An angle is the space between two lines.",
@@ -478,10 +546,10 @@
         "Example: A half turn clockwise is the same as two quarter turns anticlockwise.",
         "Tip: A square looks the same 4 times in a whole turn; a rectangle 2 times."
       ]),
-      {id:"u11-gs",title:"Right turn and left turn",byline:"Learner's Book page 170",mode:"reference",images:[IMG("u11-gs-turns")],text:"This is a right turn. This is a left turn."},
-      {id:"u11-intro",title:"Unit 11 · Geometry 2",byline:"Learner's Book pages 171–172",mode:"reference",images:[IMG("u11-intro"),IMG("u11-clock")],
+      {id:"u11-gs",title:"Right turn and left turn",byline:"Learner's Book page 170",mode:"reference",say:true,images:[IMG("u11-gs-turns")],text:"This is a right turn. This is a left turn."},
+      {id:"u11-intro",title:"Unit 11 · Geometry 2",byline:"Learner's Book pages 171–172",mode:"reference",say:true,images:[IMG("u11-intro"),IMG("u11-clock")],
        text:"This unit will teach you about turns and angles. These are quarter turns. These are half turns. This is a whole turn. An angle is the space between two lines. All circles have a centre. You will also learn about circles.\nThere are angles everywhere! Look at this clock. The minute hand and hour hand make an angle where they meet. Clock hands also turn. The direction that they move is called clockwise. Anticlockwise is the opposite direction."},
-      {id:"u11-circ",title:"11.2 Circles",byline:"Learner's Book page 177",mode:"reference",images:[IMG("u11-circles")],
+      {id:"u11-circ",title:"11.2 Circles",byline:"Learner's Book page 177",mode:"reference",say:true,images:[IMG("u11-circles")],
        text:"A circle is a round 2D shape. All points on the edge of the circle are the same distance to the centre.\nAsk your teacher for a paper circle. Fold it in half exactly, then open it out. Turn the circle a little bit then fold it again. Open it out. The centre of the circle is where the two folds meet.\nAny line that is drawn from one edge to the other and through the centre of the circle makes a line of symmetry.\nCircles are all over the world: in art, nature, buildings, and in our homes."}
     ]);
 
@@ -584,11 +652,32 @@
       fillA("nw-15","A quarter of an hour is 15 minutes. Write 15 in words.",["fifteen"],"¼"),
       order("nw-ord",["leaves","Our train","at 20 past 10"],["Our train leaves at 20 past 10","Our train leaves at twenty past ten"],"🚆"),
       flex("nw-s1","Write a sentence: how many minutes are there in 1 hour?",["There are 60 minutes in 1 hour.","60 minutes","sixty minutes"],"✍️")
-    ],"analogue clock · digital clock · second · sixty · fifteen · Our train leaves at 20 past 10. · There are 60 minutes in 1 hour.")
+    ],"analogue clock · digital clock · second · sixty · fifteen · Our train leaves at 20 past 10. · There are 60 minutes in 1 hour."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 182–192. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","quarter past",IMG("u12-q5-clock1"),["quarter past"]),
+      try2("cp-t1",["quarter past"]),
+      copy1("cp-c2","quarter to",IMG("u12-q5-clock2"),["quarter to"]),
+      try2("cp-t2",["quarter to"]),
+      copy1("cp-c3","digital clock",IMG("u12-q5-digital1"),["digital clock"]),
+      try2("cp-t3",["digital clock"])
+    ],"Words: quarter past · quarter to · digital clock."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["analogue clock", "analog clock"]),
+      listen("cp-l2",["minutes"])
+    ],"You heard: analogue clock · minutes."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u12-gs-clock-a")},{img:IMG("u12-gs-clock-b")},{img:IMG("u12-gs-clock-c")},{img:IMG("u12-gs-clock-d")}],["half past 11", "half past 3", "5 o'clock", "half past 8"],["5 o'clock", "half past 3", "half past 8", "half past 11"])
+    ],"picture 1: 5 o'clock · picture 2: half past 3 · picture 3: half past 8 · picture 4: half past 11."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 182–192. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","At quarter past, the minute hand on the analogue clock points to the ___.",["3"],"📝"),
+      fillA("cp-g2","It is 15 minutes ___ the hour.",["past"],"📝"),
+      fillA("cp-g3","At quarter to, the minute hand on the analogue clock points to the ___.",["9"],"📝")
+    ],"At quarter past, the minute hand on the analogue clock points to the 3. It is 15 minutes past the hour. At quarter to, the minute hand on the analogue clock points to the 9.",{say:"At quarter past, the minute hand on the analogue clock points to the 3. It is 15 minutes past the hour. At quarter to, the minute hand on the analogue clock points to the 9.",wordBank:["3", "past", "9", "6"]})
   ];
   reg(12,"Telling the time","Primary Mathematics 2 · Unit 12 · Learner's Book pp. 182–192 · Workbook pp. 187–193",
     [["Getting started","Count in fives · o'clock and half past",1],["12.1 Telling the time","Learner's Book",5],["Check your progress","Learner's Book page 192",1],
-     ["12.1 Telling the time","Workbook",4],["New question types","Minutes past and to",1],["New words","Time words and numbers",2]],
+     ["12.1 Telling the time","Workbook",4],["New question types","Minutes past and to",1],["New words","Time words and numbers",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U12,[
       remember(12,"Telling the time",[
         "analogue clock: clock that shows the time using pointers called hands.",
@@ -605,11 +694,11 @@
         "Example: Hour spin 3, minute spin 7: 5 × 7 = 35, 35 minutes past 3 = 25 to 4 = 03:35.",
         "Tip: Morning, afternoon or evening? Look at what people are doing in the picture."
       ]),
-      {id:"u12-intro",title:"Unit 12 · Telling the time",byline:"Learner's Book page 183",mode:"reference",images:[IMG("u12-intro")],
+      {id:"u12-intro",title:"Unit 12 · Telling the time",byline:"Learner's Book page 183",mode:"reference",say:true,images:[IMG("u12-intro")],
        text:"In this unit, you will find out how analogue and digital clocks show the time in different ways.\nOur train leaves at 20 past 10. We're early! I wonder what 10:20 will look like on my watch ..."},
-      {id:"u12-we1",title:"Worked example 1 · 20 minutes to 5",byline:"Learner's Book page 186",mode:"reference",images:[IMG("u12-we1")],
+      {id:"u12-we1",title:"Worked example 1 · 20 minutes to 5",byline:"Learner's Book page 186",mode:"reference",say:true,images:[IMG("u12-we1")],
        text:"Make the analogue and digital clocks show 20 minutes to 5.\n1 Draw in the minute hand on the analogue clock. 20 minutes until the next hour is the same as 40 minutes past the hour. The minute hand must be at the 8.\n2 Now draw the hour hand on the analogue clock. The hour hand must be more than halfway beyond 4 but not as far as 5.\n3 Write the time in numbers on the digital clock. 20 to is the same as 40 past, so the digital time is 4:40."},
-      {id:"u12-we2",title:"Worked example 2 · Quarter past and quarter to",byline:"Learner's Book page 188",mode:"reference",images:[IMG("u12-we2")],
+      {id:"u12-we2",title:"Worked example 2 · Quarter past and quarter to",byline:"Learner's Book page 188",mode:"reference",say:true,images:[IMG("u12-we2")],
        text:"What is the difference between quarter past and quarter to the hour?\nAt quarter past, the minute hand on the analogue clock points to the 3. It is 15 minutes past the hour. The digital clock shows the hour number and 15 minutes.\nAt quarter to, the minute hand on the analogue clock points to the 9. It is 45 minutes past the hour and 15 minutes to the next hour. The digital clock shows the hour number and 45 minutes."}
     ]);
 
@@ -729,11 +818,32 @@
       fillA("nw-50","50 grams of flour: write 50 in words.",["fifty"],"🔢"),
       order("nw-ord",["can hold","A bucket","than a glass","more water"],["A bucket can hold more water than a glass"],"🪣"),
       flex("nw-s1","The balloon is big. Is it heavy or light? Write a sentence.",["The balloon is big and light.","balloon light","it light"],"🎈")
-    ],"capacity · litres (liters) · millilitre (milliliter) · one hundred · fifty · A bucket can hold more water than a glass. · The balloon is big and light.")
+    ],"capacity · litres (liters) · millilitre (milliliter) · one hundred · fifty · A bucket can hold more water than a glass. · The balloon is big and light."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 193–209. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","kilogram",IMG("u13-wb-box-c"),["kilogram", "kilograms"]),
+      try2("cp-t1",["kilogram", "kilograms"]),
+      copy1("cp-c2","thermometer",IMG("u13-thermometer"),["thermometer"]),
+      try2("cp-t2",["thermometer"]),
+      copy1("cp-c3","litre",IMG("u13-cups-jugs"),["litre", "liter", "litres", "liters"]),
+      try2("cp-t3",["litre", "liter", "litres", "liters"])
+    ],"Words: kilogram · thermometer · litre."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["gram", "grams"]),
+      listen("cp-l2",["millilitre", "milliliter", "millilitres", "milliliters"])
+    ],"You heard: gram · millilitre."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u13-thermometer")},{img:IMG("u13-wb-frogs")},{img:IMG("u13-wb-jugs")},{img:IMG("u13-jonas")}],["jugs", "cup", "thermometer", "balance scales"],["thermometer", "balance scales", "jugs", "cup"])
+    ],"picture 1: thermometer · picture 2: balance scales · picture 3: jugs · picture 4: cup."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 193–209. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","Mass does not depend on ___.",["size"],"📝"),
+      fillA("cp-g2","We measure temperature with a ___.",["thermometer"],"📝"),
+      fillA("cp-g3","A bucket can hold more water than a ___.",["glass"],"📝")
+    ],"Mass does not depend on size. We measure temperature with a thermometer. A bucket can hold more water than a glass.",{say:"Mass does not depend on size. We measure temperature with a thermometer. A bucket can hold more water than a glass.",wordBank:["size", "thermometer", "glass", "kilogram"]})
   ];
   reg(13,"Measures 2","Primary Mathematics 2 · Unit 13 · Learner's Book pp. 193–209 (Project 6) · Workbook pp. 194–213",
     [["Getting started","Half and double",1],["13.1 Mass and temperature","Learner's Book",2],["13.2 Capacity","Learner's Book",4],["Check your progress","Learner's Book pages 206–207",1],["Project 6","Sorting orange juice",1],
-     ["13.1 Mass","Workbook",4],["13.2 Capacity","Workbook",2],["New question types","Patterns with mass and capacity",2],["New words","Mass, temperature and capacity words",2]],
+     ["13.1 Mass","Workbook",4],["13.2 Capacity","Workbook",2],["New question types","Patterns with mass and capacity",2],["New words","Mass, temperature and capacity words",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U13,[
       remember(13,"Measures 2",[
         "mass: the amount of matter that makes up an object. It is usually measured in grams or kilograms.",
@@ -751,13 +861,13 @@
         "Tip: On balance scales, both sides have the same mass when the scales are level.",
         "Example: Label bottles: start with full and empty, then half full, then almost full and almost empty."
       ]),
-      {id:"u13-mass",title:"13.1 Mass and temperature",byline:"Learner's Book pages 194–195",mode:"reference",images:[IMG("u13-intro"),IMG("u13-mass-temp")],
+      {id:"u13-mass",title:"13.1 Mass and temperature",byline:"Learner's Book pages 194–195",mode:"reference",say:true,images:[IMG("u13-intro"),IMG("u13-mass-temp")],
        text:"This unit is about measuring mass, temperature and capacity. Mass does not depend on size. There can be large light objects and small heavy objects.\nTemperature is something we feel. We measure temperature with a thermometer.\nCapacity is about how much space there is that can hold something. A bucket can hold more water than a glass. A swimming pool can hold more water than a bucket.\nThe mass of a light object such as a pencil is measured in grams. A heavier object such as a bag of flour is measured in kilograms. Light things are not always small. Big things are not always heavy. This balloon is big and light.\nWe can measure temperature using a thermometer. The hotter something is, the higher up the scale the colour inside it goes."},
-      {id:"u13-we1",title:"Worked example 1 · Halving a recipe",byline:"Learner's Book page 196",mode:"reference",images:[IMG("u13-we1")],
+      {id:"u13-we1",title:"Worked example 1 · Halving a recipe",byline:"Learner's Book page 196",mode:"reference",say:true,images:[IMG("u13-we1")],
        text:"This recipe makes 10 biscuits: 100 grams flour, 50 grams sugar, 50 grams butter. How much of each would you need if you wanted to make 5 biscuits?\n5 is half of 10 so we need to halve the amount of flour, sugar and butter.\nAnswer: For 5 biscuits we need 50 grams of flour, 25 grams of sugar and 25 grams of butter."},
-      {id:"u13-p6",title:"Project 6 · Sorting orange juice",byline:"Learner's Book page 208",mode:"reference",images:[IMG("u13-project6")],
+      {id:"u13-p6",title:"Project 6 · Sorting orange juice",byline:"Learner's Book page 208",mode:"reference",say:true,images:[IMG("u13-project6")],
        text:"A group of children asked their teacher to pour them some orange juice to drink. The teacher poured out a cup of juice for Arun. The other children looked at Arun's cup and explained how much juice they would like.\nAll four of these cups of juice were laid out on the table."},
-      {id:"u13-we2",title:"Worked example 2 · Full, half full, empty",byline:"Workbook page 207",mode:"reference",images:[IMG("u13-wb-we2")],
+      {id:"u13-we2",title:"Worked example 2 · Full, half full, empty",byline:"Workbook page 207",mode:"reference",say:true,images:[IMG("u13-wb-we2")],
        text:"Compare the amounts of water. Use the words in the boxes to label the bottles: Empty, Half full, Full, Almost full, Almost empty.\nI think it will be a good idea to start with the full and empty bottles. The one that is half full is easy. That just leaves the last two, almost full and almost empty."}
     ]);
 
@@ -835,11 +945,32 @@
       fillA("nw-9","There are 9 cookies in the cookie jar. Write 9 in words.",["nine"],"🍪"),
       order("nw-ord",["everywhere","are","Patterns"],["Patterns are everywhere"],"🌀"),
       pic(flex("nw-s1","Write a sentence about what a coin can land on.",["It can land on heads or tails.","heads tails","head tail"],"✍️"),IMG("u14-coin"))
-    ],"triangle · circle · nine · Patterns are everywhere. · It can land on heads or tails.")
+    ],"triangle · circle · nine · Patterns are everywhere. · It can land on heads or tails."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 210–217. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","spinner",IMG("u14-hex-spinner"),["spinner"]),
+      try2("cp-t1",["spinner"]),
+      copy1("cp-c2","coin",IMG("u14-coin"),["coin"]),
+      try2("cp-t2",["coin"]),
+      copy1("cp-c3","regular pattern",IMG("u14-cyp-pattern"),["regular pattern"]),
+      try2("cp-t3",["regular pattern"])
+    ],"Words: spinner · coin · regular pattern."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["chance"]),
+      listen("cp-l2",["outcome"])
+    ],"You heard: chance · outcome."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u14-coin")},{img:IMG("u14-hex-spinner")},{img:IMG("u14-wb-jar")},{img:IMG("u14-q1-patterns")}],["patterns", "jar", "coin", "spinner"],["coin", "spinner", "jar", "patterns"])
+    ],"picture 1: coin · picture 2: spinner · picture 3: jar · picture 4: patterns."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 210–217. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","They can be found in nature, art and ___ as well as mathematics.",["music"],"📝"),
+      fillA("cp-g2","Probability and chance are all about ___.",["patterns"],"📝"),
+      fillA("cp-g3","This will help you to decide whether or not to take an ___ with you.",["umbrella"],"📝")
+    ],"Patterns are everywhere. They can be found in nature, art and music as well as mathematics. Probability and chance are all about patterns. This will help you to decide whether or not to take an umbrella with you.",{say:"Patterns are everywhere. They can be found in nature, art and music as well as mathematics. Probability and chance are all about patterns. This will help you to decide whether or not to take an umbrella with you.",wordBank:["music", "patterns", "umbrella", "coin"]})
   ];
   reg(14,"Pattern and probability","Primary Mathematics 2 · Unit 14 · Learner's Book pp. 210–217 · Workbook pp. 214–219",
     [["Key words","Pattern and probability",1],["14.1 Pattern and probability","Learner's Book",3],["Check your progress","Learner's Book page 217",1],
-     ["14.1 Pattern and probability","Workbook",2],["New question types","Pattern units",1],["New words","Chance words and shapes",2]],
+     ["14.1 Pattern and probability","Workbook",2],["New question types","Pattern units",1],["New words","Chance words and shapes",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U14,[
       remember(14,"Pattern and probability",[
         "chance: the likelihood that something will happen.",
@@ -856,9 +987,9 @@
         "Example: A regular pattern follows a rule. This one repeats white, black, black, white, black, black.",
         "Example: A random sequence does not follow a rule. I can't say what comes next."
       ]),
-      {id:"u14-intro",title:"Unit 14 · Pattern and probability",byline:"Learner's Book pages 211–212",mode:"reference",images:[IMG("u14-intro")],
+      {id:"u14-intro",title:"Unit 14 · Pattern and probability",byline:"Learner's Book pages 211–212",mode:"reference",say:true,images:[IMG("u14-intro")],
        text:"Patterns are everywhere. They can be found in nature, art and music as well as mathematics. Patterns can help you say what you think will happen in the future. Probability and chance are all about patterns.\nIf it's a sunny day, do you think you will see a rainbow? What about on a rainy day?\nChance is about the probability of something happening or being true. You use it when you are making decisions such as 'What is the chance of rain today?' This will help you to decide whether or not to take an umbrella with you."},
-      {id:"u14-chance",title:"Chance experiments",byline:"Learner's Book pages 214–216",mode:"reference",images:[IMG("u14-coin"),IMG("u14-hex-spinner")],
+      {id:"u14-chance",title:"Chance experiments",byline:"Learner's Book pages 214–216",mode:"reference",say:true,images:[IMG("u14-coin"),IMG("u14-hex-spinner")],
        text:"Toss a coin. Say what you think the result will be before you toss the coin. How good were your guesses?\nNumber cards 0–9: say if the next card turned will be higher or lower than the previous one, giving your reasons.\nUse a pencil to hold a paperclip at the centre of the spinner. After 10 spins each, look at and compare the 2 tables. What do you notice?"}
     ]);
 
@@ -942,11 +1073,32 @@
       word("nw-back","What is the opposite of forwards?",["backwards","backward"],"🔙"),
       order("nw-ord",["is","The reflection","symmetrical"],["The reflection is symmetrical"],"🪞"),
       pic(flex("nw-s1","Write an instruction to move the tortoise.",["Take 2 steps forwards.","steps forwards","steps forward","step forwards","step forward"],"✍️"),IMG("u15-tortoise"))
-    ],"heart · triangle · forwards · backwards · The reflection is symmetrical. · Take 2 steps forwards.")
+    ],"heart · triangle · forwards · backwards · The reflection is symmetrical. · Take 2 steps forwards."),
+    // ── Cambridge practice (spec mục 9) ──
+    math("Cambridge practice · Vocabulary Write","Source: Learner's Book pages 218–226. Look and copy the word (1st try). Then listen and write it again (2nd try).",[
+      copy1("cp-c1","mirror line",IMG("u15-wb-house"),["mirror line"]),
+      try2("cp-t1",["mirror line"]),
+      copy1("cp-c2","reflection",IMG("u15-symmetry"),["reflection"]),
+      try2("cp-t2",["reflection"]),
+      copy1("cp-c3","symmetrical",IMG("u15-wb-we1"),["symmetrical"]),
+      try2("cp-t3",["symmetrical"])
+    ],"Words: mirror line · reflection · symmetrical."),
+    math("Cambridge practice · Listen and write","Listen to the word and write it.",[
+      listen("cp-l1",["forwards", "forward"]),
+      listen("cp-l2",["anticlockwise", "counterclockwise", "counter-clockwise"])
+    ],"You heard: forwards · anticlockwise."),
+    math("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("cp-m","Look and match.",[{img:IMG("u15-tortoise")},{img:IMG("u15-wb-house")},{img:IMG("u15-cyp-cats")},{img:IMG("u15-gs-learners")}],["cats", "learners", "house", "tortoise"],["tortoise", "house", "cats", "learners"])
+    ],"picture 1: tortoise · picture 2: house · picture 3: cats · picture 4: learners."),
+    math("Cambridge practice · Listen and fill in the blanks","Source: Learner's Book pages 218–226. Listen. Then tap a word in the box to fill each gap.",[
+      fillA("cp-g1","Symmetry is when both sides of a line of symmetry look the ___.",["same"],"📝"),
+      fillA("cp-g2","If you place a ___ on an object's line of symmetry, you can see the reflection in the mirror.",["mirror"],"📝"),
+      fillA("cp-g3","The reflection is ___.",["symmetrical"],"📝")
+    ],"Symmetry is when both sides of a line of symmetry look the same. If you place a mirror on an object's line of symmetry, you can see the reflection in the mirror. The reflection is symmetrical.",{say:"Symmetry is when both sides of a line of symmetry look the same. If you place a mirror on an object's line of symmetry, you can see the reflection in the mirror. The reflection is symmetrical.",wordBank:["same", "mirror", "symmetrical", "pattern"]})
   ];
   reg(15,"Symmetry, position and movement","Primary Mathematics 2 · Unit 15 · Learner's Book pp. 218–226 · Workbook pp. 220–227",
     [["Getting started","Patterns with arms and faces",1],["15.1 Symmetry, position and movement","Learner's Book",3],["Check your progress","Learner's Book page 226",1],
-     ["15.1 Symmetry, position and movement","Workbook",4],["New question types","Turns and patterns",2],["New words","Symmetry and movement words",2]],
+     ["15.1 Symmetry, position and movement","Workbook",4],["New question types","Turns and patterns",2],["New words","Symmetry and movement words",2],["Cambridge practice","Vocabulary, listening, matching",4]],
     U15,[
       remember(15,"Symmetry, position and movement",[
         "Tip: Symmetry is when both sides of a line of symmetry look the same.",
@@ -964,11 +1116,11 @@
         "Example: The minute hand starts at 12: half a turn → 6; a quarter turn clockwise → 3; a quarter turn anticlockwise → 9; a whole turn → 12.",
         "Tip: A quarter turn clockwise is equivalent to three quarter turns anticlockwise."
       ]),
-      {id:"u15-intro",title:"Unit 15 · Symmetry, position and movement",byline:"Learner's Book page 219",mode:"reference",images:[IMG("u15-intro")],
+      {id:"u15-intro",title:"Unit 15 · Symmetry, position and movement",byline:"Learner's Book page 219",mode:"reference",say:true,images:[IMG("u15-intro")],
        text:"This unit covers symmetry, position and movement. You will recognise and design your own symmetrical pictures and patterns. You will be using words that will help you to talk about the position and direction of you, your friends or objects. You will begin to be able to describe movement.\nFollow these instructions for a dance: Forward two steps. Quarter turn to the right. Forward one step. Quarter turn to the right. Forward one step. Quarter turn to the right. Do this four times."},
-      {id:"u15-sym",title:"15.1 Symmetry",byline:"Learner's Book page 220",mode:"reference",images:[IMG("u15-symmetry")],
+      {id:"u15-sym",title:"15.1 Symmetry",byline:"Learner's Book page 220",mode:"reference",say:true,images:[IMG("u15-symmetry")],
        text:"Symmetry is when both sides of a line of symmetry look the same.\nIf you place a mirror on an object's line of symmetry, you can see the reflection in the mirror. The reflection is symmetrical."},
-      {id:"u15-dance",title:"A dance",byline:"Learner's Book page 222",mode:"reference",images:[IMG("u15-dance")],
+      {id:"u15-dance",title:"A dance",byline:"Learner's Book page 222",mode:"reference",say:true,images:[IMG("u15-dance")],
        text:"Follow these instructions for a dance:\n1 Forward two steps\n2 Quarter turn clockwise\n3 Forward one step\n4 Back one step\n5 Quarter turn anticlockwise\n6 Back one step\n7 Forward one step\nDraw a picture of the dance on squared paper. Make up your own dance. Use some reverse descriptions. Write the instructions for your dance."}
     ]);
 })();

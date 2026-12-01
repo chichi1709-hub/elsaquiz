@@ -29,10 +29,19 @@
   const flex=(id,label,model,keys,icon="✏️")=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
   const xg=arr=>{const w=arr.filter(c=>c.section.startsWith("New words")).length,d=arr.length-w;return [...(d?[["Use it · Think deeper","Grammar, words and stories in new sentences",d]]:[]),["New words","Type the words",w]]};
 
+  // ── Bổ sung 01/12 (mục 9): dạng đề Cambridge — viết 1st/2nd try, nghe-viết, nối, điền từ có Word Bank ──
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
+  const vw=(id,w,img,alts=[])=>{const a=[w,...alts],f1=fillA(id+"-1",`1st try — look and copy: ${w}`,a,"✏️"),f2={...fillA(id+"-2",`2nd try — write it again ${H(w)}`,a,"🔊"),say:w};return img?[pic(f1,img),pic(f2,img)]:[f1,f2]};
+  const lw=(id,w,alts=[])=>({...fillA(id,`Listen and write. ${H(w)}`,[w,...alts],"🔊"),say:w});
+  const scr=(id,letters,w,alts=[])=>fillA(id,`Look at the letters and write the word: ${letters}`,[w,...alts],"🔤");
+  const gap=(id,sentence,answers)=>fillA(id,sentence,answers,"📝");
+  const full=(id,q,model,keys,img)=>{const f=flex(id,`Answer with a full sentence. ${q}`,model,keys,"💬");return img?pic(f,img):f};
+  const CPG=arr=>["Cambridge practice","Write · listen · match · fill in",arr.length];
+
   // Thẻ REMEMBER theo mẫu CAM-QUIZ-SPEC (days, không dùng text)
   const remember=(unit,label,lbHeading,lbItems,wbItems)=>({id:`notes-cam-s2-en-${unit}`,title:`Remember — ${label}`,byline:`Global English 2 · ${label}`,mode:"notes",
     days:[{date:"",heading:lbHeading,items:lbItems},...(wbItems?[{date:"",heading:`Workbook · ${label}`,items:wbItems}]:[])]});
-  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images,text});
+  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images,text,...(text&&id!=="u7-fruit"?{say:true}:{})});   // say:true = đọc to bài đọc (không áp dụng cho bài hát/thơ để trống chữ)
   const SUBJ={name:"English",icon:"📚",accent:"#9b69e8",soft:"#f5efff"};
   const reg=(id,title,subtitle,groups,questions,readings)=>registerQuiz({id,uploadDate:"cam-s2-english",uploadLabel:"English · Global English 2",uploadSet:"Cambridge Stage 2",subjectKey:"language",title,
     subject:{...SUBJ,subtitle,scoreByField:true,groups:groupsOf(groups),questions,readings}});
@@ -123,8 +132,40 @@
       flex("f2","When is your birthday? Write: My birthday is …","My birthday is on 5th January.",["birthday"])
     ],"This is my partner. Her name is Rani. She likes trees. How do you spell your name? I like … My birthday is …")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const ST_C=[
+    la("Cambridge practice · Vocabulary Write","Starter unit: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-ice","ice cream",IMG("starter-icecream"),["icecream"]),
+      ...vw("v-ball","football",IMG("starter-football")),
+      ...vw("v-flow","flowers",IMG("starter-flowers")),
+      ...vw("v-cal","calendar",IMG("starter-september")),
+      ...vw("v-vol","volcano",IMG("starter-volcano"))
+    ],"ice cream · football · flowers · calendar · volcano."),
+    la("Cambridge practice · Listen and write","Starter unit: Listen. Write the word.",[
+      lw("l1","partner"),lw("l2","birthday"),lw("l3","dictionary")
+    ],"partner · birthday · dictionary."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book pages 10 and 12: Listen. Choose a word from the box.",[
+      gap("g1","This is my ___.",["partner"]),
+      gap("g2","Her name is Rani. She ___ trees.",["likes"]),
+      gap("g3","Look at the ___ for the month of September.",["calendar"]),
+      gap("g4","Look at the calendar for the ___ of September.",["month"]),
+      gap("g5","There are 30 ___ in September.",["days"])
+    ],"This is my partner. Her name is Rani. She likes trees. Look at the calendar for the month of September. There are 30 days in September.",
+    {say:"This is my partner. Her name is Rani. She likes trees. Look at the calendar for the month of September. There are 30 days in September.",wordBank:["partner","likes","calendar","month","days","football","birthday"]}),
+    la("Cambridge practice · Look and match","Learner's Book pages 11 and 13: Match each picture to the word.",[
+      match("m1","Look and match.",[{img:IMG("starter-icecream")},{img:IMG("starter-football")},{img:IMG("starter-flowers")},{img:IMG("starter-volcano")}],["volcano","flowers","ice cream","football"],["ice cream","football","flowers","volcano"])
+    ],"ice cream · football · flowers · volcano."),
+    la("Cambridge practice · Answer, letters and grammar","Starter unit: Write.",[
+      full("a1","When is your birthday?","My birthday is on 5th January.",["birthday"]),
+      full("a2","Introduce your partner. Who is this?","This is my partner. Her name is Rani.",["partner","name"]),
+      scr("s1","r-e-p-a-n-t-r","partner"),
+      scr("s2","t-o-f-o-l-b-a-l","football"),
+      gap("f1","How ___ you spell your name?",["do"]),
+      gap("f2","There ___ 30 days in September.",["are"])
+    ],"My birthday is on … · This is my partner. Her name is … · partner · football · How do you spell your name? · There are 30 days in September.")
+  ];
   reg("cam-s2-en-starter","Starter unit · Welcome! · The calendar","Global English 2 · Starter unit · Learner's Book pp. 10–13",
-    [["Welcome!","Spell and introduce · he/his, she/her · I like …",5],["The calendar","Dates · months · birthday chart · classroom language",4],...xg(ST_X)],[...ST_Q,...ST_X],[
+    [["Welcome!","Spell and introduce · he/his, she/her · I like …",5],["The calendar","Dates · months · birthday chart · classroom language",4],...xg(ST_X),CPG(ST_C)],[...ST_Q,...ST_X,...ST_C],[
       remember("starter","Starter unit","Learner's Book · Starter unit · Welcome! · The calendar",[
         "New words: April, September, December, first, second, third, ice cream, football, flowers",
         "Spell your name: How do you spell your name?",
@@ -274,8 +315,40 @@
       flex("f1","Write about your classroom. Use There is or There are.","There is a map on the wall.",["there"])
     ],"title · author · Is this your backpack? · There are three jackets. · There is a map on the wall.")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U1_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 1: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-book","book",IMG("u01-kw-book")),
+      ...vw("v-map","map",IMG("u01-kw-map")),
+      ...vw("v-clock","clock",IMG("u01-kw-clock")),
+      ...vw("v-tab","tablet",IMG("u01-kw-tablet")),
+      ...vw("v-umb","umbrella",IMG("u01-umbrella"))
+    ],"book · map · clock · tablet · umbrella."),
+    la("Cambridge practice · Listen and write","Unit 1: Listen. Write the word.",[
+      lw("l1","Monday"),lw("l2","Wednesday"),lw("l3","backpack")
+    ],"Monday · Wednesday · backpack."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book pages 24–25 · My school: Listen. Choose a word from the box.",[
+      gap("g1","In my classroom there are tables and ___.",["chairs"]),
+      gap("g2","There are windows with ___.",["curtains"]),
+      gap("g3","There is a world ___ and a calendar on the wall.",["map"]),
+      gap("g4","I go outside for break time. I have a ___.",["snack"]),
+      gap("g5","I eat dried ___.",["mango"])
+    ],"In my classroom there are tables and chairs. There are windows with curtains. There is a world map and a calendar on the wall. … I have a snack. I eat dried mango.",
+    {readingId:"u1-myschool",say:"In my classroom there are tables and chairs. There are windows with curtains. There is a world map and a calendar on the wall. I have 15 minutes for break time. I go outside for break time. I have a snack. I eat dried mango.",wordBank:["chairs","curtains","map","snack","mango","tablet","clock"]}),
+    la("Cambridge practice · Look and match","Learner's Book pages 21–22: What do they have? Match each picture to the word.",[
+      match("m1","Look and match.",[{img:IMG("u01-skipping-rope")},{img:IMG("u01-sunglasses")},{img:IMG("u01-key")},{img:IMG("u01-octopus")},{img:IMG("u01-hen")}],["key","hen","skipping rope","octopus","sunglasses"],["skipping rope","sunglasses","key","octopus","hen"])
+    ],"skipping rope · sunglasses · key · octopus · hen."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 1: Write.",[
+      full("a1","What time is it?","It is three o'clock.",["three"],IMG("u01-clock")),
+      full("a2","What is the name of your school?","The name of my school is Oceanside Primary School.",["school"]),
+      scr("s1","c-l-o-k-c","clock"),
+      scr("s2","a-b-k-p-a-c-c-k","backpack"),
+      gap("f1","Is this your backpack? Yes, it's ___.",["mine"]),
+      gap("f2","There ___ three jackets.",["are"])
+    ],"It's three o'clock. · The name of my school is … · clock · backpack · Yes, it's mine. · There are three jackets.")
+  ];
   reg("cam-s2-en-u1","Unit 1 · A day at school","Global English 2 · Unit 1 · Learner's Book pp. 14–29 · Workbook pp. 10–23",
-    [["Words around us","Key words · days · There is/are · poem",3],["Our busy classroom","Time · Marco sings · real or make-believe",2],["Inside a book","title · author · contents page",2],["Talking about possessions","mine · yours · 's",3],["Short vowels","vowels · sh, ch, th, tch · a/an",3],["My school","Read and respond · being responsible",3],["Project challenge","Survey · introduce your partner",1],...xg(U1_X)],[...U1_Q,...U1_X],[
+    [["Words around us","Key words · days · There is/are · poem",3],["Our busy classroom","Time · Marco sings · real or make-believe",2],["Inside a book","title · author · contents page",2],["Talking about possessions","mine · yours · 's",3],["Short vowels","vowels · sh, ch, th, tch · a/an",3],["My school","Read and respond · being responsible",3],["Project challenge","Survey · introduce your partner",1],...xg(U1_X),CPG(U1_C)],[...U1_Q,...U1_X,...U1_C],[
       remember("u1","Unit 1","Learner's Book · Unit 1 · A day at school",[
         "New words: book, map, calendar, clock, tablet, sunglasses, keys, octopus, title, author",
         "Key words: book, map, calendar, clock, tablet",
@@ -430,8 +503,46 @@
       flex("f1","Write a sentence: When I grow up, I would like to be a …","When I grow up, I would like to be a doctor.",["grow up"])
     ],"continent · singer · teacher · actor · twelfth · Excuse me, where is the gift shop?")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U2_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 2: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-nur","nurse",IMG("u02-kw-nurse")),
+      ...vw("v-rep","reporter",IMG("u02-kw-reporter")),
+      ...vw("v-po","police officer",IMG("u02-kw-police-officer")),
+      ...vw("v-bus","bus driver",IMG("u02-kw-bus-driver")),
+      ...vw("v-wc","window cleaner",IMG("u02-kw-window-cleaner"))
+    ],"nurse · reporter · police officer · bus driver · window cleaner."),
+    la("Cambridge practice · Listen and write","Unit 2: Listen. Write the word.",[
+      lw("l1","firefighter",["fire fighter"]),lw("l2","neighbour",["neighbor"]),lw("l3","helmet")
+    ],"firefighter · neighbour (US: neighbor) · helmet."),
+    la("Cambridge practice · Read and choose a word from the box","Workbook page 25: Look at the street picture. Read. Choose a word from the box. Example: The bus driver is driving the bus.",[
+      pic(gap("p1","The ___ is helping the boy.",["nurse"]),IMG("u02-wb-street")),
+      pic(gap("p2","The ___ is talking to the footballer.",["reporter"]),IMG("u02-wb-street")),
+      pic(gap("p3","The ___ is helping the lady cross the road.",["police officer"]),IMG("u02-wb-street")),
+      pic(gap("p4","The ___ is cleaning the window.",["window cleaner"]),IMG("u02-wb-street"))
+    ],"The nurse is helping the boy. The reporter is talking to the footballer. The police officer is helping the lady cross the road. The window cleaner is cleaning the window.",
+    {wordBank:["nurse","reporter","police officer","window cleaner","beekeeper"],wordBankImages:{"nurse":IMG("u02-kw-nurse"),"reporter":IMG("u02-kw-reporter"),"police officer":IMG("u02-kw-police-officer"),"window cleaner":IMG("u02-kw-window-cleaner"),"beekeeper":IMG("u02-beekeeper")}}),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 34 · A letter from Silvia: Listen. Choose a word from the box.",[
+      gap("g1","My name is Silvia Lopez. I am ___ years old.",["eight","8"]),
+      gap("g2","I live in an ___ building.",["apartment"]),
+      gap("g3","My family lives on the ___ floor.",["second"]),
+      gap("g4","I live in ___, in a city called Merida.",["Mexico"]),
+      gap("g5","I live in Mexico, in a ___ called Merida.",["city"])
+    ],"My name is Silvia Lopez. I am eight years old. I live in an apartment building. My family lives on the second floor. … I live in Mexico, in a city called Merida.",
+    {readingId:"u2-letter",say:"My name is Silvia Lopez. I am eight years old. I live in an apartment building. My family lives on the second floor. Look at the picture I drew of my building. Can you see me? I live in Mexico, in a city called Merida.",wordBank:["eight","apartment","second","Mexico","city","tenth","Africa"]}),
+    la("Cambridge practice · Look and match","Learner's Book page 37: Where is the ball? Match each picture to the words.",[
+      match("m1","Look and match.",[{img:IMG("u02-prep-behind")},{img:IMG("u02-prep-in-front")},{img:IMG("u02-prep-on")},{img:IMG("u02-prep-under")}],["on","under","behind","in front of"],["behind","in front of","on","under"])
+    ],"behind · in front of · on · under."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 2: Write.",[
+      full("a1","Where do you live?","I live in an apartment building.",["live"]),
+      scr("s1","r-u-s-e-n","nurse"),
+      scr("s2","l-a-r-o-s-i","sailor"),
+      gap("f1","___ is the nurse helping?",["Who"]),
+      gap("f2","Excuse me, ___ is the gift shop?",["where"])
+    ],"I live in … · nurse · sailor · Who is the nurse helping? · Excuse me, where is the gift shop?")
+  ];
   reg("cam-s2-en-u2","Unit 2 · Good neighbours","Global English 2 · Unit 2 · Learner's Book pp. 30–45 · Workbook pp. 24–37",
-    [["People in your neighbourhood","Key words · poem",3],["Jobs","Firefighters · who uses it?",2],["Where do you live?","Letter · map · continents · floors",3],["Saying where things are","behind · in front of · on · under · between",2],["Vowels followed by r","-er, -or · er, ir, or, ur",3],["A lot of kids","Poem · un- · letter · song",4],["Project challenge","Survey · special clothes",2],...xg(U2_X)],[...U2_Q,...U2_X],[
+    [["People in your neighbourhood","Key words · poem",3],["Jobs","Firefighters · who uses it?",2],["Where do you live?","Letter · map · continents · floors",3],["Saying where things are","behind · in front of · on · under · between",2],["Vowels followed by r","-er, -or · er, ir, or, ur",3],["A lot of kids","Poem · un- · letter · song",4],["Project challenge","Survey · special clothes",2],...xg(U2_X),CPG(U2_C)],[...U2_Q,...U2_X,...U2_C],[
       remember("u2","Unit 2","Learner's Book · Unit 2 · Good neighbours",[
         "New words: window cleaner, police officer, reporter, nurse, bus driver, beekeeper, continent, singer, teacher, actor, twelfth",
         "Key words: window cleaner, police officer, reporter, nurse, bus driver",
@@ -597,8 +708,40 @@
       flex("f1","What do you like doing? Write: I like …","I like dancing.",["like"])
     ],"I'm waving it. An ostrich can run very fast. I like …ing.")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U3_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 3: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-car","carrots",IMG("u03-carrots")),
+      ...vw("v-soup","soup",IMG("u03-soup")),
+      ...vw("v-cyc","cycling",IMG("u03-cycling")),
+      ...vw("v-tired","tired",IMG("u03-tired")),
+      ...vw("v-exc","excited",IMG("u03-excited"))
+    ],"carrots · soup · cycling · tired · excited."),
+    la("Cambridge practice · Listen and write","Unit 3 · parts of the body: Listen. Write the word.",[
+      lw("l1","head"),lw("l2","fingers"),lw("l3","toes")
+    ],"head · fingers · toes."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 50 · Amazing birds: Listen. Choose a word from the box.",[
+      gap("g1","All birds have ___ and all birds lay eggs.",["feathers"]),
+      gap("g2","A hummingbird has the ___ egg.",["smallest"]),
+      gap("g3","An ostrich has the ___ egg.",["biggest"]),
+      gap("g4","An ostrich can't fly, but it can ___ very fast.",["run"]),
+      gap("g5","A penguin can't fly, but it can ___ very fast.",["swim"])
+    ],"All birds have feathers and all birds lay eggs. A hummingbird has the smallest egg. … An ostrich has the biggest egg. … An ostrich can't fly, but it can run very fast. A penguin can't fly, but it can swim very fast.",
+    {readingId:"u3-birds",say:"All birds have feathers and all birds lay eggs. A hummingbird has the smallest egg. It is as small as your fingernail. An ostrich has the biggest egg. It is as big as 24 hen's eggs. Most birds can fly, but some birds can't. An ostrich can't fly, but it can run very fast. A penguin can't fly, but it can swim very fast.",wordBank:["feathers","smallest","biggest","run","swim","walk","climb"]}),
+    la("Cambridge practice · Look and match","Learner's Book page 47: Match each picture to the action word.",[
+      match("m1","Look and match.",[{img:IMG("u03-wave")},{img:IMG("u03-hop")},{img:IMG("u03-flap")},{img:IMG("u03-nod")}],["nod","wave","flap","hop"],["wave","hop","flap","nod"])
+    ],"wave · hop · flap · nod."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 3: Write.",[
+      full("a1","What are they doing?","They are playing football.",["playing","football"],IMG("u03-wb-football")),
+      full("a2","Can you wave your hands, hop on one foot and nod your head?","Yes, I can.",["can"]),
+      scr("s1","e-p-n-g-u-i-n","penguin"),
+      scr("s2","h-c-u-y-m-t","tummy"),
+      gap("f1","I can walk, ___ I can't fly.",["but"]),
+      gap("f2","I'm ___ it. (wave)",["waving"])
+    ],"They are playing football. · Yes, I can. · penguin · tummy · I can walk, but I can't fly. · I'm waving it.")
+  ];
   reg("cam-s2-en-u3","Unit 3 · Ready, steady, go!","Global English 2 · Unit 3 · Learner's Book pp. 46–61 · Workbook pp. 38–51",
-    [["Different ways to move","Actions · body · poem",3],["Healthy and strong","Commands · activities and food · some milk",3],["What can birds do?","Amazing birds · all, most, some · can/can't",4],["Describing ongoing actions","-ing words",3],["Long vowel sounds","silent e · long a · feelings",3],["Bear and Turtle have a race","Play · feelings",2],["Project challenge","Riddle · frog maths",1],...xg(U3_X)],[...U3_Q,...U3_X],[
+    [["Different ways to move","Actions · body · poem",3],["Healthy and strong","Commands · activities and food · some milk",3],["What can birds do?","Amazing birds · all, most, some · can/can't",4],["Describing ongoing actions","-ing words",3],["Long vowel sounds","silent e · long a · feelings",3],["Bear and Turtle have a race","Play · feelings",2],["Project challenge","Riddle · frog maths",1],...xg(U3_X),CPG(U3_C)],[...U3_Q,...U3_X,...U3_C],[
       remember("u3","Unit 3","Learner's Book · Unit 3 · Ready, steady, go!",[
         "New words: wave, hop, nod, carrots, soup, kite, cake, rope, tired, angry, excited",
         "Action words: wave, stand, hop, fall, flap, wiggle, nod",
@@ -751,8 +894,39 @@
       flex("f1","What did you do yesterday? Write: Yesterday, I …","Yesterday, I played with my sister.",["yesterday"])
     ],"travelled (US: traveled) · watched · climbed · What did you do yesterday?")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U4_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 4: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-sha","shadow",IMG("u04-kw-shadow")),
+      ...vw("v-nig","night",IMG("u04-night")),
+      ...vw("v-kite","kite",IMG("u04-kite")),
+      ...vw("v-rain","raincoat",IMG("u04-cw-raincoat"),["rain coat"])
+    ],"shadow · night · kite · raincoat."),
+    la("Cambridge practice · Listen and write","Unit 4: Listen. Write the word.",[
+      lw("l1","planet"),lw("l2","Moon"),lw("l3","torch"),lw("l4","sunshine")
+    ],"planet · Moon · torch · sunshine."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 68 · The Sun: Listen. Choose a word from the box.",[
+      gap("g1","The Sun is a ___ that is at the centre of our solar system.",["star"]),
+      gap("g2","The Sun is a star that is at the ___ of our solar system.",["centre","center"]),
+      gap("g3","Earth and seven other ___ circle around the Sun.",["planets"]),
+      gap("g4","Earth is the ___ planet away from the Sun.",["third"]),
+      gap("g5","The Sun gives us heat and ___.",["light"])
+    ],"The Sun is a star that is at the centre of our solar system. Earth and seven other planets circle around the Sun. Earth is the third planet away from the Sun. … The Sun gives us heat and light.",
+    {readingId:"u4-sky",say:"The Sun is a star that is at the centre of our solar system. Earth and seven other planets circle around the Sun. Earth is the third planet away from the Sun. The Sun is the only star that we can see in the day. The Sun gives us heat and light.",wordBank:["star","centre","planets","third","light","Moon","cold"]}),
+    la("Cambridge practice · Look and match","Learner's Book page 73 · Compound words: Match each picture to the word.",[
+      match("m1","Look and match.",[{img:IMG("u04-cw-sunrise")},{img:IMG("u04-cw-sailboat")},{img:IMG("u04-cw-sunglasses")},{img:IMG("u04-cw-raincoat")}],["sunglasses","raincoat","sunrise","sailboat"],["sunrise","sailboat","sunglasses","raincoat"])
+    ],"sunrise · sailboat · sunglasses · raincoat."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 4: Write.",[
+      full("a1","In the morning, is the Sun high or low in the sky?","In the morning, the Sun is low in the sky.",["low"],IMG("u04-morning")),
+      full("a2","Where were you last night?","Last night I was at home.",["was"]),
+      scr("s1","w-a-o-s-h-d","shadow"),
+      scr("s2","t-l-e-p-n-a","planet"),
+      gap("f1","We ___ very brave. (was / were)",["were"]),
+      gap("f2","Where ___ Paco now? (is / was)",["is"])
+    ],"The Sun is low in the morning. · Last night I was … · shadow · planet · We were very brave. · Where is Paco now?")
+  ];
   reg("cam-s2-en-u4","Unit 4 · The big sky","Global English 2 · Unit 4 · Learner's Book pp. 64–79 · Workbook pp. 52–65",
-    [["Shadows","Sally's shadow · key words · poem",3],["Light and shadow","Sundial · torch experiment",2],["The Sun, Earth, Moon and stars","Facts · day and night",3],["Using the past simple","-ed · was/were",3],["Long i","-ite, -ine, -ight · compound words",4],["Our trip to the Moon","Read and respond",2],["Project challenge","What did you do yesterday?",1],...xg(U4_X)],[...U4_Q,...U4_X],[
+    [["Shadows","Sally's shadow · key words · poem",3],["Light and shadow","Sundial · torch experiment",2],["The Sun, Earth, Moon and stars","Facts · day and night",3],["Using the past simple","-ed · was/were",3],["Long i","-ite, -ine, -ight · compound words",4],["Our trip to the Moon","Read and respond",2],["Project challenge","What did you do yesterday?",1],...xg(U4_X),CPG(U4_C)],[...U4_Q,...U4_X,...U4_C],[
       remember("u4","Unit 4","Learner's Book · Unit 4 · The big sky",[
         "New words: shadow, kite, night, line, planet, sunrise, sailboat, raincoat, sunglasses, travelled, watched, climbed",
         "Key words: sky, low, high, shadow, long, short",
@@ -891,8 +1065,40 @@
       flex("f1","Describe the qualities you like in friends: I like friends who are …","I like friends who are kind and funny.",["friends"])
     ],"forty · ninety · one hundred · one/won · eight/ate · two/too · measure · He saw a bear.")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U5_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 5: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-tri","triangle",IMG("u05-triangle")),
+      ...vw("v-rect","rectangle",IMG("u05-rectangle")),
+      ...vw("v-shell","shell",IMG("u05-shell")),
+      ...vw("v-brush","paintbrush",IMG("u05-paintbrush"),["paint brush"]),
+      ...vw("v-clip","paper clip",IMG("u05-paperclip"),["paperclip"])
+    ],"triangle · rectangle · shell · paintbrush · paper clip."),
+    la("Cambridge practice · Listen and write","Unit 5: Listen. Write the word.",[
+      lw("l1","centimetres",["centimeters","centimetre","centimeter"]),lw("l2","ruler"),lw("l3","twenty")
+    ],"centimetres (US: centimeters) · ruler · twenty."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 87 · Clever Birbal: Listen. Choose a word from the box.",[
+      gap("g1","One day, King Akbar picked up a piece of ___ and drew a line on the floor.",["chalk"]),
+      gap("g2","Then he ___ a long line under King Akbar's line.",["drew"]),
+      gap("g3","‘My line is ___ than your line.’",["longer"]),
+      gap("g4","‘So your line is ___!’",["shorter"]),
+      gap("g5","King Akbar ___.",["laughed"])
+    ],"One day, King Akbar picked up a piece of chalk and drew a line on the floor. … Then he drew a long line under King Akbar's line. ‘Look,’ said Birbal. ‘My line is longer than your line. So your line is shorter!’ King Akbar laughed.",
+    {readingId:"u5-birbal",say:"One day, King Akbar picked up a piece of chalk and drew a line on the floor. Birbal looked at the line and thought. Then he drew a long line under King Akbar's line. Look, said Birbal. My line is longer than your line. So your line is shorter! King Akbar laughed.",wordBank:["chalk","drew","longer","shorter","laughed","ate","saw"]}),
+    la("Cambridge practice · Listen and match","Learner's Book page 86: We went to the zoo. What did you see? Listen and match.",[
+      match("m1","Listen and match.",[{img:IMG("u05-lion"),say:"a lion"},{img:IMG("u05-elephant"),say:"an elephant"},{img:IMG("u05-giraffe"),say:"a giraffe"},{img:IMG("u05-cheetah"),say:"a cheetah"},{img:IMG("u05-chimpanzee"),say:"a chimpanzee"}],["a giraffe","a chimpanzee","a lion","a cheetah","an elephant"],["a lion","an elephant","a giraffe","a cheetah","a chimpanzee"])
+    ],"a lion · an elephant · a giraffe · a cheetah · a chimpanzee.",{say:"We went to the zoo. I saw a lion, an elephant, a giraffe, a cheetah and a chimpanzee."}),
+    la("Cambridge practice · Answer, letters and grammar","Unit 5: Write.",[
+      full("a1","Where did you go yesterday?","We went to the zoo.",["went"]),
+      full("a2","What did you see?","I saw a lion.",["saw"],IMG("u05-lion")),
+      scr("s1","g-e-r-a-f-f-i","giraffe"),
+      scr("s2","e-r-c-q-a-s-u","square"),
+      gap("f1","What ___ you see?",["did"]),
+      gap("f2","Did you see an antelope? No, I ___.",["didn't","didn’t","did not"])
+    ],"We went to the zoo. · I saw a lion. · giraffe · square · What did you see? · No, I didn't.")
+  ];
   reg("cam-s2-en-u5","Unit 5 · Let's measure","Global English 2 · Unit 5 · Learner's Book pp. 80–95 · Workbook pp. 66–79",
-    [["Using numbers","Count in tens",1],["Shapes, patterns and numbers","Shapes · describe · size before colour",2],["How did people measure long ago?","measure · centimetres and metres",1],["Past simple (irregular verbs)","saw, went, thought · Clever Birbal",3],["Words that sound the same","Homophones · clever, fast, heavy · count in twos",4],["Many ways to count to ten","Read and respond",2],["Project challenge","100 shapes",1],...xg(U5_X)],[...U5_Q,...U5_X],[
+    [["Using numbers","Count in tens",1],["Shapes, patterns and numbers","Shapes · describe · size before colour",2],["How did people measure long ago?","measure · centimetres and metres",1],["Past simple (irregular verbs)","saw, went, thought · Clever Birbal",3],["Words that sound the same","Homophones · clever, fast, heavy · count in twos",4],["Many ways to count to ten","Read and respond",2],["Project challenge","100 shapes",1],...xg(U5_X),CPG(U5_C)],[...U5_Q,...U5_X,...U5_C],[
       remember("u5","Unit 5","Learner's Book · Unit 5 · Let's measure",[
         "New words: circle, square, triangle, rectangle, heart, forty, ninety, one hundred, measure",
         "Count in tens: ten, twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred",
@@ -1036,8 +1242,40 @@
       flex("f1","Write a fact about an insect: An ant has …","An ant has six legs.",["legs"])
     ],"fact · honey · silk · bit · blew · ran · How many legs does a spider have? · What do crickets eat?")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U6_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 6: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-bee","bee",IMG("u06-bee")),
+      ...vw("v-cri","cricket",IMG("u06-cricket")),
+      ...vw("v-worm","worm",IMG("u06-worm")),
+      ...vw("v-spi","spider",IMG("u06-spider")),
+      ...vw("v-but","butterfly",IMG("u06-butterfly"))
+    ],"bee · cricket · worm · spider · butterfly."),
+    la("Cambridge practice · Listen and write","Unit 6: Listen. Write the word.",[
+      lw("l1","insect"),lw("l2","wings"),lw("l3","antennae",["antennas"])
+    ],"insect · wings · antennae."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 101 · Spiders: Listen. Choose a word from the box.",[
+      gap("g1","Spiders are not insects. All spiders have ___ legs.",["eight","8"]),
+      gap("g2","They don't have antennae or ___.",["wings"]),
+      gap("g3","A spider makes a ___ from silk in its body.",["web"]),
+      gap("g4","The silk is very light and very ___.",["strong"]),
+      gap("g5","Most spiders eat ___.",["insects"])
+    ],"Spiders are not insects. All spiders have eight legs. They don't have antennae or wings. … A spider makes a web from silk in its body. The silk is very light and very strong. Most spiders eat insects.",
+    {readingId:"u6-spiders",say:"Spiders are not insects. All spiders have eight legs. They don't have antennae or wings. Some spiders live under the ground. Others make webs. A spider makes a web from silk in its body. The silk is very light and very strong. Most spiders eat insects.",wordBank:["eight","wings","web","strong","insects","six","honey"]}),
+    la("Cambridge practice · Look and match","Learner's Book page 97: Match each picture to the word.",[
+      match("m1","Look and match.",[{img:IMG("u06-ant")},{img:IMG("u06-butterfly")},{img:IMG("u06-spider")},{img:IMG("u06-worm")},{img:IMG("u06-cricket")}],["worm","cricket","ant","spider","butterfly"],["ant","butterfly","spider","worm","cricket"])
+    ],"ant · butterfly · spider · worm · cricket."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 6: Write.",[
+      full("a1","How many legs does an insect have?","An insect has six legs.",["six"]),
+      full("a2","What do spiders eat?","Most spiders eat insects.",["insects"]),
+      scr("s1","t-u-b-l-f-e-t-y-r","butterfly"),
+      scr("s2","d-r-s-p-i-e","spider"),
+      gap("f1","___ do you eat breakfast? I eat breakfast at home.",["Where"]),
+      gap("f2","How ___ legs does a spider have?",["many"])
+    ],"An insect has six legs. · Most spiders eat insects. · butterfly · spider · Where do you eat breakfast? · How many legs does a spider have?")
+  ];
   reg("cam-s2-en-u6","Unit 6 · All about bugs","Global English 2 · Unit 6 · Learner's Book pp. 96–111 · Workbook pp. 80–93",
-    [["Bugs and other garden animals","Key words · where are they?",3],["Crickets and other insects","What is an insect?",2],["Ants and spiders","Facts · same and different",3],["Writing questions","How? What? Where?",2],["Rhyming words, long e","Rhymes · ee, ea, e",2],["Little Ant","Read and respond · past tense",2],["Project challenge","Life cycle",1],...xg(U6_X)],[...U6_Q,...U6_X],[
+    [["Bugs and other garden animals","Key words · where are they?",3],["Crickets and other insects","What is an insect?",2],["Ants and spiders","Facts · same and different",3],["Writing questions","How? What? Where?",2],["Rhyming words, long e","Rhymes · ee, ea, e",2],["Little Ant","Read and respond · past tense",2],["Project challenge","Life cycle",1],...xg(U6_X),CPG(U6_C)],[...U6_Q,...U6_X,...U6_C],[
       remember("u6","Unit 6","Learner's Book · Unit 6 · All about bugs",[
         "New words: bee, cricket, worm, spider, fact, honey, silk, bit, blew, ran",
         "Key words: web, butterfly, bee, cricket, ant, worm, spider",
@@ -1188,8 +1426,40 @@
       flex("f1","How do you plant a tree? Write the first step: First, …","First, dig a hole.",["hole"])
     ],"roots · biography · Are these OK? · Can I have two mangoes, please? · First, dig a hole.")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U7_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 7: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-rec","recycle",IMG("u07-recycle")),
+      ...vw("v-box","boxes",IMG("u07-boxes")),
+      ...vw("v-tow","paper towels",IMG("u07-paper-towels")),
+      ...vw("v-snow","snow",IMG("u07-snow")),
+      ...vw("v-soap","soap",IMG("u07-soap"))
+    ],"recycle · boxes · paper towels · snow · soap."),
+    la("Cambridge practice · Listen and write","Unit 7: Listen. Write the word.",[
+      lw("l1","wood"),lw("l2","seeds"),lw("l3","leaf")
+    ],"wood · seeds · leaf."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book pages 125–126 · Wangari Maathai: Listen. Choose a word from the box.",[
+      gap("g1","Wangari took ___ from trees.",["seeds"]),
+      gap("g2","She planted the seeds in her ___.",["garden"]),
+      gap("g3","She ___ them every day.",["watered"]),
+      gap("g4","The seeds grew into little ___.",["trees"]),
+      gap("g5","Wangari gave the little trees to the ___ and children in her village.",["women"])
+    ],"Wangari took seeds from trees. She planted the seeds in her garden. She watered them every day. The seeds grew into little trees. Wangari gave the little trees to the women and children in her village.",
+    {readingId:"u7-wangari",say:"Wangari took seeds from trees. She planted the seeds in her garden. She watered them every day. The seeds grew into little trees. Wangari gave the little trees to the women and children in her village.",wordBank:["seeds","garden","watered","trees","women","river","figs"]}),
+    la("Cambridge practice · Look and match","Learner's Book page 115: Match each picture to the key word.",[
+      match("m1","Look and match.",[{img:IMG("u07-planting")},{img:IMG("u07-watering")},{img:IMG("u07-picking-up")},{img:IMG("u07-recycle")}],["recycle","picking up","planting","watering"],["planting","watering","picking up","recycle"])
+    ],"planting · watering · picking up · recycle."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 7: Write.",[
+      full("a1","What is this plant?","This is a potato plant.",["potato"]),
+      full("a2","Can you think of a fruit that grows on a tree?","Apples grow on trees.",["tree"]),
+      scr("s1","p-a-l-n-e-p-i-p-e","pineapple"),
+      scr("s2","a-g-m-n-o","mango"),
+      gap("f1","What are ___? These are tomatoes.",["these"]),
+      gap("f2","What's ___? That's a leaf.",["that"])
+    ],"This is a potato plant. · Apples grow on trees. · pineapple · mango · What are these? · What's that?")
+  ];
   reg("cam-s2-en-u7","Unit 7 · The world around us","Global English 2 · Unit 7 · Learner's Book pp. 114–129 · Workbook pp. 94–107",
-    [["Caring for planet Earth","Key words · who is doing what?",3],["Plants and flowers","Parts of a plant · poem",2],["The importance of trees","Gifts from trees · recycling",3],["this, these, that, those","At the market · planting steps",3],["Long o","oa, ow, o_e · sounds of ow",3],["Wangari Maathai","Biography",2],["Project challenge","National tree, flower and bird",1],...xg(U7_X)],[...U7_Q,...U7_X],[
+    [["Caring for planet Earth","Key words · who is doing what?",3],["Plants and flowers","Parts of a plant · poem",2],["The importance of trees","Gifts from trees · recycling",3],["this, these, that, those","At the market · planting steps",3],["Long o","oa, ow, o_e · sounds of ow",3],["Wangari Maathai","Biography",2],["Project challenge","National tree, flower and bird",1],...xg(U7_X),CPG(U7_C)],[...U7_Q,...U7_X,...U7_C],[
       remember("u7","Unit 7","Learner's Book · Unit 7 · The world around us",[
         "New words: planting, watering, recycle, boxes, cards, soap, snow, stone, roots, biography",
         "Key words: planting, bin, watering, picking up, recycle",
@@ -1337,8 +1607,40 @@
       flex("f1","Write about your dream home: My dream home will have …","My dream home will have a slide.",["will"])
     ],"lamp · refrigerator · won't · Will we have a tunnel? · My dream home will have …")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U8_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 8: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-roof","roof",IMG("u08-roof")),
+      ...vw("v-lad","ladder",IMG("u08-ladder")),
+      ...vw("v-sta","stairs",IMG("u08-stairs")),
+      ...vw("v-bas","basket",IMG("u08-basket")),
+      ...vw("v-bed","bed",IMG("u08-bed"))
+    ],"roof · ladder · stairs · basket · bed."),
+    la("Cambridge practice · Listen and write","Unit 8: Listen. Write the word.",[
+      lw("l1","kitchen"),lw("l2","bathroom"),lw("l3","bedroom")
+    ],"kitchen · bathroom · bedroom."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 140 · Rabbit homes: Listen. Choose a word from the box.",[
+      gap("g1","Most rabbits build their homes under the ___.",["ground"]),
+      gap("g2","A rabbit home has lots of ___.",["tunnels"]),
+      gap("g3","Some tunnels lead to rooms where the rabbits ___.",["sleep"]),
+      gap("g4","When a rabbit sees a ___ or other enemy, it stamps on the ground.",["fox"]),
+      gap("g5","It stamps on the ground with its back ___.",["foot"])
+    ],"Most rabbits build their homes under the ground. A rabbit home has lots of tunnels. Some tunnels lead to rooms where the rabbits sleep. … When a rabbit sees a fox or other enemy, it stamps on the ground with its back foot.",
+    {readingId:"u8-animals",say:"Most rabbits build their homes under the ground. A rabbit home has lots of tunnels. Some tunnels lead to rooms where the rabbits sleep. There are special rooms for baby rabbits and their mother. When a rabbit sees a fox or other enemy, it stamps on the ground with its back foot.",wordBank:["ground","tunnels","sleep","fox","foot","pond","mud"]}),
+    la("Cambridge practice · Look and match","Learner's Book pages 132 and 136: Match each picture to the word.",[
+      match("m1","Look and match.",[{img:IMG("u08-shower")},{img:IMG("u08-table")},{img:IMG("u08-swings")},{img:IMG("u08-bridge")}],["bridge","shower","swings","table"],["shower","table","swings","bridge"])
+    ],"shower · table · swings · bridge."),
+    la("Cambridge practice · Answer, letters and grammar","Unit 8: Write.",[
+      full("a1","What's in your room?","There is a bed in my bedroom.",["bed"]),
+      full("a2","Will we have a tunnel or a bridge?","We will have a bridge.",["will"]),
+      scr("s1","f-o-r-o","roof"),
+      scr("s2","e-v-a-r-e-b","beaver"),
+      gap("f1","Will the paper clip slide with 2 books? Yes, it ___.",["will"]),
+      gap("f2","Did it slide? No, it ___.",["didn't","didn’t","did not"])
+    ],"There is a bed in my bedroom. · We will have a bridge. · roof · beaver · Yes, it will. · No, it didn't.")
+  ];
   reg("cam-s2-en-u8","Unit 8 · Home, sweet home","Global English 2 · Unit 8 · Learner's Book pp. 130–145 · Workbook pp. 108–121",
-    [["Different kinds of homes","Key words · poem",2],["Inside a home","Rooms · chores · riddles",3],["Homes around the world","Adobe, stilt, cave houses, skyscrapers",2],["Using future form will","Playground · Will it slide?",3],["Long u","oo, ue, ew, u_e",2],["Where do animals build homes?","Rabbits, termites, beavers",3],["Project challenge","Playroom",1],...xg(U8_X)],[...U8_Q,...U8_X],[
+    [["Different kinds of homes","Key words · poem",2],["Inside a home","Rooms · chores · riddles",3],["Homes around the world","Adobe, stilt, cave houses, skyscrapers",2],["Using future form will","Playground · Will it slide?",3],["Long u","oo, ue, ew, u_e",2],["Where do animals build homes?","Rabbits, termites, beavers",3],["Project challenge","Playroom",1],...xg(U8_X),CPG(U8_C)],[...U8_Q,...U8_X,...U8_C],[
       remember("u8","Unit 8","Learner's Book · Unit 8 · Home, sweet home",[
         "New words: roof, stairs, ladder, basket, shower, bed, table, swings, bridge, lamp, refrigerator, won't",
         "Key words: roof, wall, stairs, ladder, railing, basket",
@@ -1487,8 +1789,40 @@
       flex("f1","Which do you like better, the city or the country? Write: I like …","I like the country better.",["like"])
     ],"Can I take your order, please? · I won't go to the Moon. · I like the city/the country better.")
   ];
+  // Bổ sung 01/12: Cambridge practice
+  const U9_C=[
+    la("Cambridge practice · Vocabulary Write","Unit 9: Look and copy (1st try). Then listen and write it again (2nd try).",[
+      ...vw("v-hel","helicopter",IMG("u09-helicopter")),
+      ...vw("v-fer","ferry",IMG("u09-ferry")),
+      ...vw("v-tra","traffic",IMG("u09-traffic")),
+      ...vw("v-mus","musicians",IMG("u09-musicians")),
+      ...vw("v-und","underground train",IMG("u09-underground"))
+    ],"helicopter · ferry · traffic · musicians · underground train."),
+    la("Cambridge practice · Listen and write","Unit 9: Listen. Write the word.",[
+      lw("l1","museum"),lw("l2","library"),lw("l3","river")
+    ],"museum · library · river."),
+    la("Cambridge practice · Listen and fill in the blanks","Learner's Book page 157 · City Mouse and Country Mouse: Listen. Choose a word from the box.",[
+      gap("g1","That evening, Callie arrived in the ___.",["city"]),
+      gap("g2","There were ___ and cafes, bright lights and music.",["shops"]),
+      gap("g3","There were shops and cafes, bright ___ and music.",["lights"]),
+      gap("g4","There were shops and cafes, bright lights and ___.",["music"]),
+      gap("g5","The party was at the top of a high ___.",["building"])
+    ],"That evening, Callie arrived in the city. The city streets were full of life. There were shops and cafes, bright lights and music. … The party was at the top of a high building.",
+    {readingId:"u9-mouse",say:"That evening, Callie arrived in the city. The city streets were full of life. There were shops and cafes, bright lights and music. Some mice waved to Callie. The party was at the top of a high building.",wordBank:["city","shops","lights","music","building","owl","picnic"]}),
+    la("Cambridge practice · Listen and match","Learner's Book page 148 · Workbook page 124: At the aquarium. Listen and match.",[
+      match("m1","Listen and match.",[{img:IMG("u09-wb-jellyfish"),say:"jellyfish"},{img:IMG("u09-wb-penguin"),say:"penguin"},{img:IMG("u09-wb-turtle"),say:"turtle"},{img:IMG("u09-wb-shark"),say:"shark"},{img:IMG("u09-wb-octopus"),say:"octopus"}],["shark","octopus","jellyfish","turtle","penguin"],["jellyfish","penguin","turtle","shark","octopus"])
+    ],"jellyfish · penguin · turtle · shark · octopus.",{say:"Meet our amazing animals: the jellyfish, the penguin, the turtle, the shark and the octopus."}),
+    la("Cambridge practice · Answer, letters and grammar","Unit 9: Write.",[
+      full("a1","Excuse me. Where is the skate park?","Walk straight ahead. The skate park is on the right.",["right"],IMG("u09-city-map")),
+      full("a2","What will you do tomorrow?","I will visit the zoo.",["will"]),
+      scr("s1","h-a-r-s-k","shark"),
+      scr("s2","u-m-s-u-e-m","museum"),
+      gap("f1","Can I have ___ hat, please? (that / those)",["that"]),
+      gap("f2","Can I take your ___, please?",["order"])
+    ],"The skate park is on the right. · I will visit the zoo. · shark · museum · Can I have that hat, please? · Can I take your order, please?")
+  ];
   reg("cam-s2-en-u9","Unit 9 · Let's explore the city!","Global English 2 · Unit 9 · Learner's Book pp. 146–161 · Workbook pp. 122–135",
-    [["Things in a city","Key words · I do too! · poem",3],["At the aquarium","Describing words · the aquarium shop",2],["Going places","Directions · cafe menu",2],["The past, present and future","Brochure · will · won't",2],["Opposites","Song · -ly words",2],["City Mouse and Country Mouse","Read and respond · fable",3],["Project challenge","Your own cafe",1],...xg(U9_X)],[...U9_Q,...U9_X],[
+    [["Things in a city","Key words · I do too! · poem",3],["At the aquarium","Describing words · the aquarium shop",2],["Going places","Directions · cafe menu",2],["The past, present and future","Brochure · will · won't",2],["Opposites","Song · -ly words",2],["City Mouse and Country Mouse","Read and respond · fable",3],["Project challenge","Your own cafe",1],...xg(U9_X),CPG(U9_C)],[...U9_Q,...U9_X,...U9_C],[
       remember("u9","Unit 9","Learner's Book · Unit 9 · Let's explore the city!",[
         "New words: traffic, helicopter, ferry, musicians, night, down, found, strong, frown, quickly, quietly",
         "Key words: traffic, helicopter, ferry, musicians, underground train",

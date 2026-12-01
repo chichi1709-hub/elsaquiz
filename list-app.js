@@ -222,13 +222,14 @@ function correctFor(item,given){
     const actual=(Array.isArray(given)?given:[]).map(normalizeChoice).sort();
     return expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
   }
-  if(item.type==="fill"){const numeric=numericAnswerMatch(item.answer,given);if(numeric!==null) return numeric}
+  if(item.type==="fill"){const numeric=numericAnswerMatch(item.answer,given);if(numeric) return true;if(numeric===false&&item.answer.every(a=>/^-?\d+(\.\d+)?$/.test(String(a).trim()))) return false}
   if(item.type==="fill") return item.answer.some(answer=>normalize(answer)===normalize(given));
   return normalizeChoice(item.answer)===normalizeChoice(given);
 }
 
 function fieldHasAnswer(field,given){
   if(field.type==="multi"||field.type==="connect"||field.type==="wordsearch"||field.type==="tapframe"||field.type==="pick") return Array.isArray(given)&&given.length>0;
+  if(field.type==="match") return Array.isArray(given)&&given.some(Boolean);
   if(field.type==="multi-any") return Array.isArray(given)&&given.length>=field.min;
   if(field.type==="draw") return Boolean(given&&Array.isArray(given.strokes)&&given.strokes.some(stroke=>Array.isArray(stroke)&&stroke.length>1));
   return String(given??"").trim().length>0;
@@ -269,12 +270,15 @@ function fieldCorrect(field,given){
     const picked=(Array.isArray(given)?given:[]).map(Number).sort((a,b)=>a-b),unit=field.answer;
     return picked.length===unit&&picked[0]%unit===0&&picked.every((cell,index)=>cell===picked[0]+index)&&picked[unit-1]<field.items.length;
   }
+  // Nối cặp (match): mỗi hình bên trái nối đúng 1 chữ bên phải.
+  if(field.type==="match") return Array.isArray(given)&&field.answer.every((answer,i)=>normalizeChoice(given[i]||"")===normalizeChoice(answer));
   if(field.type==="multi"||field.type==="connect"||field.type==="wordsearch"){
     const expected=field.answer.map(normalizeChoice).sort();
     const actual=(Array.isArray(given)?given:[]).map(normalizeChoice).sort();
     return expected.length===actual.length&&expected.every((value,index)=>value===actual[index]);
   }
-  if(field.type==="fill"&&!field.strict&&!field.flexible){const numeric=numericAnswerMatch(field.answer,given);if(numeric!==null) return numeric}
+  if(field.type==="fill"&&!field.strict&&!field.flexible){const numeric=numericAnswerMatch(field.answer,given);if(numeric) return true;if(numeric===false&&field.answer.every(a=>/^-?\d+(\.\d+)?$/.test(String(a).trim()))) return false}
+  // (01/12) Đáp án vừa chữ vừa số (["nine","9"]): bé gõ "nine" không khớp số thì so tiếp bằng chữ ở dưới.
   // Câu tự viết của quiz Cam (field.cover, vd. 0.5): đúng khi viết y câu mẫu, HOẶC câu có ≥2 từ, chứa đủ một cụm từ khoá
   // (answer[1…]) VÀ chứa ≥ cover phần các từ chính của câu mẫu answer[0] — tránh trường hợp chỉ cần 1 từ là đúng.
   if(field.type==="fill"&&field.flexible&&field.cover){
@@ -304,6 +308,7 @@ function expectedAnswerText(item){
     if(field.type==="multi-any") return `${field.label}: any ${field.min} listed needs`;
     if(field.type==="tapframe") return `${field.label}: ${field.answer} counters (start at the top left, fill the top row first)`;
     if(field.type==="pick") return `${field.label}: ${field.items.slice(0,field.answer).map(mvName).join(", ")}`;
+    if(field.type==="match") return `${field.label}: ${field.left.map((left,i)=>`${left.label||left.say||i+1} → ${field.answer[i]}`).join(", ")}`;
     const expected=field.type==="fill"?field.answer[0]:Array.isArray(field.answer)?field.answer.join(" • "):field.answer;
     return `${field.label}: ${expected}`;
   }).join(" | ");
@@ -674,6 +679,21 @@ function visualMarkup(spec){
   return `<div class="math-visual mv-${escapeHtml(spec.kind)}">${body}</div>`;
 }
 
+// Nút 🔊 nghe (user 01/12: dạng "Listen and …" của Cambridge): máy đọc to chữ trong data-say (giọng en-GB nếu có).
+const sayButton=(text,label="Listen")=>text?`<span class="say-btn" role="button" tabindex="0" data-say="${escapeHtml(text)}" aria-label="${escapeHtml(label)}">🔊<small>${escapeHtml(label)}</small></span>`:"";
+function speakText(text){
+  try{
+    const synth=window.speechSynthesis;if(!synth||!text) return;
+    synth.cancel();
+    const utter=new SpeechSynthesisUtterance(text),voices=synth.getVoices();
+    utter.voice=voices.find(v=>/en[-_]GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;
+    utter.lang=utter.voice?.lang||"en-GB";utter.rate=0.85;
+    synth.speak(utter);
+  }catch{}
+}
+document.addEventListener("click",event=>{const button=event.target.closest?.(".say-btn");if(!button) return;event.preventDefault();event.stopPropagation();speakText(button.dataset.say)},true);
+document.addEventListener("keydown",event=>{const button=event.target.closest?.(".say-btn");if(button&&(event.key==="Enter"||event.key===" ")){event.preventDefault();speakText(button.dataset.say)}},true);
+
 function compoundFieldMarkup(field,value,index,showResult,disabled){
   const fieldId=escapeHtml(field.id),label=escapeHtml(field.label);
   // field.bigImg: ảnh minh hoạ to, nằm trên câu hỏi (ảnh chụp/hình hoạt động cần nhìn rõ). field.visual: hình Toán vẽ bằng code, cũng nằm trên.
@@ -682,9 +702,9 @@ function compoundFieldMarkup(field,value,index,showResult,disabled){
   const typeClass=` ${escapeHtml(field.type)}-field`;
   const correct=showResult&&fieldCorrect(field,value);
   const result=showResult?`<small class="compound-field-result ${correct?"good":"try"}">${correct?"✓ Correct":"✕ Check this part"}</small>`:"";
-  const fieldImage=field.visual?visualMarkup(field.visual):field.img
+  const fieldImage=(field.visual?visualMarkup(field.visual):field.img
     ? `<img class="compound-field-image" src="${escapeHtml(field.img)}" alt="Picture for ${label}" loading="lazy">`
-    : field.icon&&!interactive?`<span class="compound-field-icon" aria-hidden="true">${escapeHtml(field.icon)}</span>`:"";
+    : field.icon&&!interactive?`<span class="compound-field-icon" aria-hidden="true">${escapeHtml(field.icon)}</span>`:"")+sayButton(field.say);
   if(interactive){
     const picked=Array.isArray(value)?value.map(Number):[];
     const cell=(inner,i,extra="")=>`<button type="button" class="${field.type==="tapframe"?"tap-cell":"pick-item"}${picked.includes(i)?" on":""}" data-field="${fieldId}" data-cell="${i}" aria-pressed="${picked.includes(i)}"${extra}${disabled}>${inner}</button>`;
@@ -708,6 +728,14 @@ function compoundFieldMarkup(field,value,index,showResult,disabled){
   }
   if(field.type==="draw"){
     return `<div class="compound-field drawing-field" data-field="${fieldId}"><div class="drawing-label"><strong>${label}</strong><button class="clear-drawing" type="button"${disabled}>Clear drawing</button></div><canvas class="drawing-canvas" data-field="${fieldId}" width="720" height="260" aria-label="${label}"></canvas>${result}</div>`;
+  }
+  // Dạng NỐI CẶP (user 01/12, "Listen/Look and match" của Cambridge): cột trái là hình (left[{img,label?,say?}]),
+  // cột phải là chữ (right[…], đã xáo sẵn); chạm 1 hình rồi chạm 1 chữ → kẻ đường. Đúng khi mọi cặp đúng (answer[i] = chữ của hình i).
+  if(field.type==="match"){
+    const given=Array.isArray(value)?value:[];
+    const left=field.left.map((item,i)=>`<button type="button" class="match-item match-left${given[i]?" linked":""}" data-left="${i}"${disabled}>${item.img?`<img src="${escapeHtml(item.img)}" alt="" loading="lazy">`:""}${item.label?`<span>${escapeHtml(item.label)}</span>`:""}${item.say?sayButton(item.say,""):""}<i class="connect-dot" aria-hidden="true"></i></button>`).join("");
+    const right=field.right.map(word=>`<button type="button" class="match-item match-right${given.includes(word)?" linked":""}" data-right="${escapeHtml(word)}"${disabled}>${field.rightImages?.[word]?`<img src="${escapeHtml(field.rightImages[word])}" alt="" loading="lazy">`:""}<span>${escapeHtml(word)}</span><i class="connect-dot" aria-hidden="true"></i></button>`).join("");
+    return `<div class="compound-field match-field${visualClass}" data-field="${fieldId}"><div class="compound-field-content"><strong>${label}</strong>${sayButton(field.say)}<small class="multi-select-hint">Tap a picture, then tap the word that goes with it. Tap a picture again to undo.</small><div class="match-board connect-board" data-field="${fieldId}"><svg class="connect-lines" aria-hidden="true"></svg><div class="connect-col">${left}</div><div class="connect-col">${right}</div></div>${result}</div></div>`;
   }
   // Dạng NỐI (user 27/11, Science Cam): hình ở giữa (field.center {img,label}), các hình lựa chọn 2 bên (choiceImages),
   // bé chạm vào mọi hình đúng → kẻ đường nối tới hình giữa. Chấm như multi (đúng và đủ).
@@ -737,7 +765,22 @@ function drawConnectLines(board){
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x2}" cy="${y2}" r="5"/><circle cx="${x1}" cy="${y1}" r="5"/>`;
   }).join("");
 }
-window.addEventListener("resize",()=>document.querySelectorAll(".connect-board").forEach(drawConnectLines));
+// Kẻ đường nối cặp (match): chấm của hình trái → chấm của chữ phải.
+function drawMatchLines(board,list){
+  const svg=board?.querySelector(".connect-lines");if(!svg) return;
+  const b=board.getBoundingClientRect(),dot=el=>{const d=el.querySelector(".connect-dot").getBoundingClientRect();return [d.left+d.width/2-b.left,d.top+d.height/2-b.top]};
+  svg.setAttribute("width",b.width);svg.setAttribute("height",b.height);svg.setAttribute("viewBox",`0 0 ${b.width} ${b.height}`);
+  const rights=[...board.querySelectorAll(".match-right")];
+  svg.innerHTML=[...board.querySelectorAll(".match-left")].map(left=>{
+    const word=list[Number(left.dataset.left)],right=word&&rights.find(r=>r.dataset.right===word);if(!right) return "";
+    const [x1,y1]=dot(left),[x2,y2]=dot(right);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="5"/><circle cx="${x2}" cy="${y2}" r="5"/>`;
+  }).join("");
+}
+window.addEventListener("resize",()=>{document.querySelectorAll(".connect-board:not(.match-board)").forEach(drawConnectLines);document.querySelectorAll(".match-board").forEach(board=>board._refresh?.())});
+
+// Ảnh trong Word Bank (item.wordBankImages {từ: ảnh}) — như hộp tranh của đề Cambridge Starters.
+const bankPicture=(item,word)=>item.wordBankImages?.[word]?`<img src="${escapeHtml(item.wordBankImages[word])}" alt="" loading="lazy">`:"";
 
 function questionMarkup(item,index){
   const state=readState(active),record=state.answers[index]||{};
@@ -758,8 +801,8 @@ function questionMarkup(item,index){
     const dropdownBank=Boolean(item.wordBank)&&item.fields.every(field=>field.type==="select");
     const wordBank=item.wordBank
       ? dropdownBank
-        ? `<aside class="activity-word-bank dropdown-word-bank" aria-label="Word Bank"><strong>Word Bank</strong><div>${item.wordBank.map(word=>`<span class="word-bank-chip">${escapeHtml(word)}</span>`).join("")}</div></aside>`
-        : `<aside class="activity-word-bank" aria-label="Word Bank"><strong>Word Bank — tap a word to fill the next blank</strong><div>${item.wordBank.map(word=>`<button class="word-bank-choice" type="button" data-word="${escapeHtml(word)}"${disabled}>${escapeHtml(word)}</button>`).join("")}</div></aside>`
+        ? `<aside class="activity-word-bank dropdown-word-bank${item.wordBankImages?" picture-word-bank":""}" aria-label="Word Bank"><strong>Word Bank</strong><div>${item.wordBank.map(word=>`<span class="word-bank-chip">${bankPicture(item,word)}${escapeHtml(word)}</span>`).join("")}</div></aside>`
+        : `<aside class="activity-word-bank${item.wordBankImages?" picture-word-bank":""}" aria-label="Word Bank"><strong>Word Bank — tap a word to fill the next blank</strong><div>${item.wordBank.map(word=>`<button class="word-bank-choice" type="button" data-word="${escapeHtml(word)}"${disabled}>${bankPicture(item,word)}${escapeHtml(word)}</button>`).join("")}</div></aside>`
       : "";
     answers=`<div class="compound-activity${dropdownBank?" dropdown-bank-activity":""}">${wordBank}${item.fields.map(field=>compoundFieldMarkup(field,values[field.id],index,showResult,disabled)).join("")}</div>`;
   }else if(item.type==="fill"){
@@ -788,7 +831,7 @@ function questionMarkup(item,index){
     ${imageMarkup}
     <div class="question-body">
       <div class="question-meta"><span>${escapeHtml(item.section)}</span><small class="save-status">${statusText}</small></div>
-      <h3>${escapeHtml(item.text)}</h3>
+      <h3>${escapeHtml(item.text)}</h3>${item.say?`<p class="say-row">${sayButton(item.say,"Listen")}</p>`:""}
       ${item.hint?`<p class="item-hint">${escapeHtml(item.hint)}</p>`:""}
       ${answers}${feedback}
     </div>
@@ -882,7 +925,7 @@ function readingCardMarkup(reading){
   }).join("");
   const instruction=notes?"Read these notes first.":bonus?"Extra practice from the class diary (not scored).":reference?"Use this source page for the questions in this section.":listening?"Listen to the complete story collection before answering its questions.":"Read this complete text before answering its questions.";
   const eyebrow=notes?"REMEMBER":bonus?"BONUS":reference?"LOOK AT THIS SOURCE PAGE":listening?"LISTEN TO THE WHOLE STORY FIRST":"READ THE WHOLE TEXT FIRST";
-  return `<section class="reading-library${reference?" reading-reference":""}" id="reading-${escapeHtml(reading.id)}"><div class="reading-library-heading"><h2>${escapeHtml(reading.title)}</h2><p>${instruction}</p></div><article class="reading-card">
+  return `<section class="reading-library${reference?" reading-reference":""}" id="reading-${escapeHtml(reading.id)}"><div class="reading-library-heading"><h2>${escapeHtml(reading.title)}</h2><p>${instruction}</p>${reading.say?`<p class="say-row">${sayButton(reading.say===true?reading.text:reading.say,"Listen to the text")}</p>`:""}</div><article class="reading-card">
     <header><p class="eyebrow">${eyebrow}</p><p>${escapeHtml(reading.byline||"")}</p></header>
     ${sourceLink}${extraLinks?`<div class="reading-links">${extraLinks}</div>`:""}
     ${images?`${transcript?`<p class="reading-step">📖 Look at the book: <b>${escapeHtml(reading.title)}</b></p>`:""}<div class="reading-gallery">${images}</div>`:""}
@@ -1110,7 +1153,26 @@ function attachQuestionEvents(){
         if(field.type==="connect") drawConnectLines(container.querySelector(".connect-board"));
         persist(values);
       }));
-      card.querySelectorAll(".connect-board").forEach(board=>{drawConnectLines(board);board.querySelectorAll("img").forEach(img=>img.addEventListener("load",()=>drawConnectLines(board)))});
+      card.querySelectorAll(".match-board").forEach(board=>{
+        const fieldId=board.dataset.field,field=item.fields.find(entry=>entry.id===fieldId);let pending=null;
+        const current=()=>{const list=Array.isArray(values[fieldId])?[...values[fieldId]]:[];while(list.length<field.left.length) list.push("");return list};
+        const refresh=()=>{const list=current();
+          board.querySelectorAll(".match-left").forEach(button=>{const i=Number(button.dataset.left);button.classList.toggle("linked",Boolean(list[i]));button.classList.toggle("pending",pending?.side==="left"&&pending.key===i)});
+          board.querySelectorAll(".match-right").forEach(button=>{button.classList.toggle("linked",list.includes(button.dataset.right));button.classList.toggle("pending",pending?.side==="right"&&pending.key===button.dataset.right)});
+          drawMatchLines(board,list)};
+        const link=(i,word)=>{const list=current();const old=list.indexOf(word);if(old>=0) list[old]="";list[i]=word;values[fieldId]=list;pending=null;persist(values);refresh()};
+        board.querySelectorAll(".match-left").forEach(button=>button.addEventListener("click",()=>{
+          const i=Number(button.dataset.left),list=current();
+          if(pending?.side==="right") return link(i,pending.key);
+          if(list[i]){list[i]="";values[fieldId]=list;pending=null;persist(values);return refresh()}
+          pending={side:"left",key:i};refresh()}));
+        board.querySelectorAll(".match-right").forEach(button=>button.addEventListener("click",()=>{
+          const word=button.dataset.right;
+          if(pending?.side==="left") return link(pending.key,word);
+          pending={side:"right",key:word};refresh()}));
+        board._refresh=refresh;refresh();board.querySelectorAll("img").forEach(img=>img.addEventListener("load",refresh));
+      });
+      card.querySelectorAll(".connect-board:not(.match-board)").forEach(board=>{drawConnectLines(board);board.querySelectorAll("img").forEach(img=>img.addEventListener("load",()=>drawConnectLines(board)))});
       card.querySelectorAll(".drawing-canvas").forEach(canvas=>bindDrawingCanvas(canvas,canvas.dataset.field,values,persist,false));
       card.querySelectorAll(".tap-cell,.pick-item").forEach(button=>button.addEventListener("click",()=>{
         const fieldId=button.dataset.field,cell=Number(button.dataset.cell);

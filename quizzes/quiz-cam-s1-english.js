@@ -27,13 +27,18 @@
   const word=(id,label,answers,icon)=>({id,label:`${label} ${hint(answers[0])}`,type:"fill",answer:answers,icon});
   const order=(id,words,answers,icon)=>({id,label:`Put the words in order: ${words.join(" / ")}`,type:"fill",answer:answers,icon});
   const sentence=(id,label,model,keys,icon)=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
+  // ─── Cambridge practice (bổ sung 01/12): Vocabulary Write 1st/2nd try, nghe-viết (say), nối cặp (match), xáo chữ ───
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
+  const copy2=(id,w,img,answers=[w])=>[pic({id:id+"-a",label:`1st try — look and copy: ${w}`,type:"fill",answer:answers},img),{id:id+"-b",label:`2nd try — write it again ${hint(w)}`,type:"fill",answer:answers,say:w}];
+  const listen=(id,w,answers=[w])=>({id,label:`Listen and write. ${hint(w)}`,type:"fill",answer:answers,say:w});
+  const letters=(id,scr,w)=>({id,label:`Look at the letters and write the word: ${scr}`,type:"fill",answer:[w]});
 
   // Thông tin chung của bộ
   const SUBJ={name:"English",icon:"📚",accent:"#9b69e8",soft:"#f5efff",scoreByField:true};
   const reg=(id,title,subtitle,groups,questions,readings)=>registerQuiz({id,uploadDate:"cam-s1-english",uploadLabel:"English · Global English 1",uploadSet:"Cambridge Stage 1",subjectKey:"language",title,
     subject:{...SUBJ,subtitle,groups:groupsOf(groups),questions,readings}});
   const remember=(id,title,byline,days)=>({id,title,byline,mode:"notes",days:days.map(([heading,items])=>({date:"",heading,items}))});
-  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images:images.map(IMG),text});
+  const ref=(id,title,byline,images,text="")=>({id,title,byline,mode:"reference",images:images.map(IMG),text,...(text?{say:true}:{})});   // bài đọc có chữ (truyện/bài đọc) → nút nghe; thơ/bài hát để text "" nên không đọc
 
   // ═════════ STARTER UNIT (Learner's Book pp. 10–17; Workbook không có Starter) ═════════
   const ST_Q=[
@@ -123,10 +128,33 @@
       choice("d-st-mixgreen","You want green paint. Which two colours do you mix?",["blue and yellow","red and blue","red and yellow"],"blue and yellow","🖌️"),
       choice("d-st-after","Count: 1, 2, 3, 4, 5, 6 … Which number comes after six?",["seven","five","eight"],"seven","🔢"),
       choice("d-st-s","Which word starts with the same letter as sun?",["scissors","ruler","book"],"scissors","🔤")
-    ],"Can I play, too? – Yes! Let's play. Blue + yellow = green. After six comes seven. sun and scissors both start with s.")
+    ],"Can I play, too? – Yes! Let's play. Blue + yellow = green. After six comes seven. sun and scissors both start with s."),
+    la("Cambridge practice · Starter unit · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-st-puppet","puppet",IMG("starter-puppet")),
+      ...copy2("cp-st-balloon","balloon",IMG("starter-balloon")),
+      ...copy2("cp-st-scissors","scissors",IMG("starter-scissors")),
+      ...copy2("cp-st-umbrella","umbrella",IMG("starter-umbrella"))
+    ],"puppet · balloon · scissors · umbrella."),
+    la("Cambridge practice · Starter unit · Listen and write","Learner's Book pages 11–14. Listen and write the word.",[
+      listen("cp-st-l1","head"),listen("cp-st-l2","green"),listen("cp-st-l3","ten")
+    ],"head · green · ten."),
+    la("Cambridge practice · Starter unit · Listen and fill in the blanks","Learner's Book page 10. Listen to the 'hello' poem. Choose a word from the box.",[
+      fill("cp-st-g1","Hi! Hello! ___ are you?","How"),
+      fill("cp-st-g2","How are you ___?","today"),
+      fill("cp-st-g3","I'm fine, ___ you. How are you?","thank"),
+      fill("cp-st-g4","Do you want to ___? Yes! Let's play!","play")
+    ],"Hi! Hello! How are you? How are you today? I'm fine, thank you. How are you? Do you want to play? Yes! Let's play!",{wordBank:["How","today","thank","play","fish","blue"],say:"Hi! Hello! How are you? How are you today? I'm fine, thank you. How are you? Do you want to play? Yes! Let's play!"}),
+    la("Cambridge practice · Starter unit · Look and match","Learner's Book page 11. Head, shoulders, knees and toes.",[
+      match("cp-st-m","Look and match the picture to the word.",[{img:IMG("starter-head")},{img:IMG("starter-shoulders")},{img:IMG("starter-knees")},{img:IMG("starter-toes")}],["knees","toes","head","shoulders"],["head","shoulders","knees","toes"])
+    ],"head · shoulders · knees · toes."),
+    la("Cambridge practice · Starter unit · Write","Learner's Book pages 12–17.",[
+      pic(sentence("cp-st-hat","What colour is your hat? Answer with a full sentence.","I have a blue hat.",["blue hat"]),IMG("starter-paper-hat")),
+      letters("cp-st-oct","o-c-t-u-p-o-s","octopus"),
+      fill("cp-st-tall","Grammar: How ___ is this pencil? – 6 paper clips.","tall")
+    ],"I have a blue hat. · octopus · How tall is this pencil?")
   ];
   reg("cam-s1-en-starter","Starter unit · Hello!","Global English 1 · Starter unit · Learner's Book pp. 10–17",
-    [["Hello!","Learner's Book Starter 1 · pp. 10–11",4],["Colours","Learner's Book Starter 2 · pp. 12–13",2],["Numbers 1–10","Learner's Book Starter 3 · pp. 14–15",4],["The alphabet","Learner's Book Starter 4 · pp. 16–17",2],["New words","Type the words · Starter unit",3],["Use it","Use the words in a new way",1]],
+    [["Hello!","Learner's Book Starter 1 · pp. 10–11",4],["Colours","Learner's Book Starter 2 · pp. 12–13",2],["Numbers 1–10","Learner's Book Starter 3 · pp. 14–15",4],["The alphabet","Learner's Book Starter 4 · pp. 16–17",2],["New words","Type the words · Starter unit",3],["Use it","Use the words in a new way",1],["Cambridge practice","Starters-style practice · Starter unit",5]],
     ST_Q,[
       remember("notes-cam-s1-en-starter","Remember — Starter unit","Global English 1 · Starter unit",[
         ["Learner's Book · Starter unit",[
@@ -268,11 +296,34 @@
     la("Think deeper · Unit 1 · What do you see?","Learner's Book pages 28–31.",[
       choice("d-u1-look","What does the girl do on her way to school?",["She looks left, right, up and down.","She reads a book.","She rides a bicycle."],"She looks left, right, up and down.","👀"),
       choice("d-u1-value","What is the value of the poem?",["It's a wonderful world.","Be a good sport!","Stay safe!"],"It's a wonderful world.","🌍")
-    ],"Look left. Look right. Look up and down. She sees flowers, birds, leaves and a lizard. Values: It's a wonderful world.",{readingId:"u1-poem"})
+    ],"Look left. Look right. Look up and down. She sees flowers, birds, leaves and a lizard. Values: It's a wonderful world.",{readingId:"u1-poem"}),
+    la("Cambridge practice · Unit 1 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u1-whiteboard","whiteboard",IMG("u01-whiteboard")),
+      ...copy2("cp-u1-books","books",IMG("u01-books")),
+      ...copy2("cp-u1-bicycle","bicycle",IMG("u01-bicycle")),
+      ...copy2("cp-u1-boat","boat",IMG("u01-boat"))
+    ],"whiteboard · books · bicycle · boat."),
+    la("Cambridge practice · Unit 1 · Listen and write","Learner's Book pages 19–22. Listen and write the word.",[
+      listen("cp-u1-l1","crayons"),listen("cp-u1-l2","purple"),listen("cp-u1-l3","computer")
+    ],"crayons · purple · computer."),
+    la("Cambridge practice · Unit 1 · Listen and fill in the blanks","Learner's Book page 22. Children around the world. Listen. Choose a word from the box.",[
+      fill("cp-u1-g1","My name is Amira. I am ___.","6"),
+      fill("cp-u1-g2","I use ___ at school.","computers"),
+      fill("cp-u1-g3","My name is Marat. I am 7. I ___ at school.","read"),
+      {...fill("cp-u1-g4","My name is Zak. I am 6. I do ___ at school.","maths"),answer:["maths","math"]}
+    ],"Amira is 6 and uses computers. Marat reads. Zak does maths.",{wordBank:["6","computers","read","maths","sing","bus"],say:"My name is Amira. I am 6. I use computers at school. My name is Marat. I am 7. I read at school. My name is Zak. I am 6. I do maths at school."}),
+    la("Cambridge practice · Unit 1 · Look and match","Learner's Book pages 19–20.",[
+      match("cp-u1-m","Look and match the picture to the words.",[{img:IMG("u01-whiteboard")},{img:IMG("u01-books")},{img:IMG("u01-red-ruler")},{img:IMG("u01-blue-book")}],["a blue book","a whiteboard","a red ruler","books"],["a whiteboard","books","a red ruler","a blue book"])
+    ],"a whiteboard · books · a red ruler · a blue book."),
+    la("Cambridge practice · Unit 1 · Write","Learner's Book pages 23–25.",[
+      pic(sentence("cp-u1-go","How do you go to school? Look and answer with a full sentence.","I go by bicycle.",["go by"]),IMG("u01-bicycle")),
+      letters("cp-u1-clock","k-c-o-l-c","clock"),
+      fill("cp-u1-he","Grammar: This is my friend. ___ is a boy. His name is Tomas.","He")
+    ],"I go by bicycle. · clock · He is a boy.")
   ];
   reg("cam-s1-en-u1","Unit 1 · Welcome to school","Global English 1 · Unit 1 · Learner's Book pp. 18–33 · Workbook pp. 8–21",
     [["What do we do at school?","1.1 · Learner's Book pp. 18–19 · Workbook p. 9",4],["In the classroom","1.2 · Learner's Book pp. 20–21",2],["Children around the world","1.3 · Learner's Book pp. 22–23 · Workbook pp. 12–13",5],
-     ["This is my friend","1.4 · Learner's Book pp. 24–25",3],["The alphabet","1.5 · Learner's Book pp. 26–27 · Workbook pp. 16–17",4],["What do you see?","1.6 · Learner's Book pp. 28–31 · Workbook p. 18",3],["New words","Type the words · Unit 1",3],["Use it & think deeper","Use the words · understand the poem",2]],
+     ["This is my friend","1.4 · Learner's Book pp. 24–25",3],["The alphabet","1.5 · Learner's Book pp. 26–27 · Workbook pp. 16–17",4],["What do you see?","1.6 · Learner's Book pp. 28–31 · Workbook p. 18",3],["New words","Type the words · Unit 1",3],["Use it & think deeper","Use the words · understand the poem",2],["Cambridge practice","Starters-style practice · Unit 1",5]],
     U1_Q,[
       remember("notes-cam-s1-en-u1","Remember — Unit 1","Global English 1 · Unit 1",[
         ["Learner's Book · Unit 1 · Welcome to school",[
@@ -419,11 +470,34 @@
     la("Think deeper · Unit 2 · Three families","Learner's Book pages 44–47.",[
       choice("d-u2-why","Why does the Martinez family make a cake, hats and a poster?",["It is Grandpa's birthday.","It is Saturday.","They go shopping."],"It is Grandpa's birthday.","🎂"),
       choice("d-u2-value","What is the value of “Three families”?",["We love our families.","Be a good sport!","Stay safe!"],"We love our families.","❤️")
-    ],"Everyone helps to plan a party for Grandpa: HAPPY BIRTHDAY, GRANDPA! Values: We love our families. Family time is fun!",{readingId:"u2-families"})
+    ],"Everyone helps to plan a party for Grandpa: HAPPY BIRTHDAY, GRANDPA! Values: We love our families. Family time is fun!",{readingId:"u2-families"}),
+    la("Cambridge practice · Unit 2 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u2-grandma","grandma",IMG("u02-grandma")),
+      ...copy2("cp-u2-grandpa","grandpa",IMG("u02-grandpa")),
+      ...copy2("cp-u2-beans","beans",IMG("u02-beans")),
+      ...copy2("cp-u2-soup","soup",IMG("u02-soup"))
+    ],"grandma · grandpa · beans · soup."),
+    la("Cambridge practice · Unit 2 · Listen and write","Learner's Book page 35. The sound of th. Listen and write the word.",[
+      listen("cp-u2-l1","mother"),listen("cp-u2-l2","father"),listen("cp-u2-l3","brother")
+    ],"mother · father · brother: all have th in the middle."),
+    la("Cambridge practice · Unit 2 · Listen and fill in the blanks","Learner's Book page 43. The cat. Listen. Choose a word from the box.",[
+      fill("cp-u2-g1","The cat has a ___.","hat"),
+      fill("cp-u2-g2","The cat has a ___.","map"),
+      fill("cp-u2-g3","The cat ___.","claps"),
+      fill("cp-u2-g4","The cat has a nap in Dad's ___.","lap")
+    ],"The cat has a hat. The cat has a map. The cat claps. The cat is back. The cat has a nap in Dad's lap.",{wordBank:["hat","map","claps","lap","cap","bed"],say:"The cat has a hat. The cat has a map. The cat claps. The cat is back. The cat has a nap in Dad's lap."}),
+    la("Cambridge practice · Unit 2 · Look and match","Learner's Book pages 35 and 40.",[
+      match("cp-u2-m","Look and match the picture to the word.",[{img:IMG("u02-grandpa")},{img:IMG("u02-grandma")},{img:IMG("u02-baby")},{img:IMG("u02-soup")},{img:IMG("u02-beans")}],["soup","baby","grandpa","beans","grandma"],["grandpa","grandma","baby","soup","beans"])
+    ],"grandpa · grandma · baby · soup · beans."),
+    la("Cambridge practice · Unit 2 · Write","Learner's Book pages 35–40.",[
+      pic(sentence("cp-u2-win","How many windows are there? Answer with a full sentence.","There are 4 windows.",["4 windows","four windows"]),IMG("u02-house")),
+      letters("cp-u2-baby","y-a-b-b","baby"),
+      fill("cp-u2-do","Grammar: What ___ you eat for breakfast? – I eat bread.","do")
+    ],"There are 4 windows. · baby · What do you eat for breakfast?")
   ];
   reg("cam-s1-en-u2","Unit 2 · Family time","Global English 1 · Unit 2 · Learner's Book pp. 34–49 · Workbook pp. 22–35",
     [["What do families do together?","2.1 · Learner's Book pp. 34–35 · Workbook p. 23",3],["At home","2.2 · Learner's Book pp. 36–37",3],["Let's count!","2.3 · Learner's Book pp. 38–39 · Workbook pp. 26–27",3],
-     ["What do you eat for breakfast?","2.4 · Learner's Book pp. 40–41",4],["Short a","2.5 · Learner's Book pp. 42–43 · Workbook p. 31",3],["Three families","2.6 · Learner's Book pp. 44–47 · Workbook p. 32",3],["New words","Type the words · Unit 2",3],["Use it & think deeper","Grammar · Three families",2]],
+     ["What do you eat for breakfast?","2.4 · Learner's Book pp. 40–41",4],["Short a","2.5 · Learner's Book pp. 42–43 · Workbook p. 31",3],["Three families","2.6 · Learner's Book pp. 44–47 · Workbook p. 32",3],["New words","Type the words · Unit 2",3],["Use it & think deeper","Grammar · Three families",2],["Cambridge practice","Starters-style practice · Unit 2",5]],
     U2_Q,[
       remember("notes-cam-s1-en-u2","Remember — Unit 2","Global English 1 · Unit 2",[
         ["Learner's Book · Unit 2 · Family time",[
@@ -562,11 +636,35 @@
       choice("d-u3-why","Why does Rabbit run?",["He hears a strange and scary sound.","He wants to play.","The lion is hungry."],"He hears a strange and scary sound.","🏃"),
       choice("d-u3-feel","How does Rabbit feel when he hears Ker-PLUNK?",["scared","happy","sleepy"],"scared","😨"),
       choice("d-u3-next","Rabbit thinks something is scary. What can he say next time?",["Let's go look at it.","Run, run, run!","Hurry!"],"Let's go look at it.","🔍")
-    ],"Rabbit hears a strange and scary sound and runs. He is scared. But the Ker-PLUNK is only a nut in the pond. Don't be scared. Let's go look at it.",{readingId:"u3-kerplunk"})
+    ],"Rabbit hears a strange and scary sound and runs. He is scared. But the Ker-PLUNK is only a nut in the pond. Don't be scared. Let's go look at it.",{readingId:"u3-kerplunk"}),
+    la("Cambridge practice · Unit 3 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u3-catch","catch",IMG("u03-catch")),
+      ...copy2("cp-u3-kick","kick",IMG("u03-kick")),
+      ...copy2("cp-u3-bounce","bounce",IMG("u03-bounce")),
+      ...copy2("cp-u3-knee","knee",IMG("u03-knee"))
+    ],"catch · kick · bounce · knee."),
+    la("Cambridge practice · Unit 3 · Listen and write","Learner's Book pages 51–60. Listen and write the word.",[
+      listen("cp-u3-l1","throw"),listen("cp-u3-l2","rabbit"),listen("cp-u3-l3","truck")
+    ],"throw · rabbit · truck."),
+    la("Cambridge practice · Unit 3 · Listen and fill in the blanks","Learner's Book page 59. Run, duck, run! Listen. Choose a word from the box.",[
+      fill("cp-u3-g1","I run in the ___. It's lots of fun!","sun"),
+      fill("cp-u3-g2","Help! I'm stuck in the ___!","mud"),
+      fill("cp-u3-g3","I can help. I have a ___.","truck"),
+      fill("cp-u3-g4","Thank you very ___!","much"),
+      fill("cp-u3-g5","Good ___!","luck")
+    ],"I run in the sun. Help! I'm stuck in the mud! I can help. I have a truck. Thank you very much! Good luck!",{wordBank:["sun","mud","truck","much","luck","bug","cup"],say:"I run in the sun. It's lots of fun! This duck runs. Run, duck, run! Help! I'm stuck in the mud! I can help. I have a truck. The duck is in the mud. She's stuck! Up, up, up! Thank you very much! The duck goes up. Good luck! Goodbye. The muddy duck runs again."}),
+    la("Cambridge practice · Unit 3 · Look and match","Learner's Book page 51.",[
+      match("cp-u3-m","Look and match the picture to the action.",[{img:IMG("u03-catch")},{img:IMG("u03-roll")},{img:IMG("u03-kick")},{img:IMG("u03-bounce")}],["bounce","catch","roll","kick"],["catch","roll","kick","bounce"])
+    ],"catch · roll · kick · bounce."),
+    la("Cambridge practice · Unit 3 · Write","Learner's Book pages 52–62.",[
+      pic(sentence("cp-u3-where","Where is the duck? Answer with a full sentence.","The duck is under the table.",["under table"]),IMG("u03-duck-under")),
+      letters("cp-u3-lion","n-o-i-l","lion"),
+      fill("cp-u3-can","Grammar: ___ you bounce a ball 4 times? – Yes, I can.","Can")
+    ],"The duck is under the table. · lion · Can you bounce a ball 4 times?")
   ];
   reg("cam-s1-en-u3","Unit 3 · Fun and games","Global English 1 · Unit 3 · Learner's Book pp. 50–65 · Workbook pp. 36–49",
     [["Let's have fun!","3.1 · Learner's Book p. 51",1],["Can you do it?","3.2 · Learner's Book pp. 52–53 · Workbook p. 39",3],["Games from around the world","3.3 · Learner's Book pp. 54–55 · Workbook p. 40",3],
-     ["Where is the duck?","3.4 · Learner's Book pp. 56–57 · Workbook p. 42",3],["Short u","3.5 · Learner's Book pp. 58–59 · Workbook p. 44",3],["The Ker-PLUNK","3.6 · Learner's Book pp. 60–63",2],["New words","Type the words · Unit 3",3],["Use it & think deeper","can · where · The Ker-PLUNK",2]],
+     ["Where is the duck?","3.4 · Learner's Book pp. 56–57 · Workbook p. 42",3],["Short u","3.5 · Learner's Book pp. 58–59 · Workbook p. 44",3],["The Ker-PLUNK","3.6 · Learner's Book pp. 60–63",2],["New words","Type the words · Unit 3",3],["Use it & think deeper","can · where · The Ker-PLUNK",2],["Cambridge practice","Starters-style practice · Unit 3",5]],
     U3_Q,[
       remember("notes-cam-s1-en-u3","Remember — Unit 3","Global English 1 · Unit 3",[
         ["Learner's Book · Unit 3 · Fun and games",[
@@ -705,11 +803,35 @@
       choice("d-u4-watch","The shoemaker is not sleeping. He is watching. What does he see?",["The elves are working.","The elves are sleeping.","A customer is buying shoes."],"The elves are working.","👀"),
       choice("d-u4-happy","How do the elves feel at the end?",["happy","tired","scared"],"happy","😊"),
       choice("d-u4-value","What is the value of the story?",["Saying thank you","Be a good sport!","Stay safe!"],"Saying thank you","🙏")
-    ],"The elves help the shoemaker. He watches and sees the elves working. He wants to thank them, so he makes new clothes. The elves are happy and the shoemaker is happy too. Values: Saying thank you.",{readingId:"u4-elves"})
+    ],"The elves help the shoemaker. He watches and sees the elves working. He wants to thank them, so he makes new clothes. The elves are happy and the shoemaker is happy too. Values: Saying thank you.",{readingId:"u4-elves"}),
+    la("Cambridge practice · Unit 4 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u4-shirt","shirt",IMG("u04-shirt")),
+      ...copy2("cp-u4-trousers","trousers",IMG("u04-trousers"),["trousers","pants"]),
+      ...copy2("cp-u4-jacket","jacket",IMG("u04-jacket")),
+      ...copy2("cp-u4-glasses","glasses",IMG("u04-glasses"))
+    ],"shirt · trousers (pants) · jacket · glasses."),
+    la("Cambridge practice · Unit 4 · Listen and write","Learner's Book page 69. Listen and write the word.",[
+      listen("cp-u4-l1","skirt"),listen("cp-u4-l2","dress"),listen("cp-u4-l3","shoes")
+    ],"skirt · dress · shoes."),
+    la("Cambridge practice · Unit 4 · Listen and fill in the blanks","Learner's Book pages 78–80. The Elves and the Shoemaker. Listen. Choose a word from the box.",[
+      fill("cp-u4-g1","The shoemaker is making ___.","shoes"),
+      fill("cp-u4-g2","The shoemaker is ___. The elves are making the shoes.","sleeping"),
+      fill("cp-u4-g3","It's morning. The shoemaker wakes ___.","up"),
+      fill("cp-u4-g4","The shoemaker is selling more shoes. He wants to ___ the elves.","thank"),
+      fill("cp-u4-g5","The elves are ___. The shoemaker is happy too.","happy")
+    ],"The shoemaker is making shoes. The shoemaker is sleeping. The shoemaker wakes up. He wants to thank the elves. The elves are happy.",{wordBank:["shoes","sleeping","up","thank","happy","tired","hats"],say:"The shoemaker is making shoes. The shoemaker is sleeping. The elves are making the shoes. It's morning. The shoemaker wakes up. The shoemaker is selling more shoes. He wants to thank the elves. The elves are happy. The shoemaker is happy too."}),
+    la("Cambridge practice · Unit 4 · Look and match","Learner's Book page 69 and Workbook page 55.",[
+      match("cp-u4-m","Look and match the picture to the word.",[{img:IMG("u04-king")},{img:IMG("u04-cook")},{img:IMG("u04-wb-clown")},{img:IMG("u04-jacket")}],["clown","jacket","king","cook"],["king","cook","clown","jacket"])
+    ],"king · cook · clown · jacket."),
+    la("Cambridge practice · Unit 4 · Write","Learner's Book pages 69–74.",[
+      pic(sentence("cp-u4-liz","What is Liz doing? Liz is the girl on the ladder. Answer with a full sentence.","Liz is painting a red jet.",["painting jet"]),IMG("u04-mural")),
+      letters("cp-u4-hat","t-a-h","hat"),
+      fill("cp-u4-am","Grammar: I'm making glasses for my puppet. I'm = I ___","am")
+    ],"Liz is painting a red jet. · hat · I'm = I am.")
   ];
   reg("cam-s1-en-u4","Unit 4 · Making things","Global English 1 · Unit 4 · Learner's Book pp. 68–83 · Workbook pp. 50–63",
     [["What are they wearing?","4.1 · Learner's Book pp. 68–69 · Workbook p. 51",4],["Making puppets","4.2 · Learner's Book pp. 70–71 · Workbook p. 53",2],["Colourful quilts with shapes","4.3 · Workbook pp. 54–55",2],
-     ["Painting a mural","4.4 · Learner's Book pp. 74–75 · Workbook p. 56",3],["Short e","4.5 · Learner's Book pp. 76–77 · Workbook p. 58",3],["The Elves and the Shoemaker","4.6 · Learner's Book pp. 78–81 · Workbook p. 60",2],["New words","Type the words · Unit 4",3],["Use it & think deeper","is / are · The Elves and the Shoemaker",2]],
+     ["Painting a mural","4.4 · Learner's Book pp. 74–75 · Workbook p. 56",3],["Short e","4.5 · Learner's Book pp. 76–77 · Workbook p. 58",3],["The Elves and the Shoemaker","4.6 · Learner's Book pp. 78–81 · Workbook p. 60",2],["New words","Type the words · Unit 4",3],["Use it & think deeper","is / are · The Elves and the Shoemaker",2],["Cambridge practice","Starters-style practice · Unit 4",5]],
     U4_Q,[
       remember("notes-cam-s1-en-u4","Remember — Unit 4","Global English 1 · Unit 4",[
         ["Learner's Book · Unit 4 · Making things",[
@@ -850,11 +972,34 @@
       pic(word("d-u5-leaf","The arrow at the top points to a …",["leaf","leaves"]),IMG("u05-bean-plant")),
       pic(choice("d-u5-where","Where do the roots grow?",["down in the soil in the jar","above the ground","in the water bottle"],"down in the soil in the jar"),IMG("u05-bean-plant")),
       choice("d-u5-water","Why do we give the bean plant water?",["Living things need food and water to grow.","Water makes the seed dry.","Plants are not living things."],"Living things need food and water to grow.","💧")
-    ],"Plant parts: leaf, stem, seed, roots. The roots grow down in the soil. Plants are living things, and living things need food and water to grow.")
+    ],"Plant parts: leaf, stem, seed, roots. The roots grow down in the soil. Plants are living things, and living things need food and water to grow."),
+    la("Cambridge practice · Unit 5 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u5-tractor","tractor",IMG("u05-tractor")),
+      ...copy2("cp-u5-sheep","sheep",IMG("u05-sheep")),
+      ...copy2("cp-u5-goat","goat",IMG("u05-goat")),
+      ...copy2("cp-u5-lambs","lambs",IMG("u05-lambs"))
+    ],"tractor · sheep · goat · lambs."),
+    la("Cambridge practice · Unit 5 · Listen and write","Learner's Book pages 85–92. Listen and write the word.",[
+      listen("cp-u5-l1","horse"),listen("cp-u5-l2","chick"),listen("cp-u5-l3","seed")
+    ],"horse · chick · seed."),
+    la("Cambridge practice · Unit 5 · Listen and fill in the blanks","Learner's Book page 87. Living things. Listen. Choose a word from the box.",[
+      fill("cp-u5-g1","On a farm, there are animals and ___.","plants"),
+      fill("cp-u5-g2","Animals are ___ things. Plants are living things too.","living"),
+      fill("cp-u5-g3","Living things need food and ___ to grow.","water"),
+      fill("cp-u5-g4","Little animals grow. They become ___ animals.","big")
+    ],"On a farm, there are animals and plants. Animals are living things. Living things need food and water to grow. Little animals grow. They become big animals.",{wordBank:["plants","living","water","big","small","rock"],say:"On a farm, there are animals and plants. Animals are living things. Plants are living things too. Living things need food and water to grow. Little animals grow. They become big animals. Little plants grow. They become big plants."}),
+    la("Cambridge practice · Unit 5 · Look and match","Learner's Book page 86.",[
+      match("cp-u5-m","Look and match the picture to the words.",[{img:IMG("u05-planting")},{img:IMG("u05-picking")},{img:IMG("u05-driving")},{img:IMG("u05-lambs")}],["driving a tractor","carrying lambs","planting seeds","picking strawberries"],["planting seeds","picking strawberries","driving a tractor","carrying lambs"])
+    ],"planting seeds · picking strawberries · driving a tractor · carrying lambs."),
+    la("Cambridge practice · Unit 5 · Write","Learner's Book pages 86–90.",[
+      pic(sentence("cp-u5-pick","What is she doing? Answer with a full sentence.","She is picking strawberries.",["picking strawberries"]),IMG("u05-picking")),
+      letters("cp-u5-hen","e-n-h","hen"),
+      fill("cp-u5-are","Grammar: ___ the carrots growing above the ground? – No, they're not.","Are")
+    ],"She is picking strawberries. · hen · Are the carrots growing above the ground?")
   ];
   reg("cam-s1-en-u5","Unit 5 · On the farm","Global English 1 · Unit 5 · Learner's Book pp. 84–95 · Workbook pp. 64–77",
     [["What can you find on a farm?","5.1 · Learner's Book p. 85 · Workbook p. 65",2],["Living on the farm","5.2 · Learner's Book pp. 86–87",3],["Life cycles","5.3 · Learner's Book pp. 88–89 · Workbook p. 68",3],
-     ["What is happening on the farm?","5.4 · Learner's Book pp. 90–91 · Workbook p. 70",3],["Short i","5.5 · Learner's Book pp. 92–93 · Workbook p. 73",3],["The Little Red Hen","5.6 · Learner's Book pp. 94–95",1],["New words","Type the words · Unit 5",3],["Use it & think deeper","Short answers · life cycles · The Little Red Hen",2],["Plant parts","Grow a bean plant · Learner's Book p. 90",1]],
+     ["What is happening on the farm?","5.4 · Learner's Book pp. 90–91 · Workbook p. 70",3],["Short i","5.5 · Learner's Book pp. 92–93 · Workbook p. 73",3],["The Little Red Hen","5.6 · Learner's Book pp. 94–95",1],["New words","Type the words · Unit 5",3],["Use it & think deeper","Short answers · life cycles · The Little Red Hen",2],["Plant parts","Grow a bean plant · Learner's Book p. 90",1],["Cambridge practice","Starters-style practice · Unit 5",5]],
     U5_Q,[
       remember("notes-cam-s1-en-u5","Remember — Unit 5","Global English 1 · Unit 5",[
         ["Learner's Book · Unit 5 · On the farm",[
@@ -989,11 +1134,35 @@
       pic(word("d-u6-smoke","What is it? Write the word.",["smoke"]),IMG("u06-smoke")),
       choice("d-u6-nose","Which part of the body do you use to smell?",["my nose","my ears","my hand"],"my nose","👃"),
       choice("d-u6-likesmell","“Do you like the smell of onion?” (No)",["No, I don't.","No, I can't.","No, it isn't."],"No, I don't.","🧅")
-    ],"onion · smoke. I smell with my nose (one little nose to smell what's sweet). Do you like the smell of onion? – Yes, I do. / No, I don't.")
+    ],"onion · smoke. I smell with my nose (one little nose to smell what's sweet). Do you like the smell of onion? – Yes, I do. / No, I don't."),
+    la("Cambridge practice · Unit 6 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u6-violin","violin",IMG("u06-violin")),
+      ...copy2("cp-u6-saxophone","saxophone",IMG("u06-saxophone")),
+      ...copy2("cp-u6-triangle","triangle",IMG("u06-triangle")),
+      ...copy2("cp-u6-onion","onion",IMG("u06-onion"))
+    ],"violin · saxophone · triangle · onion."),
+    la("Cambridge practice · Unit 6 · Listen and write","Learner's Book pages 102–106. Listen and write the word.",[
+      listen("cp-u6-l1","drum"),listen("cp-u6-l2","piano"),listen("cp-u6-l3","sweet")
+    ],"drum · piano · sweet."),
+    la("Cambridge practice · Unit 6 · Listen and fill in the blanks","Learner's Book pages 110–112. Five Friends and the Elephant. Listen. Choose a word from the box.",[
+      fill("cp-u6-g1","The first friend feels the tail: “The elephant feels like a ___!”","rope"),
+      fill("cp-u6-g2","The second friend feels the side: “This elephant feels like a ___!”","wall"),
+      fill("cp-u6-g3","The fourth friend feels the ear: “This elephant feels like a giant ___!”","fan"),
+      fill("cp-u6-g4","The fifth friend feels the trunk: “This elephant feels like a long wiggly ___!”","snake"),
+      fill("cp-u6-g5","The elephant likes the taste of ___.","apples")
+    ],"tail – rope · side – wall · ear – giant fan · trunk – long wiggly snake · the elephant likes the taste of apples.",{wordBank:["rope","wall","fan","snake","apples","tree","horse"],say:"The first friend feels the elephant's long, thin tail. The elephant feels like a rope! The second friend feels the elephant's side. This elephant feels like a wall! The third friend feels the elephant's leg. This elephant feels like a big strong tree! The fourth friend feels the elephant's ear. This elephant feels like a giant fan! The fifth friend feels the elephant's trunk. This elephant feels like a long wiggly snake! The elephant smells like a horse. The elephant likes the taste of apples."}),
+    la("Cambridge practice · Unit 6 · Look and match","Learner's Book page 101. The five senses.",[
+      match("cp-u6-m","Look and match the picture to the sense.",[{img:IMG("u06-see")},{img:IMG("u06-hear")},{img:IMG("u06-smell")},{img:IMG("u06-taste")},{img:IMG("u06-touch")}],["taste","see","touch","hear","smell"],["see","hear","smell","taste","touch"])
+    ],"see · hear · smell · taste · touch."),
+    la("Cambridge practice · Unit 6 · Write","Learner's Book pages 105–111.",[
+      sentence("cp-u6-socks","How do socks feel? Answer with a full sentence.","It feels soft.",["soft"],"🧦"),
+      letters("cp-u6-fox","x-o-f","fox"),
+      fill("cp-u6-feels","Grammar: This elephant ___ like a wall!","feels")
+    ],"It feels soft. · fox · This elephant feels like a wall!")
   ];
   reg("cam-s1-en-u6","Unit 6 · My five senses","Global English 1 · Unit 6 · Learner's Book pp. 100–115 · Workbook pp. 78–91",
     [["How do we use our five senses?","6.1 · Learner's Book p. 101 · Workbook p. 79",2],["What do you hear?","6.2 · Learner's Book pp. 102–103",2],["Using your five senses","6.3 · Learner's Book pp. 104–105",2],
-     ["Sweet and loud","6.4 · Learner's Book pp. 106–107 · Workbook p. 84",2],["Short o","6.5 · Learner's Book pp. 108–109 · Workbook p. 87",2],["Five Friends and the Elephant","6.6 · Learner's Book pp. 110–113",1],["New words","Type the words · Unit 6",3],["Use it & think deeper","Describe · sounds · the elephant story",2],["Talk about smells","Learner's Book p. 104",1]],
+     ["Sweet and loud","6.4 · Learner's Book pp. 106–107 · Workbook p. 84",2],["Short o","6.5 · Learner's Book pp. 108–109 · Workbook p. 87",2],["Five Friends and the Elephant","6.6 · Learner's Book pp. 110–113",1],["New words","Type the words · Unit 6",3],["Use it & think deeper","Describe · sounds · the elephant story",2],["Talk about smells","Learner's Book p. 104",1],["Cambridge practice","Starters-style practice · Unit 6",5]],
     U6_Q,[
       remember("notes-cam-s1-en-u6","Remember — Unit 6","Global English 1 · Unit 6",[
         ["Learner's Book · Unit 6 · My five senses",[
@@ -1117,11 +1286,35 @@
       word("d-u7-where","“___ do sheep sleep?” – “Sheep sleep in a field.”",["Where"],"🐑"),
       word("d-u7-what","“___ do bees make?” – “Bees make honey.”",["What"],"🐝"),
       choice("d-u7-wh","Which word begins with wh?",["wheel","sheep","teeth"],"wheel","🛞")
-    ],"wh: wheel, When? Why? What? Where? Who? · Where do sheep sleep? – In a field. What do bees make? – Honey.")
+    ],"wh: wheel, When? Why? What? Where? Who? · Where do sheep sleep? – In a field. What do bees make? – Honey."),
+    la("Cambridge practice · Unit 7 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u7-tree","tree",IMG("u07-tree")),
+      ...copy2("cp-u7-teeth","teeth",IMG("u07-teeth")),
+      ...copy2("cp-u7-knee","knee",IMG("u07-knee")),
+      ...copy2("cp-u7-float","float",IMG("u07-float"))
+    ],"tree · teeth · knee · float."),
+    la("Cambridge practice · Unit 7 · Listen and write","Learner's Book pages 122–127. Listen and write the word.",[
+      listen("cp-u7-l1","wheel"),listen("cp-u7-l2","sheep"),listen("cp-u7-l3","helicopter")
+    ],"wheel · sheep · helicopter."),
+    la("Cambridge practice · Unit 7 · Listen and fill in the blanks","Learner's Book pages 128–129. Travelling around. Listen. Choose a word from the box.",[
+      fill("cp-u7-g1","You can travel on land in a ___.","tractor"),
+      fill("cp-u7-g2","A tractor moves ___.","slowly"),
+      fill("cp-u7-g3","You can travel on the water in a hydrofoil. The ride is fast and ___!","bumpy"),
+      fill("cp-u7-g4","Bicycles have ___ wheels.","two"),
+      fill("cp-u7-g5","Unicycles have ___ wheel.","one")
+    ],"You can travel on land in a tractor. A tractor moves slowly. The hydrofoil ride is fast and bumpy! Bicycles have two wheels. Unicycles have one wheel.",{wordBank:["tractor","slowly","bumpy","two","one","three","boat"],say:"You can travel on land in a tractor. A tractor moves slowly. You can travel on the water in a hydrofoil. The ride is fast and bumpy! Bicycles have two wheels. Tricycles have three wheels. Unicycles have one wheel."}),
+    la("Cambridge practice · Unit 7 · Look and match","Learner's Book page 119.",[
+      match("cp-u7-m","Look and match the picture to the action.",[{img:IMG("u07-climb")},{img:IMG("u07-slide")},{img:IMG("u07-float")},{img:IMG("u07-drive")},{img:IMG("u07-fly")}],["fly","drive","climb","float","slide"],["climb","slide","float","drive","fly"])
+    ],"climb · slide · float · drive · fly."),
+    la("Cambridge practice · Unit 7 · Write","Learner's Book pages 120–127.",[
+      sentence("cp-u7-bees","What do bees make? Answer with a full sentence.","Bees make honey.",["honey"],"🐝"),
+      letters("cp-u7-train","n-i-r-t-a","train"),
+      fill("cp-u7-in","Grammar: Where do sheep sleep? – Sheep sleep ___ a field.","in")
+    ],"Bees make honey. · train · Sheep sleep in a field.")
   ];
   reg("cam-s1-en-u7","Unit 7 · Let's go!","Global English 1 · Unit 7 · Learner's Book pp. 118–133 · Workbook pp. 92–105",
     [["How do we travel around?","7.1 · Learner's Book p. 119 · Workbook p. 93",2],["Vehicles","7.2 · Learner's Book pp. 120–121",2],["Make a helicopter and a plane","7.3 · Learner's Book pp. 122–123",1],
-     ["Describing things","7.4 · Learner's Book pp. 124–125 · Workbook p. 97",2],["Long e spelling ee","7.5 · Learner's Book pp. 126–127",2],["Travelling around","7.6 · Learner's Book pp. 128–131",2],["New words","Type the words · Unit 7",3],["Use it & think deeper","Describing · vehicles and safety",2],["Words with wh","Learner's Book pp. 126–127",1]],
+     ["Describing things","7.4 · Learner's Book pp. 124–125 · Workbook p. 97",2],["Long e spelling ee","7.5 · Learner's Book pp. 126–127",2],["Travelling around","7.6 · Learner's Book pp. 128–131",2],["New words","Type the words · Unit 7",3],["Use it & think deeper","Describing · vehicles and safety",2],["Words with wh","Learner's Book pp. 126–127",1],["Cambridge practice","Starters-style practice · Unit 7",5]],
     U7_Q,[
       remember("notes-cam-s1-en-u7","Remember — Unit 7","Global English 1 · Unit 7",[
         ["Learner's Book · Unit 7 · Let's go!",[
@@ -1248,11 +1441,35 @@
       choice("d-u8-light","When is it important to watch the traffic light?",["when you cross the road","when you eat ice-cream","when you read a book"],"when you cross the road","🚦"),
       choice("d-u8-umbrella","Poem: when do people have umbrellas?",["When it rains and pours.","When it is sunny.","When they ride taxis."],"When it rains and pours.","☂️"),
       choice("d-u8-value","Some people like living in a big city. Some like living on a farm. What does the book say?",["We like different things – and that's great!","Everyone must live in a city.","Farms are bad."],"We like different things – and that's great!","🏡")
-    ],"Keep our city clean: put litter in a bin. Watch the traffic light when you cross the road. People with umbrellas when it rains and pours. Values: We like different things – and that's great!",{readingId:"u8-city"})
+    ],"Keep our city clean: put litter in a bin. Watch the traffic light when you cross the road. People with umbrellas when it rains and pours. Values: We like different things – and that's great!",{readingId:"u8-city"}),
+    la("Cambridge practice · Unit 8 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u8-park","park",IMG("u08-park")),
+      ...copy2("cp-u8-library","library",IMG("u08-library")),
+      ...copy2("cp-u8-zoo","zoo",IMG("u08-zoo")),
+      ...copy2("cp-u8-busstop","bus stop",IMG("u08-bus-stop"))
+    ],"park · library · zoo · bus stop."),
+    la("Cambridge practice · Unit 8 · Listen and write","Learner's Book page 135. Listen and write the word.",[
+      listen("cp-u8-l1","traffic"),listen("cp-u8-l2","shops"),listen("cp-u8-l3","road")
+    ],"traffic · shops · road."),
+    la("Cambridge practice · Unit 8 · Listen and fill in the blanks","Learner's Book page 138. I like living in a city. Listen. Choose a word from the box.",[
+      fill("cp-u8-g1","There are ___ buildings and short buildings.","tall"),
+      fill("cp-u8-g2","Some buildings have ___ on top!","gardens"),
+      fill("cp-u8-g3","It has flowers, a ___, and an ice-cream seller!","pond"),
+      fill("cp-u8-g4","We all need to keep our city ___.","clean"),
+      fill("cp-u8-g5","Don't forget to put your litter in a ___!","bin")
+    ],"There are tall buildings and short buildings. Some buildings have gardens on top! It has flowers, a pond, and an ice-cream seller! We all need to keep our city clean. Don't forget to put your litter in a bin!",{wordBank:["tall","gardens","pond","clean","bin","dirty","park"],say:"I live in a city. It's a great place to live. There are tall buildings and short buildings. Some buildings have gardens on top! There's a park in my city. It's very pretty. It has flowers, a pond, and an ice-cream seller! I like eating ice-cream in the park. Sometimes parks and cities get dirty. We all need to keep our city clean. Don't forget to put your litter in a bin!"}),
+    la("Cambridge practice · Unit 8 · Look and match","Learner's Book pages 135 and 139.",[
+      match("cp-u8-m","Look and match the picture to the words.",[{img:IMG("u08-park")},{img:IMG("u08-library")},{img:IMG("u08-zoo")},{img:IMG("u08-traffic-light")},{img:IMG("u08-bus-stop")}],["a zoo","a bus stop","a park","a traffic light","a library"],["a park","a library","a zoo","a traffic light","a bus stop"])
+    ],"a park · a library · a zoo · a traffic light · a bus stop."),
+    la("Cambridge practice · Unit 8 · Write","Learner's Book pages 139–140.",[
+      sentence("cp-u8-book","Where can I read a book? Answer with a full sentence.","Go to the library.",["library"],"📚"),
+      letters("cp-u8-bakery","y-k-a-r-e-b","bakery"),
+      fill("cp-u8-has","Grammar: This town has a library. That town ___ a bakery.","has")
+    ],"Go to the library. · bakery · That town has a bakery.")
   ];
   reg("cam-s1-en-u8","Unit 8 · City places","Global English 1 · Unit 8 · Learner's Book pp. 134–149 · Workbook pp. 106–119",
     [["What can you see, hear and do?","8.1 · Learner's Book p. 135",2],["Around the city","8.2 · Learner's Book pp. 136–137 · Workbook p. 109",3],["City living","8.3 · Learner's Book pp. 138–139 · Workbook p. 110",3],
-     ["This or these?","8.4 · Learner's Book pp. 140–141 · Workbook pp. 112–113",1],["-y endings","8.5 · Learner's Book pp. 142–143",2],["Sing a Song of People","8.6 · Learner's Book pp. 144–147 · Workbook pp. 116–117",2],["New words","Type the words · Unit 8",3],["Use it & think deeper","this / these · -y · city life",2]],
+     ["This or these?","8.4 · Learner's Book pp. 140–141 · Workbook pp. 112–113",1],["-y endings","8.5 · Learner's Book pp. 142–143",2],["Sing a Song of People","8.6 · Learner's Book pp. 144–147 · Workbook pp. 116–117",2],["New words","Type the words · Unit 8",3],["Use it & think deeper","this / these · -y · city life",2],["Cambridge practice","Starters-style practice · Unit 8",5]],
     U8_Q,[
       remember("notes-cam-s1-en-u8","Remember — Unit 8","Global English 1 · Unit 8",[
         ["Learner's Book · Unit 8 · City places",[
@@ -1374,11 +1591,45 @@
       choice("d-u9-farmers","How do the farmers feel when they hear the song of the toad?",["happy","angry","scared"],"happy","👨‍🌾"),
       choice("d-u9-croak","The folktale answers a question: why do toads croak before it rains?",["When the Emperor hears Toad's song, he sends rain.","Toads like to sing at night.","Toads are scared of rain."],"When the Emperor hears Toad's song, he sends rain.","🐸"),
       choice("d-u9-value","What is the value of this unit?",["Water is precious.","Saying thank you","Be a good sport!"],"Water is precious.","💧")
-    ],"The farmers are happy: they know rain will come soon. The Emperor says: When I hear your song, I will send the rain. Values: Water is precious. Don't waste water.",{readingId:"u9-toad"})
+    ],"The farmers are happy: they know rain will come soon. The Emperor says: When I hear your song, I will send the rain. Values: Water is precious. Don't waste water.",{readingId:"u9-toad"}),
+    la("Cambridge practice · Unit 9 · Vocabulary Write","Vocabulary Write. 1st try: look and copy. 2nd try: listen and write it again.",[
+      ...copy2("cp-u9-umbrella","umbrella",IMG("u09-umbrella")),
+      ...copy2("cp-u9-raincoat","raincoat",IMG("u09-raincoat")),
+      ...copy2("cp-u9-windy","windy",IMG("u09-windy")),
+      ...copy2("cp-u9-sunny","sunny",IMG("u09-sunny"))
+    ],"umbrella · raincoat · windy · sunny."),
+    la("Cambridge practice · Unit 9 · Listen and write","Learner's Book pages 151–153. Listen and write the word.",[
+      listen("cp-u9-l1","Thursday"),listen("cp-u9-l2","rainy"),listen("cp-u9-l3","cloudy")
+    ],"Thursday · rainy · cloudy."),
+    la("Cambridge practice · Unit 9 · Listen and fill in the blanks","Learner's Book pages 160–162. The Song of the Toad. Listen. Choose a word from the box.",[
+      fill("cp-u9-g1","The mud is ___. There is no food to eat. We need water.","dry"),
+      fill("cp-u9-g2","The ___ is dry. There is no water to drink. We need water.","river"),
+      fill("cp-u9-g3","The ___ are dry. We need flowers to live. We need water.","flowers"),
+      fill("cp-u9-g4","Let's go to the Emperor in the ___. Let's ask the Emperor for rain.","castle"),
+      fill("cp-u9-g5","Toad, you can ___ when you need rain. When I hear your song, I will send the rain.","sing"),
+      fill("cp-u9-g6","So now, when farmers hear the song of the toad, they are ___. They know that rain will come soon.","happy")
+    ],"The mud is dry. The river is dry. The flowers are dry. Let's go to the Emperor in the castle. Toad, you can sing when you need rain. When farmers hear the song of the toad, they are happy.",{wordBank:["dry","river","flowers","castle","sing","happy","tiger","snow"],say:"The mud is dry. There is no food to eat. We need water. The river is dry. There is no water to drink. We need water. The flowers are dry. We need flowers to live. We need water. Let's go to the Emperor in the castle. Let's ask the Emperor for rain. Toad, you can sing when you need rain. When I hear your song, I will send the rain. So now, when farmers hear the song of the toad, they are happy. They know that rain will come soon."}),
+    la("Cambridge practice · Unit 9 · Read and choose a word from the box","Learner's Book page 154. We all need water. Look at the pictures in the box. Write the right word in each gap. Example: All living things need water.",[
+      fill("cp-u9-p1","___ need water to grow.","Plants"),
+      fill("cp-u9-p2","___ need water to drink.","Animals"),
+      fill("cp-u9-p3","___ need water to drink too.","People"),
+      fill("cp-u9-p4","Water comes from ___ and snow.","rain"),
+      fill("cp-u9-p5","When there is no rain, the land becomes ___ and brown.","dry")
+    ],"All living things need water. Plants need water to grow. Animals need water to drink. People need water to drink too. Water comes from rain and snow. When there is no rain, the land becomes dry and brown.",{wordBank:["Plants","Animals","People","rain","dry","sun"],wordBankImages:{Plants:IMG("u09-plants"),Animals:IMG("u09-animals"),People:IMG("u09-people"),rain:IMG("u09-rainy"),dry:IMG("u09-dry"),sun:IMG("u09-sunny")}}),
+    la("Cambridge practice · Unit 9 · Listen and match","Learner's Book page 153. Listen. Match each picture to the words.",[
+      match("cp-u9-m","Listen and match.",[{img:IMG("u09-wake-up")},{img:IMG("u09-get-dressed")},{img:IMG("u09-do-maths")},{img:IMG("u09-play-friends")},{img:IMG("u09-eat-dinner")},{img:IMG("u09-go-to-sleep")}],["eat dinner","play with my friends","wake up","go to sleep","do maths at school","get dressed"],["wake up","get dressed","do maths at school","play with my friends","eat dinner","go to sleep"])
+    ],"In the morning: wake up, get dressed. In the afternoon: do maths at school, play with my friends. At night: eat dinner, go to sleep.",{say:"In the morning, I wake up and get dressed. In the afternoon, I do maths at school and play with my friends. At night, I eat dinner and go to sleep."}),
+    la("Cambridge practice · Unit 9 · Look and write","Workbook page 122 and Learner's Book pages 153 and 158.",[
+      pic(fill("cp-u9-umb","Look and write: It is raining. The girl needs an ___.","umbrella"),IMG("u09-wb-raining")),
+      fill("cp-u9-sun","Write the missing day: Thursday, Friday, Saturday, ___","Sunday","📅"),
+      pic(sentence("cp-u9-mon","What do you do on Monday? Answer with a full sentence.","On Monday, I read a book.",["monday read book"]),IMG("u09-monday")),
+      letters("cp-u9-snail","l-i-a-n-s","snail"),
+      fill("cp-u9-do","Grammar: What ___ you do on Tuesday? – On Tuesday, I sing a song.","do")
+    ],"It is raining. The girl needs an umbrella. · Sunday · On Monday, I read a book. · snail · What do you do on Tuesday?")
   ];
   reg("cam-s1-en-u9","Unit 9 · Wonderful water","Global English 1 · Unit 9 · Learner's Book pp. 150–165 · Workbook pp. 120–133",
     [["Why is water important?","9.1 · Learner's Book p. 151 · Workbook p. 121",2],["Day by day","9.2 · Learner's Book pp. 152–153 · Workbook p. 122",2],["Facts about water","9.3 · Learner's Book pp. 154–155 · Workbook p. 124",2],
-     ["Things that float","9.4 · Learner's Book pp. 156–157",1],["Long a spellings ai and ay","9.5 · Learner's Book pp. 158–159",2],["The Song of the Toad","9.6 · Learner's Book pp. 160–163 · Workbook p. 130",2],["New words","Type the words · Unit 9",3],["Use it & think deeper","does / doesn't · ai / ay · The Song of the Toad",2]],
+     ["Things that float","9.4 · Learner's Book pp. 156–157",1],["Long a spellings ai and ay","9.5 · Learner's Book pp. 158–159",2],["The Song of the Toad","9.6 · Learner's Book pp. 160–163 · Workbook p. 130",2],["New words","Type the words · Unit 9",3],["Use it & think deeper","does / doesn't · ai / ay · The Song of the Toad",2],["Cambridge practice","Starters-style practice · Unit 9",6]],
     U9_Q,[
       remember("notes-cam-s1-en-u9","Remember — Unit 9","Global English 1 · Unit 9",[
         ["Learner's Book · Unit 9 · Wonderful water",[

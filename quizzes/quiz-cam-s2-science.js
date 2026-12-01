@@ -28,6 +28,11 @@
   const order=(id,words,sentence,icon="🔀")=>({id,label:`Put the words in order: ${words}`,type:"fill",answer:[sentence],icon});
   const sentence=(id,label,model,keys,icon="📝")=>({id,label,type:"fill",answer:[model,...keys],flexible:true,icon});
   const connect=(id,label,center,items,answer)=>({id,label,type:"connect",center,choices:items.map(([name])=>name),choiceImages:Object.fromEntries(items),answer});
+  // BỔ SUNG 01/12: Cambridge practice (viết 2 lượt, nghe-viết, nối cặp, nghe-điền từ).
+  const copy=(id,w,img,icon="✍️")=>pic({id,label:`1st try — look and copy: ${w}`,type:"fill",answer:[w],icon},img);
+  const again=(id,w,alts=[],icon="🔊")=>({id,label:`2nd try — listen and write it again ${W(w)}`,type:"fill",answer:[w,...alts],say:w,icon});
+  const listen=(id,w,alts=[],icon="🎧")=>({id,label:`Listen and write ${W(w)}`,type:"fill",answer:[w,...alts],say:w,icon});
+  const match=(id,label,left,right,answer,extra={})=>({id,label,type:"match",left,right,answer,...extra});
   const notes=(unit,title,lb,wb,nw)=>({id:`notes-cam-s2-sc-u${unit}`,title:`Remember — Unit ${unit}`,byline:`Primary Science 2 · Unit ${unit}`,mode:"notes",
     days:[{date:"",heading:`Learner's Book · Unit ${unit} · ${title}`,items:nw?[...lb,`New words: ${nw}`]:lb},{date:"",heading:`Workbook · Unit ${unit}`,items:wb}]});
 
@@ -196,9 +201,30 @@
       sentence("u1-nw-s1","Write a sentence: what does a plant need in its habitat? Use the word “water”.","A plant needs water.",["water"])
     ],"This tank is a habitat for fish. · Pollution is bad for animals and plants. · A plant needs water (and light, soil and air).")
   );
+  U1.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u1-cp-w1a","habitat",IMG("u01-two-habitats")),
+      again("u1-cp-w1b","habitat",[]),
+      copy("u1-cp-w2a","quarry",IMG("u01-quarry")),
+      again("u1-cp-w2b","quarry",[]),
+      copy("u1-cp-w3a","pollution",IMG("u01-beach-pollution")),
+      again("u1-cp-w3b","pollution",[]),
+      listen("u1-cp-l1","litter",[]),
+      listen("u1-cp-l2","recycle",[])
+    ],"Key words: habitat · quarry · pollution · litter · recycle."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u1-cp-match","Look and match the rocks.",[{img:IMG("u01-granite")},{img:IMG("u01-chalk")},{img:IMG("u01-marble")},{img:IMG("u01-slate")}],["slate","marble","granite","chalk"],["granite","chalk","marble","slate"],{icon:"🔗"})
+    ],"granite – strong · chalk – soft and white · marble – made into shapes · slate – waterproof (roofs)."),
+    sci("Cambridge practice · Listen and fill in the blanks","Habitats (Learner's Book page 3). Listen, then choose a word from the box for each gap.",[
+      fill("u1-cp-g1","We call this place the living thing’s ___.","habitat","📝"),
+      fill("u1-cp-g2","This plant’s habitat is a ___. The wall is its home.","wall","📝"),
+      fill("u1-cp-g3","This eagle’s habitat is around forests and ___.","lakes","📝"),
+      fill("u1-cp-g4","It needs food, water, air and a ___.","home","📝")
+    ],"habitat · wall · lakes · home",{say:"Each living thing needs a place to live. We call this place the living thing’s habitat. A habitat gives the living thing everything it needs to live. This plant’s habitat is a wall. The wall is its home. This eagle’s habitat is around forests and lakes. It needs food, water, air and a home.",wordBank:["habitat","wall","lakes","home","soil","river"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u1",title:"Unit 1 · Environments and habitats",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 1 · Learner's Book pp. 2–35 · Workbook pp. 2–18",
-      groups:groupsOf([["Habitats","1.1 · habitat, environment, model habitats",3],["Plants in different habitats","1.2 · desert, crack, rice, pond weed, cactus",2],["Animals in different habitats","1.3 · clues, eggs, snails, insect hotel",3],["Rocks and the environment","1.4 · properties, testing, digging",4],["Caring for our environment","1.5 · pollution, recycle, nature reserve",2],["Check your progress","Unit 1 review",1],["Workbook","1.1 – 1.5",4],["Project","Our school’s outdoor environment",1],["Think deeper","why, how, the book’s tables",3],["Connect","habitats",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Habitats","1.1 · habitat, environment, model habitats",3],["Plants in different habitats","1.2 · desert, crack, rice, pond weed, cactus",2],["Animals in different habitats","1.3 · clues, eggs, snails, insect hotel",3],["Rocks and the environment","1.4 · properties, testing, digging",4],["Caring for our environment","1.5 · pollution, recycle, nature reserve",2],["Check your progress","Unit 1 review",1],["Workbook","1.1 – 1.5",4],["Project","Our school’s outdoor environment",1],["Think deeper","why, how, the book’s tables",3],["Connect","habitats",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U1,
       readings:[
         notes(1,"Environments and habitats",[
@@ -230,11 +256,11 @@
           "1.4: chalk – sticks for writing · marble – floor tiles and statues · coal – burn to stay warm · slate – roof tiles · granite – bridges and buildings",
           "1.5: Dan’s class recycled most paper on Tuesday (80) and least on Friday (30). When a forest is cut down, the number of animals goes down."
         ],"desert · quarry · eggs · snail · granite · cactus · recycle · gravel · litter"),
-        {id:"u1-habitats",title:"Habitats",byline:"Learner's Book 1.1 · page 3",mode:"reference",images:[IMG("u01-habitats-page")],
+        {id:"u1-habitats",title:"Habitats",byline:"Learner's Book 1.1 · page 3",mode:"reference",say:true,images:[IMG("u01-habitats-page")],
           text:"Each living thing needs a place to live.\nWe call this place the living thing’s habitat.\nA habitat gives the living thing everything it needs to live.\nThis plant’s habitat is a wall. The wall is its home.\nThe plant has everything it needs to live.\nIt needs, light, water, soil and air.\nIt has a very small habitat.\nThis eagle’s habitat is around forests and lakes. Here, the eagle finds everything it needs to live.\nIt needs food, water, air and a home.\nIt has a very large habitat."},
-        {id:"u1-local",title:"Your local environment",byline:"Learner's Book 1.1 · page 4",mode:"reference",images:[IMG("u01-local-environment")],
+        {id:"u1-local",title:"Your local environment",byline:"Learner's Book 1.1 · page 4",mode:"reference",say:true,images:[IMG("u01-local-environment")],
           text:"Your local environment has different habitats for different animals and plants.\nWhat living things and their habitats are in this picture?\nPlants grow in a habitat but they cannot move from place to place.\nAnimals can move in their habitat.\nA spider’s habitat can be in a tree. A tree’s habitat can be part of a garden. A lizard’s habitat can be a rocky place."},
-        {id:"u1-rocks",title:"Learning more about rocks",byline:"Learner's Book 1.4 · Think like a scientist 1 and 2 · pages 22–23",mode:"reference",images:[IMG("u01-limestone-table"),IMG("u01-absorb-test")],
+        {id:"u1-rocks",title:"Learning more about rocks",byline:"Learner's Book 1.4 · Think like a scientist 1 and 2 · pages 22–23",mode:"reference",say:true,images:[IMG("u01-limestone-table"),IMG("u01-absorb-test")],
           text:"Sofia and Zara have a sample of rock or a picture of a rock.\nThey make a table about each rock.\nThey test the hardness of the rock by trying to scratch it with a paperclip.\nAll About Limestone: It is grey with some dark grey parts and some lines. I can see some small bits. We use it to make walls. It is hard.\nTom and Mumtaz are testing rocks to see if they absorb water. They drip water onto the rock and observe what happens."}
       ]}
   });
@@ -378,9 +404,30 @@
       sentence("u2-nw-s1","Write a sentence: how do you go faster on a bike? Use the words “push” and “pedals”.","Push on the pedals.",["push","pedals"])
     ],"Pushes and pulls are forces. · A push is a force away from you. · To go faster you push on the pedals.")
   );
+  U2.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u2-cp-w1a","push",IMG("u02-girl-pushing")),
+      again("u2-cp-w1b","push",["pushing"]),
+      copy("u2-cp-w2a","pull",IMG("u02-boys-pulling")),
+      again("u2-cp-w2b","pull",["pulling"]),
+      copy("u2-cp-w3a","rocket",IMG("u02-nw-rocket")),
+      again("u2-cp-w3b","rocket",[]),
+      listen("u2-cp-l1","force",[]),
+      listen("u2-cp-l2","direction",[])
+    ],"Key words: push · pull · rocket · force · direction."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u2-cp-match","Look and match.",[{img:IMG("u02-girl-pushing")},{img:IMG("u02-boys-pulling")},{img:IMG("u02-nw-rocket")},{img:IMG("u02-boat")}],["rocket","turn","pull","push"],["push","pull","rocket","turn"],{icon:"🔗"})
+    ],"The girl is pushing · the boys are pulling · Zara’s rocket · the boat pushes the water to turn."),
+    sci("Cambridge practice · Listen and fill in the blanks","Changing speed (Learner's Book page 47). Listen, then choose a word from the box for each gap.",[
+      fill("u2-cp-g1","To go faster on a bike you push on the ___.","pedals","📝"),
+      fill("u2-cp-g2","To go slower you pull on the ___.","brakes","📝"),
+      fill("u2-cp-g3","Going faster is called speeding ___.","up","📝"),
+      fill("u2-cp-g4","Your ___ is how fast you are moving.","speed","📝")
+    ],"pedals · brakes · up · speed",{say:"To go faster on a bike you push on the pedals. To go slower you pull on the brakes. Going faster is called speeding up. Going slower is called slowing down. Your speed is how fast you are moving.",wordBank:["pedals","brakes","up","speed","down","force"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u2",title:"Unit 2 · Forces and movement",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 2 · Learner's Book pp. 36–58 · Workbook pp. 19–28",
-      groups:groupsOf([["Forces around us","2.1 · push, pull, big and small forces, rocket",4],["Changing shape","2.2 · clay, rubber bands, patterns",2],["Changing speed","2.3 · pedals, brakes, blow the ball",2],["Changing direction","2.4 · turn, diagrams",1],["Project","How people use forces",1],["Check your progress","Unit 2 review",1],["Workbook","2.1 – 2.4",4],["Think deeper","explain, predict, fix",2],["Connect","big and small forces",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Forces around us","2.1 · push, pull, big and small forces, rocket",4],["Changing shape","2.2 · clay, rubber bands, patterns",2],["Changing speed","2.3 · pedals, brakes, blow the ball",2],["Changing direction","2.4 · turn, diagrams",1],["Project","How people use forces",1],["Check your progress","Unit 2 review",1],["Workbook","2.1 – 2.4",4],["Think deeper","explain, predict, fix",2],["Connect","big and small forces",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U2,
       readings:[
         notes(2,"Forces and movement",[
@@ -405,11 +452,11 @@
           "2.3: Pull the brakes to slow down. Push the pedals to speed up. A big push – fast; a small push – slow.",
           "2.4: A bigger push makes an object move faster. Pushes and pulls can make moving objects turn."
         ],"push · pull · rocket · force · speed · brakes · pedals · direction · pattern · stretch"),
-        {id:"u2-forces",title:"Pushes and pulls are forces",byline:"Learner's Book 2.1 · page 37",mode:"reference",images:[IMG("u02-push-pull")],
+        {id:"u2-forces",title:"Pushes and pulls are forces",byline:"Learner's Book 2.1 · page 37",mode:"reference",say:true,images:[IMG("u02-push-pull")],
           text:"Pushes and pulls are forces.\nA push is a force away from you.\nA pull is a force towards you.\nThis girl is pushing. These boys are pulling.\nForces can make things move and they can make things stop.\nThis man uses a push to stop the ball."},
-        {id:"u2-rocket",title:"Make a paper rocket launcher",byline:"Learner's Book 2.1 · Think like a scientist · page 40",mode:"reference",images:[IMG("u02-rocket")],
+        {id:"u2-rocket",title:"Make a paper rocket launcher",byline:"Learner's Book 2.1 · Think like a scientist · page 40",mode:"reference",say:true,images:[IMG("u02-rocket")],
           text:"Zara has made a rocket. She can launch it by squashing the bottle with a push.\nMake your own paper rocket. Look at the pictures to see what to do.\nUse a small push to launch your rocket. Then use a big push.\nLaunch your rocket from the floor.\nPredict how high the rocket will go each time.\nRemember to work safely. Do not launch your rocket towards people."},
-        {id:"u2-caretaker",title:"Project: How people use forces",byline:"Learner's Book · page 56",mode:"reference",images:[IMG("u02-caretaker")],
+        {id:"u2-caretaker",title:"Project: How people use forces",byline:"Learner's Book · page 56",mode:"reference",say:true,images:[IMG("u02-caretaker")],
           text:"Paco is a school caretaker.\nHow does he use forces to look after the school?\nHe uses forces to sweep.\nHe uses forces to mend things.\nHe uses forces to move things.\nAre there other people who use forces in your school?"}
       ]}
   });
@@ -550,9 +597,30 @@
       sentence("u3-nw-s1","Write a sentence about plastic. Use the word “waterproof”.","Plastic is waterproof.",["plastic","waterproof"])
     ],"Glass is made from sand. · Plastic is waterproof.")
   );
+  U3.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u3-cp-w1a","wood",IMG("u03-wood")),
+      again("u3-cp-w1b","wood",[]),
+      copy("u3-cp-w2a","glass",IMG("u03-glass-made")),
+      again("u3-cp-w2b","glass",[]),
+      copy("u3-cp-w3a","rubber",IMG("u03-rubber-tree")),
+      again("u3-cp-w3b","rubber",[]),
+      listen("u3-cp-l1","transparent",[]),
+      listen("u3-cp-l2","waterproof",[])
+    ],"Key words: wood · glass · rubber · transparent · waterproof."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u3-cp-match","Look and match the natural materials.",[{img:IMG("u03-wood")},{img:IMG("u03-sand")},{img:IMG("u03-rock")},{img:IMG("u03-oil")}],["oil","rock","wood","sand"],["wood","sand","rock","oil"],{icon:"🔗"})
+    ],"wood · sand · rock · oil – all natural materials."),
+    sci("Cambridge practice · Listen and fill in the blanks","Natural and made materials (Learner's Book pages 61 and 70). Listen, then choose a word from the box for each gap.",[
+      fill("u3-cp-g1","Paper is made from ___.","wood","📝"),
+      fill("u3-cp-g2","Glass is made from ___.","sand","📝"),
+      fill("u3-cp-g3","Plastic is made from ___.","oil","📝"),
+      fill("u3-cp-g4","Glass is good for a window because it is ___.","transparent","📝")
+    ],"wood · sand · oil · transparent",{say:"Paper is made from wood. Glass is made from sand. Plastic is made from oil. Glass is good for a window because it is transparent.",wordBank:["wood","sand","oil","transparent","rock","water"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u3",title:"Unit 3 · Getting materials right",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 3 · Learner's Book pp. 59–87 · Workbook pp. 29–43",
-      groups:groupsOf([["Natural and made materials","3.1 · rubber, oil, paper, glass, plastic, cotton",3],["Properties of materials","3.2 · flexible, waterproof, Venn diagram",3],["Using the right material","3.3 · transparent, sensible and silly",1],["Testing materials","3.4 · block graph, umbrella fabric",1],["Changing materials","3.5 · cake, melt, toast",2],["Project","Materials can damage the Earth",1],["Check your progress","Unit 3 review",1],["Workbook","3.1 – 3.5",1],["Think deeper","classify, fair test, changes",2],["Connect","materials",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Natural and made materials","3.1 · rubber, oil, paper, glass, plastic, cotton",3],["Properties of materials","3.2 · flexible, waterproof, Venn diagram",3],["Using the right material","3.3 · transparent, sensible and silly",1],["Testing materials","3.4 · block graph, umbrella fabric",1],["Changing materials","3.5 · cake, melt, toast",2],["Project","Materials can damage the Earth",1],["Check your progress","Unit 3 review",1],["Workbook","3.1 – 3.5",1],["Think deeper","classify, fair test, changes",2],["Connect","materials",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U3,
       readings:[
         notes(3,"Getting materials right",[
@@ -582,13 +650,13 @@
           "3.4: Ben’s rulers (bricks): wooden 2 · thin plastic 7 · thick plastic 5 · metal 3.",
           "3.5: A bar of chocolate is a solid. Hot chocolate will melt into a liquid; when it gets cold it turns back into a solid."
         ],"wood · sand · rock · oil · rubber · glass · waterproof"),
-        {id:"u3-cotton",title:"Finding out where materials come from",byline:"Learner's Book 3.1 · Think like a scientist · page 62",mode:"reference",images:[IMG("u03-cotton-chain")],
+        {id:"u3-cotton",title:"Finding out where materials come from",byline:"Learner's Book 3.1 · Think like a scientist · page 62",mode:"reference",say:true,images:[IMG("u03-cotton-chain")],
           text:"Cotton is a fabric used to make many clothes.\nWhere does cotton come from?\nCotton grows on a plant. It is made into fabric in a factory. It is used to make clothes.\nUse a book, website or video to find out where other materials come from."},
-        {id:"u3-useful",title:"Using the right material",byline:"Learner's Book 3.3 · pages 71–72",mode:"reference",images:[IMG("u03-wood-plastic-metal"),IMG("u03-sam-chair")],
+        {id:"u3-useful",title:"Using the right material",byline:"Learner's Book 3.3 · pages 71–72",mode:"reference",say:true,images:[IMG("u03-wood-plastic-metal"),IMG("u03-sam-chair")],
           text:"Wood is hard and strong. We can make wood into chairs and tables.\nPlastic is waterproof and comes in many colours. We can make plastic into cups and bottles.\nMetal is strong and can be sharp. We make metal into knives, forks and spoons.\nMetal is a sensible material for a bike because of the properties of metal.\nRubber is a silly material for a bike."},
-        {id:"u3-cake",title:"Making a cake",byline:"Learner's Book 3.5 · pages 79–80",mode:"reference",images:[IMG("u03-cake-1"),IMG("u03-cake-2")],
+        {id:"u3-cake",title:"Making a cake",byline:"Learner's Book 3.5 · pages 79–80",mode:"reference",say:true,images:[IMG("u03-cake-1"),IMG("u03-cake-2")],
           text:"Arun is making a cake. He has some solid materials: flour, sugar, butter and chocolate. He breaks some eggs. These are a liquid.\nHe changes these materials to make the cake.\nFirst, he makes a mixture of three different materials. He mixes the sugar and butter together, then adds the eggs.\nNext, he makes the chocolate melt by making it hot. The solid chocolate changes into liquid chocolate.\nThen he adds the liquid chocolate and the flour to his mixture.\nNow he heats the mixture in the oven. The heat makes the liquid egg change into a new solid material. This new material holds the other materials together so the cake can keep its shape."},
-        {id:"u3-bread",title:"Observing toast",byline:"Learner's Book 3.5 · Think like a scientist 1 · page 81",mode:"reference",images:[IMG("u03-bread-diagram")],
+        {id:"u3-bread",title:"Observing toast",byline:"Learner's Book 3.5 · Think like a scientist 1 · page 81",mode:"reference",say:true,images:[IMG("u03-bread-diagram")],
           text:"This is a picture of some bread. This is a diagram of some bread.\nA diagram is like a picture but it only shows the important information.\nA diagram has labels to show more information.\nHere the diagram does not show the knife or the cutting board because we are only learning about the bread."}
       ]}
   });
@@ -732,9 +800,30 @@
       sentence("u4-nw-s1","Write a sentence: how can you look after your teeth? Use the words “brush” and “teeth”.","Brush your teeth twice every day.",["brush","teeth"])
     ],"Your heart is a muscle. · Brush your teeth twice every day for two minutes.")
   );
+  U4.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u4-cp-w1a","calf",IMG("u04-elephant-calf")),
+      again("u4-cp-w1b","calf",[]),
+      copy("u4-cp-w2a","chick",IMG("u04-penguin-chick")),
+      again("u4-cp-w2b","chick",[]),
+      copy("u4-cp-w3a","molar",IMG("u04-molar")),
+      again("u4-cp-w3b","molar",["molars"]),
+      listen("u4-cp-l1","mammal",[]),
+      listen("u4-cp-l2","germs",[])
+    ],"Key words: calf · chick · molar · mammal · germs."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u4-cp-match","Look and match.",[{img:IMG("u04-incisor")},{img:IMG("u04-canine")},{img:IMG("u04-molar")},{img:IMG("u04-dentist")}],["dentist","molar","incisor","canine"],["incisor","canine","molar","dentist"],{icon:"🔗"})
+    ],"incisor – biting · canine – gripping and tearing · molar – chewing and grinding · a dentist looks after teeth."),
+    sci("Cambridge practice · Listen and fill in the blanks","Types of teeth (Learner's Book page 115). Listen, then choose a word from the box for each gap.",[
+      fill("u4-cp-g1","Incisors are for ___ food.","biting","📝"),
+      fill("u4-cp-g2","Canines are for gripping and ___ food.","tearing","📝"),
+      fill("u4-cp-g3","Molars are for chewing and ___ food.","grinding","📝"),
+      fill("u4-cp-g4","Adults have ___ teeth.","32","📝")
+    ],"biting · tearing · grinding · 32",{say:"Incisors are for biting food. Canines are for gripping and tearing food. Molars are for chewing and grinding food. Children have 20 baby teeth. Adults have 32 teeth.",wordBank:["biting","tearing","grinding","32","20","roots"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u4",title:"Unit 4 · Humans and animals grow",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 4 · Learner's Book pp. 88–122 · Workbook pp. 44–58",
-      groups:groupsOf([["Comparing animals","4.1 · mammals, birds, block graphs",2],["Growing","4.2 · young, adults, pictogram",2],["Inheriting characteristics","4.3 · inherit, twins, fingerprints",2],["Keeping healthy","4.4 · food triangle, germs, exercise",2],["Teeth","4.5 · incisors, canines, molars",2],["Project","People who use science",1],["Check your progress","Unit 4 review",1],["Workbook","4.1 – 4.5",1],["Think deeper","classify, graphs, health",2],["Connect","teeth and mammals",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Comparing animals","4.1 · mammals, birds, block graphs",2],["Growing","4.2 · young, adults, pictogram",2],["Inheriting characteristics","4.3 · inherit, twins, fingerprints",2],["Keeping healthy","4.4 · food triangle, germs, exercise",2],["Teeth","4.5 · incisors, canines, molars",2],["Project","People who use science",1],["Check your progress","Unit 4 review",1],["Workbook","4.1 – 4.5",1],["Think deeper","classify, graphs, health",2],["Connect","teeth and mammals",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U4,
       readings:[
         notes(4,"Humans and animals grow",[
@@ -767,7 +856,7 @@
           "4.4: To stay healthy, wash with water and soap, exercise every day and eat a healthy diet.",
           "4.5: Incisor – biting · canine – gripping and tearing · molar – chewing and grinding. The part of a tooth in the gum is the root."
         ],"feather · fingerprint · twins · molar · canine · dentist · identical"),
-        {id:"u4-teeth",title:"Types of teeth",byline:"Learner's Book 4.5 · pages 113 and 115",mode:"reference",images:[IMG("u04-mouth"),IMG("u04-toothpaste")],
+        {id:"u4-teeth",title:"Types of teeth",byline:"Learner's Book 4.5 · pages 113 and 115",mode:"reference",say:true,images:[IMG("u04-mouth"),IMG("u04-toothpaste")],
           text:"Humans have three main types of teeth: incisors, canines and molars.\nTeeth have roots to fix them to your gums.\nIncisors are for biting food. They are straight at the top and sharp.\nCanines are for gripping and tearing food. They are pointed.\nMolars are for chewing and grinding food. They are wide and bumpy.\nChildren have 20 baby teeth. As you grow older these teeth will fall out because larger adult teeth are growing in your gums.\nAdults have 32 teeth."}
       ]}
   });
@@ -900,9 +989,30 @@
       sentence("u5-nw-s1","Write a sentence: is the Moon a light source? Use the word “not”.","The Moon is not a light source.",["moon","not"])
     ],"The Moon reflects light from the Sun. · The Moon is not a light source.")
   );
+  U5.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u5-cp-w1a","Moon",IMG("u05-moon")),
+      again("u5-cp-w1b","Moon",[]),
+      copy("u5-cp-w2a","shadow",IMG("u05-wb-short-shadows")),
+      again("u5-cp-w2b","shadow",["shadows"]),
+      copy("u5-cp-w3a","sundial",IMG("u05-sundial")),
+      again("u5-cp-w3b","sundial",[]),
+      listen("u5-cp-l1","light source",[]),
+      listen("u5-cp-l2","reflect",[])
+    ],"Key words: Moon · shadow · sundial · light source · reflect."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u5-cp-match","Look and match.",[{img:IMG("u05-candle")},{img:IMG("u05-mirror")},{img:IMG("u05-c-sun")},{img:IMG("u05-moon")}],["Moon","candle","Sun","mirror"],["candle","mirror","Sun","Moon"],{icon:"🔗"})
+    ],"candle · mirror · Sun · Moon. The candle and the Sun make light; the mirror and the Moon reflect light."),
+    sci("Cambridge practice · Listen and fill in the blanks","Light sources (Learner's Book page 124). Listen, then choose a word from the box for each gap.",[
+      fill("u5-cp-g1","A light source makes ___.","light","📝"),
+      fill("u5-cp-g2","At night, street ___ give us light.","lights","📝"),
+      fill("u5-cp-g3","In the day time, we get most of our light from the ___.","Sun","📝"),
+      fill("u5-cp-g4","The Moon ___ light from the Sun.","reflects","📝")
+    ],"light · lights · Sun · reflects",{say:"A light source makes light. At night, street lights give us light. In the day time, we get most of our light from the Sun. The Moon reflects light from the Sun.",wordBank:["light","lights","Sun","reflects","Moon","shadow"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u5",title:"Unit 5 · Light",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 5 · Learner's Book pp. 123–145 · Workbook pp. 59–68",
-      groups:groupsOf([["Light sources","5.1 · light sources, reflect, brightness",5],["Darkness","5.2 · dark, dark box, working in the dark",3],["Shadows on the move","5.3 · Sun, shadows, sundials",3],["Project","My book of light",1],["Check your progress","Unit 5 review",1],["Think deeper","light, dark, shadows",2],["Connect","light sources",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Light sources","5.1 · light sources, reflect, brightness",5],["Darkness","5.2 · dark, dark box, working in the dark",3],["Shadows on the move","5.3 · Sun, shadows, sundials",3],["Project","My book of light",1],["Check your progress","Unit 5 review",1],["Think deeper","light, dark, shadows",2],["Connect","light sources",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U5,
       readings:[
         notes(5,"Light",[
@@ -927,9 +1037,9 @@
           "5.2: Jalil works at night with a head lamp (to see) and a reflective jacket (to be seen). A computer screen is a light source.",
           "5.3: Shadows are short at lunchtime because the Sun is high in the sky. A pencil’s shadow changes every hour as the Sun moves."
         ],"Moon · Sun · flashlight · mirror · candle · daylight"),
-        {id:"u5-flashlight",title:"Which flashlight is brighter?",byline:"Learner's Book 5.1 · Think like a scientist · page 128",mode:"reference",images:[IMG("u05-flashlight-test")],
+        {id:"u5-flashlight",title:"Which flashlight is brighter?",byline:"Learner's Book 5.1 · Think like a scientist · page 128",mode:"reference",say:true,images:[IMG("u05-flashlight-test")],
           text:"Some flashlights are brighter than other flashlights.\nUse this test to see which flashlight is brightest.\nRemember, never look at very bright lights. They can hurt your eyes.\nHold sheets of paper to stop the light from the flashlight.\nThen count how many sheets are needed to stop the light.\nRecord your results on a table like this: small red flashlight – 4 sheets."},
-        {id:"u5-lid",title:"How much light do I need to see?",byline:"Learner's Book 5.2 · Think like a scientist · page 135",mode:"reference",images:[IMG("u05-lid-table")],
+        {id:"u5-lid",title:"How much light do I need to see?",byline:"Learner's Book 5.2 · Think like a scientist · page 135",mode:"reference",say:true,images:[IMG("u05-lid-table")],
           text:"Now use a box with a flap in the top.\nPut an object in the box. Predict whether it will be easy or hard to see. Then observe the object with the flap closed, open a little and then open.\nbrick · red · lid closed: hard to see · lid open a little: I can see · lid wide open: easy to see the brick.\nWhich colours are easier to see? Is there a pattern in the results?"}
       ]}
   });
@@ -1066,9 +1176,30 @@
       sentence("u6-nw-s1","Write a safety rule about water and electrical appliances. Use the words “water” and “away”.","Keep water away from electrical appliances.",["water","away"])
     ],"Metal is a conductor of electricity. · Keep water away from electrical appliances.")
   );
+  U6.push(
+    sci("Cambridge practice · Vocabulary Write","Write each key word two times. 1st try: look and copy. 2nd try: listen and write it again. Then listen and write.",[
+      copy("u6-cp-w1a","switch",IMG("u06-press-switch")),
+      again("u6-cp-w1b","switch",[]),
+      copy("u6-cp-w2a","cell",IMG("u06-nw-cell")),
+      again("u6-cp-w2b","cell",["battery"]),
+      copy("u6-cp-w3a","circuit",IMG("u06-circuit-flow")),
+      again("u6-cp-w3b","circuit",[]),
+      listen("u6-cp-l1","electricity",[]),
+      listen("u6-cp-l2","conductor",[])
+    ],"Key words: switch · cell · circuit · electricity · conductor."),
+    sci("Cambridge practice · Look and match","Look at the pictures from the book. Match each picture to a word.",[
+      match("u6-cp-match","Look and match.",[{img:IMG("u06-press-switch")},{img:IMG("u06-slide-switch")},{img:IMG("u06-rocker-switch")},{img:IMG("u06-nw-lamp")}],["lamp","rocker switch","press switch","slide switch"],["press switch","slide switch","rocker switch","lamp"],{icon:"🔗"})
+    ],"press switch · slide switch · rocker switch · lamp."),
+    sci("Cambridge practice · Listen and fill in the blanks","Electricity Safety Rules (Learner's Book page 153). Listen, then choose a word from the box for each gap.",[
+      fill("u6-cp-g1","Keep ___ away from electrical appliances. (rule 3)","water","📝"),
+      fill("u6-cp-g2","Keep ___ away from electrical appliances. (rule 4)","dirt","📝"),
+      fill("u6-cp-g3","Electricity moves through the ___ part of a wire.","metal","📝"),
+      fill("u6-cp-g4","The metal should be covered by ___.","plastic","📝")
+    ],"water · dirt · metal · plastic",{say:"Keep water away from electrical appliances. Keep dirt away from electrical appliances. Electricity moves through the metal part of a wire. The metal should be covered by plastic. The plastic is to protect you.",wordBank:["water","dirt","metal","plastic","wire","cell"]})
+  );
   registerQuiz({...BASE,id:"cam-s2-sc-u6",title:"Unit 6 · Electricity",
     subject:{...SUBJ,subtitle:"Primary Science 2 · Unit 6 · Learner's Book pp. 146–169 · Workbook pp. 69–81",
-      groups:groupsOf([["Where do we use electricity?","6.1 · mains, cells, switches, Faraday and Edison",5],["Keep safe with electricity","6.2 · safety rules, dangers, survey",3],["Making circuits","6.3 · complete circuits, conductors",2],["Project","Invent a new electrical appliance",1],["Check your progress","Unit 6 review",1],["Workbook","6.1 – 6.3",1],["Think deeper","safety and circuits",2],["Connect","mains and conductors",1],["New words","pictures, Glossary, sentences",3]]),
+      groups:groupsOf([["Where do we use electricity?","6.1 · mains, cells, switches, Faraday and Edison",5],["Keep safe with electricity","6.2 · safety rules, dangers, survey",3],["Making circuits","6.3 · complete circuits, conductors",2],["Project","Invent a new electrical appliance",1],["Check your progress","Unit 6 review",1],["Workbook","6.1 – 6.3",1],["Think deeper","safety and circuits",2],["Connect","mains and conductors",1],["New words","pictures, Glossary, sentences",3],["Cambridge practice","write, listen, match",3]]),
       questions:U6,
       readings:[
         notes(6,"Electricity",[
@@ -1093,9 +1224,9 @@
           "6.2: Keep water away from electricity. Do not touch damaged wires. Never play with electricity, it can kill you.",
           "6.3: Parts – lamp · cell holder · lamp holder · cell. More cells make the lamp brighter. Small cells keep circuits safe."
         ],"wall socket · lamp · wire · power station · invention · discovery · electricity"),
-        {id:"u6-safety",title:"Electricity Safety Rules",byline:"Learner's Book 6.2 · page 153",mode:"reference",images:[IMG("u06-safety-rules")],
+        {id:"u6-safety",title:"Electricity Safety Rules",byline:"Learner's Book 6.2 · page 153",mode:"reference",say:true,images:[IMG("u06-safety-rules")],
           text:"Electricity can be very dangerous if you don’t take care.\nElectricity is safe if you follow the rules.\n1 Children should not move or touch mains appliances, wires or plugs.\n2 Children should not touch mains wall sockets.\n3 Keep water away from electrical appliances.\n4 Keep dirt away from electrical appliances.\n5 Keep away from damaged wire or electrical appliances.\n6 Do not open or burn electrical cells.\nElectricity moves through the metal part of a wire.\nThe metal should be covered by plastic. The plastic is to protect you."},
-        {id:"u6-parts",title:"Making a circuit",byline:"Learner's Book 6.3 · pages 160 and 162",mode:"reference",images:[IMG("u06-circuit-parts"),IMG("u06-lamp-test")],
+        {id:"u6-parts",title:"Making a circuit",byline:"Learner's Book 6.3 · pages 160 and 162",mode:"reference",say:true,images:[IMG("u06-circuit-parts"),IMG("u06-lamp-test")],
           text:"You are going to use the things shown here to make an electrical circuit.\nA circuit is a path for the electricity to move along and make things work.\ncell · cell holder · connection · lamp · lamp holder · wire\nEach cell has two connections and both are used in a circuit.\nThe cell holder holds the cell and connects the cell to the wires.\nThe lamp holder holds the lamp and connects the lamp to the wires.\nThe lamp will shine when it is in a complete circuit.\nWe can test that a lamp is working. We use two wires and a cell like this. This is a complete circuit."}
       ]}
   });
