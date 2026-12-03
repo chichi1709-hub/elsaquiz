@@ -4,6 +4,9 @@
 // Diary Science mới của Lesson 1: thêm id vào SOURCES, thêm dòng PICK, thêm ý chính vào KEY (≤ 30). Lesson mới → bộ mới cùng tập "Unit 2 Module 2".
 // 03/12/2026 (user: "tạo quiz tổng hợp Science Unit 2 Module 2 Lesson 1, check kĩ link homework"): thêm diary 03/12 (Animal Messages, Lesson 1 Review,
 //   file "Animal Communication.pdf") + OVERVIEW = đủ 2 game homework (Wordwall “How Animals Communicate” 6 câu, “Animal Talk!” 16 câu) từ window.SCI_HW_GAMES_0312.
+// 03/12/2026 (user: "tạo riêng 1 quiz Part 4 cho bài homework science hôm nay — nhiều câu không rõ vì không có hình đối chiếu" + "đưa cả bài Animal Communication.pdf vào Part 4"):
+//   Part 4 riêng (extra) = game “Animal Talk!” 16 câu, MỖI câu có ảnh chụp màn hình câu hỏi trong game (at-*.webp) + file “Animal Communication.pdf”
+//   13 câu, mỗi câu kèm ảnh con vật / slide (sci-photo-*, sci-ac-*). Tổng 29 câu (≤ 30). Wordwall (đã có ảnh) vẫn ở OVERVIEW Part 2…n.
 (()=>{
   const S="assets/mascot/academy/science.webp";
   const rotate=(items,key)=>{let hash=0;for(const char of key)hash=(hash*31+char.charCodeAt(0))>>>0;const shift=hash%items.length;return [...items.slice(shift),...items.slice(0,shift)]};
@@ -64,9 +67,45 @@
   // OVERVIEW: đủ 2 game homework 03/12 (nguyên văn) — để bộ tổng hợp có TOÀN BỘ kiến thức của link homework.
   const HW=window.SCI_HW_GAMES_0312,TOPIC3="Homework games";
   const OVERVIEW=HW?[
-    {...sci("Homework game · How Animals Communicate (Wordwall)","Play the game to review. "+HW.wordwall.question,HW.wordwall.rows.map((r,i)=>({...fixed(`hw${i+1}`,`Picture ${i+1}: ${HW.wordwall.question}`,HW.wordwall.choices,r.answer,r.icon),img:r.img,bigImg:true})),HW.wordwall.rows.map(r=>`${r.animal} → ${r.answer}`).join(" · ")),topic:TOPIC3},
-    ...[0,8].map((from,k)=>({...sci(`Homework game · Animal Talk! (${k+1})`,"Play the game to review.",HW.animalTalk.rows.slice(from,from+8).map(([tag,q,a,wrong,icon],i)=>choice(`at${k}${i}`,`${tag}: ${q}`,[a,...wrong],a,icon)),HW.animalTalk.rows.slice(from,from+8).map(([,q,a])=>`${q} → ${a}`).join(" · ")),topic:TOPIC3}))
+    {...sci("Homework game · How Animals Communicate (Wordwall)","Play the game to review. "+HW.wordwall.question,HW.wordwall.rows.map((r,i)=>({...fixed(`hw${i+1}`,`Picture ${i+1}: ${HW.wordwall.question}`,HW.wordwall.choices,r.answer,r.icon),img:r.img,bigImg:true})),HW.wordwall.rows.map(r=>`${r.animal} → ${r.answer}`).join(" · ")),topic:TOPIC3}
   ]:[];
+  // PART 4 (riêng) — Homework 03/12: “Animal Talk!” (ảnh từng câu trong game) + “Animal Communication.pdf” (ảnh / slide từng câu).
+  const AT_TAGS=[["Word Power","Word Power: sound · energy · communicate"],["Sound or Move?","Sound or Move?"],["Animal Talk","Animal Talk"]];
+  const AT_CARDS=HW?AT_TAGS.map(([tag,text],k)=>{const rows=HW.animalTalk.rows.filter(r=>r[0]===tag);
+    return sci(`Homework game · Animal Talk! · ${tag}`,`Play the game: ${text}. Look at the picture from the game.`,
+      rows.map(([,q,a,wrong,icon,img],i)=>({...choice(`hat${k}${i}`,q,[a,...wrong],a,icon),...(img?{img,bigImg:true}:{})})),
+      rows.map(([,q,a])=>`${q} → ${a}`).join(" · "),{readingId:"ref-sci-l1-at"})}):[];
+  const AC_SLIDES=[2,3,4,5,6,7,8].map(n=>P(`sci-ac-${n}`));
+  const AC_CARDS=[
+    sci("Animal Communication · Discover the Phenomenon","Read the attached file (slide 2). Look at the picture.",[
+      pic(choice("acsea","What are these sea lions doing?",["They are communicating by opening their mouths and making a loud sound.","They are eating fish.","They are sleeping."],"They are communicating by opening their mouths and making a loud sound.","🦭"),P("sci-photo-sea-lions")),
+      pic(choice("aceq","Essential Question: How do animals ___?",["communicate","grow","sleep"],"communicate","❓"),P("sci-ac-2"))
+    ],"What are these sea lions doing? They are communicating by opening their mouths and making a loud sound. Essential Question: "+AC_EQ,{readingId:"ref-sci-l1-ac"}),
+    sci("Animal Communication · Energy and Communication","Read the attached file (slide 3).",[
+      pic(choice("acmeans","Communicate means to give ___.",["information","food","toys"],"information","💬"),P("sci-ac-3")),
+      pic(choice("acenergy","Energy is the ability to do ___.",["work","sleep","nothing"],"work","⚡"),P("sci-ac-3")),
+      pic(choice("acsound","Sound is a form of energy that comes from objects that ___.",["vibrate","sleep","shine"],"vibrate","🔊"),P("sci-ac-3")),
+      pic(choice("acback","When an object vibrates, it moves ___.",["back and forth","up to the sky","very far away"],"back and forth","↔️"),P("sci-ac-3"))
+    ],"Communicate means to give information. Energy is the ability to do work. Sound is a form of energy that comes from objects that vibrate. When an object vibrates, it moves back and forth.",{readingId:"ref-sci-l1-ac"}),
+    sci("Animal Communication · Animals Communicate","Read the attached file (slides 4, 5 and 6). Look at the pictures.",[
+      pic(choice("acbody","Look at the elephant. Animals use their ___ to communicate.",["body parts","toys","phones"],"body parts","🐘"),P("sci-photo-elephant")),
+      pic(choice("acmove","Animals also send messages using body ___.",["movements","colors of the sky","books"],"movements","💃"),P("sci-photo-elephant")),
+      pic(choice("acpeacock","Male peacocks use their ___ to attract a mate.",["feathers","teeth","tails of fur"],"feathers","🦚"),P("sci-photo-peacock")),
+      pic(choice("accham","Chameleons change their skin ___ to show their mood.",["color","size","sound"],"color","🦎"),P("sci-photo-chameleon")),
+      pic(choice("accicada","Male cicadas use a ___ on their bodies to make sounds.",["muscle","wing","leaf"],"muscle","🦗"),P("sci-photo-cicada")),
+      pic(choice("acbirds","Baby birds chirp when they are ready to ___.",["eat","sleep","fly away"],"eat","🐣"),P("sci-photo-baby-birds"))
+    ],"Animals use their body parts to communicate. Animals also send messages using body movements. Male peacocks use their feathers to attract a mate. Chameleons change their skin color to show their mood. Male cicadas use a muscle on their bodies to make sounds. Baby birds chirp when they are ready to eat.",{readingId:"ref-sci-l1-ac"}),
+    sci("Animal Communication · Three-Dimensional Thinking","Read the attached file (slide 7). Perform the Inquiry Activity: Animal Messages.",[
+      pic(choice("acsurvive","Three-Dimensional Thinking: Explain how animal behaviors help animals ___.",["survive","sleep","grow tall"],"survive","🧠"),P("sci-ac-7"))
+    ],"Three-Dimensional Thinking: Explain how animal behaviors help animals survive. Example from our class: The chameleon changes color to hide so it can protect itself.",{readingId:"ref-sci-l1-ac"})
+  ];
+  const PART4={subtitle:"Homework 03/12 · Animal Talk! · Animal Communication",cards:[...AT_CARDS,...AC_CARDS],
+    groups:[["Homework game · Animal Talk!","Word Power · Sound or Move? · Animal Talk",AT_CARDS.length],["Read and comprehend · Animal Communication","The attached file · slides 2–7",AC_CARDS.length]],
+    readings:[
+      ...(HW?[{id:"ref-sci-l1-at",title:"Animal Talk!",byline:"Homework game 03/12 · 16 questions",mode:"reference",text:"Play the game to review: "+HW.animalTalk.url+"\nThe pictures in this Part come from the game. Tap the yellow speaker in the game to hear each question.\nWord Power: sound · energy · communicate\nSound or Move?\nAnimal Talk"}]:[]),
+      {id:"ref-sci-l1-ac",title:"Animal Communication",byline:"Module: Communication · Lesson 1 slides (attached file, homework 03/12)",mode:"reference",images:AC_SLIDES,
+        text:"What are these sea lions doing?\nEssential Question: "+AC_EQ+"\n\nEnergy and Communication: Communicate means to give information. Energy is the ability to do work. Sound is a form of energy that comes from objects that vibrate. When an object vibrates, it moves back and forth.\n\nAnimals Communicate: Animals use their body parts to communicate. Animals also send messages using body movements. Male peacocks use their feathers to attract a mate. Chameleons change their skin color to show their mood. Male cicadas use a muscle on their bodies to make sounds. Baby birds chirp when they are ready to eat.\n\nPerform the Inquiry Activity: Animal Messages. Three-Dimensional Thinking: Explain how animal behaviors help animals survive.\nComplete the Lesson Review."}
+    ]};
   const TOPIC1="Module Opener and Lesson 1",TOPIC2="Sound and Energy";
   const d=day=>`class-diary-2026-11-${day}-science`;
   const PICK=[
@@ -85,7 +124,7 @@
   window.buildPracticeSummary({
     key:"weekly-sci-u2m2-l1",label:"Tổng hợp kiến thức Lesson 1",set:"Unit 2 Module 2",subjectKey:"science",idPrefix:"sci-u2m2-l1",
     subject:{name:"Science",icon:"🐾",accent:"#31a66d",soft:"#f5efff"},
-    sources:SOURCES,pick:PICK,overview:OVERVIEW,
+    sources:SOURCES,pick:PICK,overview:OVERVIEW,extra:[PART4],
     sub:"Unit 2 Module 2 · Lesson 1: Animal Communication · All knowledge of the lesson",
     notesTitle:"Remember — Science Module 2 · Lesson 1",linkByline:"Links from the Class Diaries of Lesson 1",
     test:{cards:KEY,subtitle:"Key concepts",groups:[["Module 2 · Lesson 1","frog · Animal Communication · sea lions",1],["Vocabulary","communicate · sound · vibrate · volume",1],["Inquiry Activity","Animal Sounds",1],["Animals send messages","energy · claim · evidence",1],["Light and Sound Are Energy","energy · vibrate · ears",1],["Lesson 1 Review","Animals Communicate · peacock · chameleon · cicada · baby birds",1]]}

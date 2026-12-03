@@ -1299,6 +1299,6 @@
       cards:[{...card("How Animals Communicate","Play the game. "+WW12.question,WW12.rows.map((r,i)=>({...fixed(`ww${i+1}`,`Picture ${i+1}: ${WW12.question}`,WW12.choices,r.answer,r.icon),img:r.img,bigImg:true})),WW12.rows.map(r=>`${r.animal} → ${r.answer}`).join(" · ")),img:"assets/mascot/academy/science.webp"}]});
     bonus({id:"bonus-artifact-animal-talk",subjectKey:"science",urls:[AT12.url],title:"Animal Talk!",source:"Game · Animal Talk Review · 16 questions",
       remember:["Word Power: sound · energy · communicate","Sound: a frog croaks · an owl says hoo, hoo · a wolf howls. Move: a bee dances · a peacock opens its feathers · a dog wags its tail","A cat hisses and puffs up: Stay away! · A puppy scratches at the door: to go outside · A calf says moo: with a sound","People and animals can communicate."],
-      cards:chunk(AT12.rows,8).map((rows,k)=>({...card("Animal Talk!",k?"Sound or move? · Animal Talk":"Word Power · Sound or move?",rows.map(([tag,q,a,wrong,icon],i)=>ch(`at${k}${i}`,`${tag}: ${q}`,[a,...wrong],a,icon)),rows.map(([,q,a])=>`${q} → ${a}`).join(" · ")),img:"assets/mascot/academy/science.webp"}))});
+      cards:chunk(AT12.rows,8).map((rows,k)=>({...card("Animal Talk!",k?"Sound or move? · Animal Talk":"Word Power · Sound or move?",rows.map(([tag,q,a,wrong,icon,img],i)=>({...ch(`at${k}${i}`,`${tag}: ${q}`,[a,...wrong],a,icon),...(img?{img,bigImg:true}:{})})),rows.map(([,q,a])=>`${q} → ${a}`).join(" · ")),img:"assets/mascot/academy/science.webp"}))});
   }
 })();

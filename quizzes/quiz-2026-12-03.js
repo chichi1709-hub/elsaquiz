@@ -54,6 +54,9 @@
         ["Animal Talk","Who can communicate?","People and animals",["Only people"],"🐟"]
       ]}
   };
+  // Ảnh từng câu (chụp màn hình câu hỏi trong game, chưa chọn đáp án) → phần tử thứ 6 của mỗi dòng (user 03/12: câu cần hình để đối chiếu).
+  ["bell","breakfast","wave","drum","tired","frog","bee","owl","peacock","wolf","dog","paws","cat","puppy","calf","fish"]
+    .forEach((name,i)=>window.SCI_HW_GAMES_0312.animalTalk.rows[i].push(IMG("at-"+name)));
 
   // ───────────────────────── LANGUAGE ARTS · Unit 2 Week 5 ─────────────────────────
   const EQ="How can you find your way around?";

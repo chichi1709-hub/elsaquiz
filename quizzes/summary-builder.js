@@ -4,7 +4,8 @@
 //   sources:[id bài ngày…]  → Remember ghép từ thẻ notes (mới nhất trước) + link Bonus gom từ thẻ bonus (xáo trộn, CHIA ĐỀU cho các Part),
 //   test:{cards,groups,readings,subtitle} (Part 1, giữ nguyên thứ tự — đề thử / Practice Sheet), overview:[thẻ] (tuỳ chọn),
 //   pick:[[id bài ngày, /regex section/, [id ý]|null, "Chủ đề"]] → chỉ lấy ý chính của từng bài ngày (không chép hết),
-//   sub:"…", notesTitle:"Remember — …", linkByline:"…", extraReadings:[…] })
+//   sub:"…", notesTitle:"Remember — …", linkByline:"…", extraReadings:[…],
+//   extra:[{cards,groups,readings,subtitle}] (tuỳ chọn) → Part riêng đặt SAU Part 2…n, giữ nguyên thứ tự (vd. Part bài homework có hình đối chiếu) })
 // Part 2…n: overview + pick, xáo trộn cố định rồi chia đều ≤ 30 ý/Part (thẻ nhiều ý xếp trước vào Part ít ý nhất).
 // File này phải nằm TRƯỚC các file quiz-summary-* dùng nó và SAU các file quiz theo ngày trong index.html.
 (()=>{
@@ -39,7 +40,7 @@
       for(const x of order){const b=buckets.reduce((a,c)=>c.n<a.n?c:a);b.items.push(x);b.n+=size(x)}
       if(buckets.every(b=>b.n<=limit)) break;
     }
-    const first=o.test?1:0,PARTS=first+buckets.length;
+    const extra=o.extra||[],first=o.test?1:0,PARTS=first+buckets.length+extra.length;
     // Link Bonus: gom, xáo trộn, chia đều cho các Part.
     const links=new Map();
     for(const [,src] of sources)(src.subject.readings||[]).filter(r=>r.mode==="bonus").forEach(r=>(r.links||[]).forEach(l=>{if(!links.has(l.url)) links.set(l.url,l)}));
@@ -59,6 +60,12 @@
       registerQuiz({...base,id:`${o.idPrefix}-practice-p${n}`,title:`Practice Test - Part ${n}`,
         subject:subject(`${o.sub} · Part ${n}/${PARTS}`,groupsOf(runs),questions,
           [...[...srcReadings.values()].filter(r=>used.has(r.id)),...(o.extraReadings||[]),notesCard(`notes-${o.idPrefix}-p${n}`),...bonusOf(k+first)])});
+    });
+    extra.forEach((e,j)=>{
+      const n=first+buckets.length+j+1;
+      registerQuiz({...base,id:`${o.idPrefix}-practice-p${n}`,title:`Practice Test - Part ${n}`,
+        subject:subject(`${o.sub} · Part ${n}/${PARTS}${e.subtitle?` · ${e.subtitle}`:""}`,groupsOf(e.groups),e.cards,
+          [...(e.readings||[]),notesCard(`notes-${o.idPrefix}-p${n}`),...bonusOf(n-1)])});
     });
     return {RANGE,PARTS};
   };
