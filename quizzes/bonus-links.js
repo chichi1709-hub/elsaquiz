@@ -1229,4 +1229,76 @@
       ch("swing","On the park map, what does the swing-set symbol stand for?",["playground","pond","snack bar"],"playground","🛝"),
       ch("gold","What do the routes on the treasure map lead to?",["the chest of gold","a school","a library"],"the chest of gold","💰")
     ],"A map is a drawing of a place. Small place: Phil’s room · big place: a town · fun place: a park (Bell Park) · imaginary place: a treasure map. The symbols on maps stand for real things. A key tells what the symbols mean. The swing set stands for the playground. The routes lead to the chest of gold.")]});
+
+  // ───────── 106. Video "I Can Follow the Rules" (Little Bee Library, đọc phụ đề) — Wellbeing 02/12 ─────────
+  bonus({id:"bonus-video-i-can-follow-the-rules",subjectKey:"wellbeing",urls:["https://youtu.be/_51zT-PTgS0","https://www.youtube.com/watch?v=_51zT-PTgS0"],title:"I Can Follow the Rules",source:"Video · Little Bee Library · story",
+    remember:["We have rules so we will be safe.","Use your inside voice. Use your walking feet.","Be kind to one another: the best rule of all!"],
+    cards:[{...card("I Can Follow the Rules","Watch the story. Choose the answer.",[
+      ch("eva","Who is the girl in the story?",["Eva","Anya","Miss Jan"],"Eva","👧"),
+      ch("teacher","Who is the teacher?",["Miss Jan","Eva","Anya"],"Miss Jan","👩‍🏫"),
+      ch("voice","Eva yelled across the room. Miss Jan said: “Please use your ___ voice.”",["inside","loud","outside"],"inside","🤫"),
+      ch("feet","Eva ran to Anya. Miss Jan said: “Use your ___ feet, please.”",["walking","running","jumping"],"walking","🚶"),
+      ch("feel","At first, how did Eva feel about the rules?",["The rules got in the way of her fun.","She loved every rule.","She did not hear the rules."],"The rules got in the way of her fun.","😤"),
+      ch("hero","Eva and Anya played dress up. Eva was…",["Super Eva, the hero","a teacher","a doctor"],"Super Eva, the hero","🦸"),
+      ch("crash","Eva tried to super leap over the ___ and fell. Crash!",["dollhouse","table","door"],"dollhouse","🏠"),
+      ch("why","Miss Jan said: We want you to have lots of fun, but we also have rules so you will be…",["safe","late","sleepy"],"safe","🛡️"),
+      ch("sorry","Eva said: “I’m sorry. I will ___ the rules.”",["follow","break","forget"],"follow","✅"),
+      ch("best","The last classroom rule, the best rule of all, is: Be ___ to one another.",["kind","loud","fast"],"kind","💞")
+    ],"Eva yelled and ran in class. Miss Jan said: use your inside voice and your walking feet. Eva fell over the dollhouse. We have rules so we will be safe. Eva said sorry and will follow the rules. The best rule of all: be kind to one another."),img:"assets/mascot/academy/success.webp"}]});
+
+  // ───────── 107. Video "Irregular Nouns Are Crazy!" (Luba y Paky, bài hát — chỉ dựng câu từ ý) — LA 02/12 ─────────
+  bonus({id:"bonus-video-irregular-nouns-are-crazy",urls:["https://youtu.be/9oM6-Clo8n8","https://www.youtube.com/watch?v=9oM6-Clo8n8"],title:"Irregular Nouns Are Crazy!",source:"Video · Luba y Paky · song",
+    remember:["Irregular nouns change to a new word for more than one: mouse → mice · tooth → teeth · goose → geese · child → children · person → people","Some words do not change at all: sheep → sheep · fish → fish · deer → deer"],
+    cards:[card("Irregular Nouns Are Crazy!","Watch the video. One… More than one…",[
+      ch("mouse","one mouse → two ___",["mice","mouses","mousees"],"mice","🐭"),
+      ch("tooth","one tooth → many ___",["teeth","tooths","toothes"],"teeth","🦷"),
+      ch("goose","one goose → many ___",["geese","gooses","goosees"],"geese","🪿"),
+      ch("child","one child → many ___",["children","childs","childes"],"children","🧒"),
+      ch("person","one person → a bunch of ___",["people","persones","peoples"],"people","👥"),
+      ch("sheep","one sheep → a lot of ___",["sheep","sheeps","sheepes"],"sheep","🐑"),
+      ch("fish","one fish → a lot of ___",["fish","fishs","fishies"],"fish","🐟"),
+      ch("deer","one deer → a lot of ___",["deer","deers","deeres"],"deer","🦌"),
+      multi("same","Which words do NOT change for more than one? Choose 3.",["sheep","fish","deer","mouse","goose"],["sheep","fish","deer"],"🟰")
+    ],"mouse → mice · tooth → teeth · goose → geese · child → children · person → people. Some words do not change at all: sheep, fish, deer.")]});
+
+  // ───────── 108. Baamboozle 472525 "A1- Regular & Irregular plurals" (31 câu nguyên văn, đọc /game/472525 + ?page=2) — LA 02/12 ─────────
+  const BZ_RIP_472525=[["What's the plural of SHEEP?","sheep","sheeps"],["What's the plural of FISH?","fish","fishs"],["What's the plural of BABY?","babies","babys"],["What's the plural of CHILD?","children","childs"],
+    ["What's the plural of MAN?","men","mans"],["What's the plural of WOMAN?","women","womans"],["What's the plural of PERSON?","people","persones"],["What's the plural of FAMILY?","families","familys"],
+    ["What's the plural of WIFE?","wives","wifes"],["What's the plural of MOUSE?","mice","mouses"],["What's the plural of TOMATO?","tomatoes","tomatos"],["What's the plural of BUS?","buses","buss"],
+    ["What's the plural of FOOT?","feet","foots"],["What's the plural of TOOTH?","teeth","tooths"],["What's the plural of LEAF?","leaves","leafs"],["What's the plural of STUDENT?","students","studentes"],
+    ["What is the plural of CHILD?","children","childrens"],["What is the plural of BOTTLE?","bottles","bottlees"],["What is the plural of BABY?","babies","babyes"],["What is the plural of FAMILY?","families","familyes"],
+    ["What is the plural of BOX?","boxes","boxs"],["What is the plural of BUS?","buses","busses"],["What is the plural of FOOT?","feet","feets"],["What's the plural of BAG?","bags","bages"],
+    ["What is the plural of FRIEND?","friends","friendes"],["What's the plural of LIBRARY?","libraries","librarys"],["What is the plural of TOY?","toys","toies"],["What is the plural of BRUSH?","brushes","brushs"],
+    ["What is the plural of POTATO?","potatoes","potatos"],["What is the plural of CAR?","cars","cares"],["What is the plural of MONKEY?","monkeys","monkies"]];
+  bonus({id:"bonus-baamboozle-regular-irregular-plurals",urls:["https://www.baamboozle.com/game/472525"],title:"Regular & Irregular plurals",source:"Game · Baamboozle · 31 questions",
+    remember:["Regular: add -s (bags · toys · cars · monkeys · friends) or -es (boxes · buses · brushes · tomatoes · potatoes)","y → ies: baby → babies · family → families · library → libraries","Irregular: child → children · man → men · woman → women · person → people · mouse → mice · foot → feet · tooth → teeth · wife → wives · leaf → leaves","Same: sheep → sheep · fish → fish"],
+    cards:chunk(BZ_RIP_472525,8).map((rows,k)=>card("Regular & Irregular plurals",`Choose the plural. (${k*8+1}–${k*8+rows.length})`,rows.map(([q,a,b],i)=>ch(`rip${k}${i}`,q,[a,b],a,"🔢")),rows.map(([q,a])=>`${q} ${a}`).join(" · ")))});
+
+  // ───────── 109. Video "Digraph Review Song: CK, SH, CH, TH" (Mr Spelling, UFLI Lesson 49) — LA 03/12 (diary ghi ch, -tch, wh, ph) ─────────
+  bonus({id:"bonus-video-digraph-review-ck-sh-ch-th",urls:["https://youtu.be/bquLJVI9veQ","https://www.youtube.com/watch?v=bquLJVI9veQ"],title:"Digraph Review Song: CK, SH, CH, TH",source:"Video · Mr Spelling · UFLI Lesson 49",
+    remember:["Digraphs are two letters making one sound.","ck as in duck · sh as in ship · ch as in chop · th as in thumb · th as in this"],
+    cards:[card("Digraph Review Song","Watch the video. Choose the answer.",[
+      ch("two","Digraphs are ___ letters making one sound.",["two","three","four"],"two","✌️"),
+      ch("ck","/k/ as in ___ (ck)",["duck","ship","chop"],"duck","🦆"),
+      ch("sh","/sh/ as in ___",["ship","chop","thumb"],"ship","🚢"),
+      ch("ch","/ch/ as in ___",["chop","ship","duck"],"chop","🪓"),
+      ch("th1","/th/ as in ___ (the first th word)",["thumb","chop","duck"],"thumb","👍"),
+      ch("th2","/th/ as in ___ (the second th word)",["this","ship","duck"],"this","👉"),
+      sel("duck","Which letters make the /k/ sound at the end of duck?",["ck","sh","ch","th"],"ck","🔤"),
+      multi("song","Which digraphs are in the song? Choose 4.",["ck","sh","ch","th","wh","ph"],["ck","sh","ch","th"],"🎵")
+    ],"Digraphs are two letters making one sound: ck as in duck · sh as in ship · ch as in chop · th as in thumb · th as in this. (This song does not have wh or ph.)")]});
+
+  // ───────── 110. Wordwall 61947543 "How Animals Communicate" (Quiz, 6 câu nguyên văn + ảnh) — Science 03/12 homework ─────────
+  // ───────── 111. claude.ai/artifact/JzFcJTEUZhsVP41eBJzFQF "Animal Talk!" (16 câu, chơi 2 lượt) — Science 03/12 homework ─────────
+  // Dữ liệu: window.SCI_HW_GAMES_0312 (quiz-2026-12-03.js).
+  const HW12=window.SCI_HW_GAMES_0312;
+  if(HW12){
+    const WW12=HW12.wordwall,AT12=HW12.animalTalk;
+    bonus({id:"bonus-wordwall-how-animals-communicate",subjectKey:"science",urls:[WW12.url],title:"How Animals Communicate",source:"Game · Wordwall · Quiz · 6 questions",
+      remember:["sound: rattlesnake · bird","smell: skunk","touch and movement: cats · polar bears","see: tiger"],
+      cards:[{...card("How Animals Communicate","Play the game. "+WW12.question,WW12.rows.map((r,i)=>({...fixed(`ww${i+1}`,`Picture ${i+1}: ${WW12.question}`,WW12.choices,r.answer,r.icon),img:r.img,bigImg:true})),WW12.rows.map(r=>`${r.animal} → ${r.answer}`).join(" · ")),img:"assets/mascot/academy/science.webp"}]});
+    bonus({id:"bonus-artifact-animal-talk",subjectKey:"science",urls:[AT12.url],title:"Animal Talk!",source:"Game · Animal Talk Review · 16 questions",
+      remember:["Word Power: sound · energy · communicate","Sound: a frog croaks · an owl says hoo, hoo · a wolf howls. Move: a bee dances · a peacock opens its feathers · a dog wags its tail","A cat hisses and puffs up: Stay away! · A puppy scratches at the door: to go outside · A calf says moo: with a sound","People and animals can communicate."],
+      cards:chunk(AT12.rows,8).map((rows,k)=>({...card("Animal Talk!",k?"Sound or move? · Animal Talk":"Word Power · Sound or move?",rows.map(([tag,q,a,wrong,icon],i)=>ch(`at${k}${i}`,`${tag}: ${q}`,[a,...wrong],a,icon)),rows.map(([,q,a])=>`${q} → ${a}`).join(" · ")),img:"assets/mascot/academy/science.webp"}))});
+  }
 })();

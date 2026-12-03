@@ -10,7 +10,7 @@
   const fixed=(id,label,choices,answer,icon)=>({id,label,type:"choice",choices,answer,icon});
   const bank=(id,label,words,answer,icon)=>({id,label,type:"select",choices:words,answer,icon,fromWordBank:true});
   const la=(section,text,fields,explain,extra={})=>({section,text,type:"compound",img:L,layout:"icon-activity",fields,explain,...extra});
-  const SOURCES=["class-diary-2026-11-18-language","class-diary-2026-11-25-language","class-diary-2026-11-26-language","class-diary-2026-11-27-language"];
+  const SOURCES=["class-diary-2026-11-18-language","class-diary-2026-11-25-language","class-diary-2026-11-26-language","class-diary-2026-11-27-language","class-diary-2026-12-02-language","class-diary-2026-12-03-language"];
   const HFW=["around","by","many","place","walk"];
   const GENRE_HINT="Hint: Fantasy = made-up, could not happen in real life (animals talk). Realistic fiction = made-up, but could happen in real life. Nonfiction = real people and real things (photos).";
   const TEST_TEXT="Phil and his mom walk to town. They have a map.\n\n“Which way is the park?” asks Phil. Mom checks the map. The park is by the lake.\n\nMany kids play catch at the park. Phil and Mom sit on a bench and eat lunch.\n\nThen they walk around the lake. “This is a fun place!” says Phil.\n\nAt the end of the day, Phil draws a map of the park for his dad.";
@@ -66,7 +66,16 @@
     [d(27),/^Structural Analysis · Plural Nouns with -es/,["p-watch","p-sandwich","p-match","p-class","b-fox"],SKILL],
     [d(27),/^Spelling · Practice Book 149/,null,SKILL],
     [d(27),/^Anchor Text · Fun with Maps/,["drawing","shows","small","genre","symbol"],STORY],
-    [d(27),/^Topic and Relevant Details/,["topic","details","streets","keys"],STORY]
+    [d(27),/^Topic and Relevant Details/,["topic","details","streets","keys"],STORY],
+    ["class-diary-2026-12-02-language",/^Homework check · Practice Book 156/,["child","mouse","foot","draft1","draft2"],SKILL],
+    ["class-diary-2026-12-02-language",/^Grammar · Irregular Plural Nouns/,["new","end","which"],SKILL],
+    ["class-diary-2026-12-02-language",/^Oral Vocabulary · Notebook/,null,WORD],
+    ["class-diary-2026-12-02-language",/^Anchor Text · Fun with Maps \(reread\)/,["help","remember"],WRITE],
+    ["class-diary-2026-12-02-language",/^Paired Selection · North, East, South, or West\?/,["dir","way","lion","chimps","eastAnimal","key","genre"],STORY],
+    ["class-diary-2026-12-03-language",/^Homework check · Practice Book 154/,["dish","box","dress","bench","buzz"],SKILL],
+    ["class-diary-2026-12-03-language",/^Oral Vocabulary Review/,["d-locate","d-route","d-model","d-separate","d-height"],WORD],
+    ["class-diary-2026-12-03-language",/^Phonics · Consonant Digraphs ch, -tch, wh, ph/,["whale","what","bench","chWords","whWords"],SKILL],
+    ["class-diary-2026-12-03-language",/^Research and Inquiry · Make a School Map/,["step1","step2","things"],WRITE]
   ];
   window.buildPracticeSummary({
     key:"weekly-la-u2-w5-w6",label:"Tổng hợp kiến thức Tuần 5&6",set:"Unit 2",subjectKey:"language",idPrefix:"la-u2-w5-w6",
