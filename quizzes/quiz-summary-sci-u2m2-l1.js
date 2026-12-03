@@ -99,7 +99,7 @@
       pic(choice("acsurvive","Three-Dimensional Thinking: Explain how animal behaviors help animals ___.",["survive","sleep","grow tall"],"survive","🧠"),P("sci-ac-7"))
     ],"Three-Dimensional Thinking: Explain how animal behaviors help animals survive. Example from our class: The chameleon changes color to hide so it can protect itself.",{readingId:"ref-sci-l1-ac"})
   ];
-  const PART4={subtitle:"Homework 03/12 · Animal Talk! · Animal Communication",cards:[...AT_CARDS,...AC_CARDS],
+  const PART4={subtitle:"Homework 03/12 · Animal Talk! · Animal Communication",links:HW?[HW.animalTalk.url,HW.wordwall.url]:[],cards:[...AT_CARDS,...AC_CARDS],
     groups:[["Homework game · Animal Talk!","Word Power · Sound or Move? · Animal Talk",AT_CARDS.length],["Read and comprehend · Animal Communication","The attached file · slides 2–7",AC_CARDS.length]],
     readings:[
       ...(HW?[{id:"ref-sci-l1-at",title:"Animal Talk!",byline:"Homework game 03/12 · 16 questions",mode:"reference",text:"Play the game to review: "+HW.animalTalk.url+"\nThe pictures in this Part come from the game. Tap the yellow speaker in the game to hear each question.\nWord Power: sound · energy · communicate\nSound or Move?\nAnimal Talk"}]:[]),

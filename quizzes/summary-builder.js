@@ -5,7 +5,7 @@
 //   test:{cards,groups,readings,subtitle} (Part 1, giữ nguyên thứ tự — đề thử / Practice Sheet), overview:[thẻ] (tuỳ chọn),
 //   pick:[[id bài ngày, /regex section/, [id ý]|null, "Chủ đề"]] → chỉ lấy ý chính của từng bài ngày (không chép hết),
 //   sub:"…", notesTitle:"Remember — …", linkByline:"…", extraReadings:[…],
-//   extra:[{cards,groups,readings,subtitle}] (tuỳ chọn) → Part riêng đặt SAU Part 2…n, giữ nguyên thứ tự (vd. Part bài homework có hình đối chiếu) })
+//   extra:[{cards,groups,readings,subtitle,links:[url…]}] (tuỳ chọn; link Bonus chia đều cho Part 1…n, Part extra giữ đủ link của nó) → Part riêng đặt SAU Part 2…n, giữ nguyên thứ tự (vd. Part bài homework có hình đối chiếu) })
 // Part 2…n: overview + pick, xáo trộn cố định rồi chia đều ≤ 30 ý/Part (thẻ nhiều ý xếp trước vào Part ít ý nhất).
 // File này phải nằm TRƯỚC các file quiz-summary-* dùng nó và SAU các file quiz theo ngày trong index.html.
 (()=>{
@@ -44,8 +44,10 @@
     // Link Bonus: gom, xáo trộn, chia đều cho các Part.
     const links=new Map();
     for(const [,src] of sources)(src.subject.readings||[]).filter(r=>r.mode==="bonus").forEach(r=>(r.links||[]).forEach(l=>{if(!links.has(l.url)) links.set(l.url,l)}));
-    const linkParts=Array.from({length:PARTS},()=>[]);
-    shuffle([...links.values()],o.idPrefix+"-links").forEach((l,i)=>linkParts[i%PARTS].push(l));
+    const linkParts=Array.from({length:PARTS},()=>[]),NORMAL=PARTS-extra.length;
+    shuffle([...links.values()],o.idPrefix+"-links").forEach((l,i)=>linkParts[i%NORMAL].push(l));
+    // Part riêng (extra): luôn có đủ link của chính nó (e.links = [url…], vd. game homework), không phụ thuộc chia đều.
+    extra.forEach((e,j)=>(e.links||[]).forEach(url=>{const l=links.get(url);if(l) linkParts[NORMAL+j].push(l)}));
     const bonusOf=k=>linkParts[k].length?[{id:`bonus-${o.idPrefix}-p${k+1}`,title:"Bonus · Video & game",byline:o.linkByline,mode:"bonus",links:linkParts[k],text:""}]:[];
     const base={uploadDate:o.key,uploadLabel:o.label,subjectKey:o.subjectKey,...(o.set?{uploadSet:o.set}:{})};
     const subject=(subtitle,groups,questions,readings)=>({...o.subject,subtitle,scoreByField:true,groups,questions,readings});
