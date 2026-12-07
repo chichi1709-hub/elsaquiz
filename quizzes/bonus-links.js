@@ -68,7 +68,7 @@
   // ───────── 5. Video "What is a Noun?" (Jack Hartmann) ─────────
   const PPT=["person","place","thing"];
   const jh=[["teacher","person"],["scientist","person"],["mother","person"],["firefighter","person"],["sister","person"],["library","place"],["schoolyard","place"],["classroom","place"],["mall","place"],["bicycle","thing"],["pencil","thing"],["pumpkin","thing"],["computer","thing"],["star","thing"]];
-  bonus({id:"bonus-video-what-is-a-noun",remember:["A noun is a person, place or thing.", "Person: teacher, scientist, mother, firefighter, sister", "Place: library, schoolyard, classroom, mall", "Thing: bicycle, pencil, pumpkin, computer, star"],urls:["https://www.youtube.com/watch?v=9cu7C07pNbA"],title:"What is a Noun?",source:"Video · Jack Hartmann · What is a Noun?",
+  bonus({id:"bonus-video-what-is-a-noun",remember:["A noun is a person, place or thing.", "Person: teacher, scientist, mother, firefighter, sister", "Place: library, schoolyard, classroom, mall", "Thing: bicycle, pencil, pumpkin, computer, star"],urls:["https://www.youtube.com/watch?v=9cu7C07pNbA","https://youtu.be/9cu7C07pNbA"],title:"What is a Noun?",source:"Video · Jack Hartmann · What is a Noun?",
     cards:[card("Nouns","What is a noun?",[ch("def","A noun is a…",["person, place or thing","color","action word"],"person, place or thing","📛")],"A noun is a person, place or thing."),
       ...chunk(rot(jh,"jh"),7).map((rows,k)=>card("Nouns","Is it a person, a place or a thing?",rows.map(([w,a],i)=>sel(`n${k}${i}`,w,PPT,a)),
         "Person: teacher, scientist, mother, firefighter, sister · Place: library, schoolyard, classroom, mall · Thing: bicycle, pencil, pumpkin, computer, star"))]});
@@ -546,7 +546,7 @@
   const ELF=[["sit","sitting","I’m ___ in a chair.","🪑",["siting","sits"]],["push","pushing","I’m ___ a cart.","🛒",["push","pushs"]],["pull","pulling","I’m ___ a wagon.","🛻",["pull","puling"]],
     ["sing","singing","I’m ___ a song.","🎤",["sing","singging"]],["read","reading","I’m ___ a book.","📖",["read","readding"]],["wash","washing","I’m ___ my hands.","🧼",["wash","washs"]],
     ["brush","brushing","I’m ___ my hair.","🪮",["brush","brushs"]],["dry","drying","I’m ___ my hair.","💨",["dry","driing"]]];
-  bonus({id:"bonus-video-what-are-you-doing",remember:["What are you doing? → I’m sitting in a chair. · I’m reading a book. · I’m washing my hands.","sit → sitting · push → pushing · sing → singing · dry → drying"],urls:["https://www.youtube.com/watch?v=Dl8g2pZ82ME"],title:"What Are You Doing?",source:"Video · ELF Kids Videos · Present Continuous Verb Chant - What Are You Doing?",
+  bonus({id:"bonus-video-what-are-you-doing",remember:["What are you doing? → I’m sitting in a chair. · I’m reading a book. · I’m washing my hands.","sit → sitting · push → pushing · sing → singing · dry → drying"],urls:["https://www.youtube.com/watch?v=Dl8g2pZ82ME","https://youtu.be/Dl8g2pZ82ME"],title:"What Are You Doing?",source:"Video · ELF Kids Videos · Present Continuous Verb Chant - What Are You Doing?",
     cards:[card("What are you doing?","Watch the video. Choose the word with -ing.",ELF.map(([b,w,q,e,x])=>ch(b,`${e} ${b} → What are you doing? ${q}`,[w,...x],w,e)),
       "What are you doing? "+ELF.map(([b,w,q])=>q.replace("___",w)).join(" · "))]});
 
@@ -1355,4 +1355,26 @@
       ch("hall","Rules help keep everyone safe. In the hallway I ___.",["walk","run","jump"],"walk","🚶"),
       ch("along","When we all know and follow rules, it helps us ___.",["get along","get lost","get angry"],"get along","🤝")
     ],"Rules help us know what to do. Listen and look at the person talking. Follow directions the first time. Keep your hands and feet to yourself. Ask permission. Say please, thank you and excuse me. Wait your turn. Walk in the hallway. Following rules helps us get along."),img:"assets/mascot/academy/success.webp"}]});
+  // ───────── 116. Wordwall 4945505 "Regular and irregular plural nouns" (25 câu nguyên văn, ảnh câu hỏi của game; dữ liệu window.LA_GAMES_0712) — LA 07/12 ─────────
+  const G0712=window.LA_GAMES_0712||{};
+  if(G0712.plurals) bonus({id:"bonus-wordwall-regular-irregular-plural-nouns-4945505",urls:[G0712.plurals.url],title:"Regular and irregular plural nouns",source:"Game · Wordwall · 25 questions",
+    remember:["Add -s: giant → giants · queen → queens","Add -es: box → boxes · bench → benches · princess → princesses · witch → witches","y → ies: butterfly → butterflies · fairy → fairies","f → ves: shelf → shelves · half → halves · knife → knives · leaf → leaves","New word: foot → feet · goose → geese · mouse → mice · person → people · tooth → teeth · ox → oxen · woman → women · child → children · octopus → octopi · cactus → cacti","Same: fish → fish · deer → deer · sheep → sheep"],
+    cards:chunk(G0712.plurals.rows,9).map((rows,k)=>card("Regular and irregular plural nouns",`What is the plural form? (${k*9+1}–${k*9+rows.length})`,
+      rows.map((r,i)=>({...ch(`pl${k}${i}`,`What is the plural form of ${r.word}?`,[r.answer,...r.wrong],r.answer,r.icon),...(r.img?{img:r.img,bigImg:true}:{})})),
+      rows.map(r=>`${r.word} → ${r.answer}`).join(" · ")))});
+
+  // ───────── 117. Baamboozle 465723 "Open and Closed Syllables" (29 âm tiết; game ẩn đáp án → theo quy tắc) — LA 07/12 ─────────
+  if(G0712.syllables){const SY=G0712.syllables,OC=["open","closed"];
+    bonus({id:"bonus-baamboozle-open-closed-syllables-465723",urls:[SY.url],title:"Open and Closed Syllables",source:"Game · Baamboozle · 29 syllables",
+      remember:["Closed syllable: When a syllable ends in a consonant and has one vowel letter, the vowel sound is usually short. ep · jog · met · fin · chat","Open syllable (ends with a vowel): go · she · hi · we · so"],
+      cards:chunk(SY.order,10).map((rows,k)=>card("Open and Closed Syllables",`Read the syllable. Does it end with a vowel (open) or a consonant (closed)? (${k*10+1}–${k*10+rows.length})`,
+        rows.map((w,i)=>sel(`oc${k}${i}`,w,OC,SY.closed.includes(w)?"closed":"open","🔤")),
+        rows.map(w=>`${w} (${SY.closed.includes(w)?"closed":"open"})`).join(" · ")))});}
+
+  // ───────── 118. Wordwall 15261175 "-ed and -ing endings" (10 cặp, ảnh của game) — LA 07/12 ─────────
+  if(G0712.eding) bonus({id:"bonus-wordwall-ed-and-ing-endings-15261175",urls:[G0712.eding.url,"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"],title:"-ed and -ing endings",source:"Game · Wordwall · 10 pairs",
+    remember:["Double the last letter: swim → swimming · hop → hopped · sit → sitting · run → running","Drop the e: rake → raked · use → using · like → liked · take → taking · smile → smiled · make → making"],
+    cards:[card("-ed and -ing endings","Match. Add the ending. Choose the right word.",
+      G0712.eding.rows.map((r,i)=>({...ch(`ei${i}`,`${r.base} + ${r.end} → ___`,[r.answer,...r.wrong],r.answer,"✍️"),img:r.img,bigImg:true})),
+      G0712.eding.rows.map(r=>`${r.base} + ${r.end} → ${r.answer}`).join(" · "))]});
 })();

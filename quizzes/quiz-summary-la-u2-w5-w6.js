@@ -10,7 +10,7 @@
   const fixed=(id,label,choices,answer,icon)=>({id,label,type:"choice",choices,answer,icon});
   const bank=(id,label,words,answer,icon)=>({id,label,type:"select",choices:words,answer,icon,fromWordBank:true});
   const la=(section,text,fields,explain,extra={})=>({section,text,type:"compound",img:L,layout:"icon-activity",fields,explain,...extra});
-  const SOURCES=["class-diary-2026-11-18-language","class-diary-2026-11-25-language","class-diary-2026-11-26-language","class-diary-2026-11-27-language","class-diary-2026-12-02-language","class-diary-2026-12-03-language","class-diary-2026-12-04-language"];
+  const SOURCES=["class-diary-2026-11-18-language","class-diary-2026-11-25-language","class-diary-2026-11-26-language","class-diary-2026-11-27-language","class-diary-2026-12-02-language","class-diary-2026-12-03-language","class-diary-2026-12-04-language","class-diary-2026-12-07-language"];
   const HFW=["around","by","many","place","walk"];
   const GENRE_HINT="Hint: Fantasy = made-up, could not happen in real life (animals talk). Realistic fiction = made-up, but could happen in real life. Nonfiction = real people and real things (photos).";
   const TEST_TEXT="Phil and his mom walk to town. They have a map.\n\n“Which way is the park?” asks Phil. Mom checks the map. The park is by the lake.\n\nMany kids play catch at the park. Phil and Mom sit on a bench and eat lunch.\n\nThen they walk around the lake. “This is a fun place!” says Phil.\n\nAt the end of the day, Phil draws a map of the park for his dad.";
@@ -80,7 +80,16 @@
     ["class-diary-2026-12-04-language",/^Homework check · Practice Book 151/,["s-catch","s-whip","s-path"],SKILL],
     ["class-diary-2026-12-04-language",/^Structural Analysis · Plural Nouns with -es/,["more","hiss","glass","bunch"],SKILL],
     ["class-diary-2026-12-04-language",/^Grammar · Irregular Plural Nouns/,["irr-person","irr-tooth","irr-mouse","irr-cactus","same"],SKILL],
-    ["class-diary-2026-12-04-language",/^Phonics · The Digraph Game/,["dg-thumb","dg-whale","dg-sheep","dg-phone"],SKILL]
+    ["class-diary-2026-12-04-language",/^Phonics · The Digraph Game/,["dg-thumb","dg-whale","dg-sheep","dg-phone"],SKILL],
+    ["class-diary-2026-12-07-language",/^Phonics · Short e and short u/,["e1","ea","u1","uWords"],SKILL],
+    ["class-diary-2026-12-07-language",/^Phonics · Read together/,["ken","thinks","bring"],SKILL],
+    ["class-diary-2026-12-07-language",/^Phoneme Awareness · Blend Words/,["endBlend","vest","lamp","pond","pink"],SKILL],
+    ["class-diary-2026-12-07-language",/^Grammar · Noun$/,null,SKILL],
+    ["class-diary-2026-12-07-language",/^Grammar · Identify the nouns/,["liam","girl","alex","nelly"],SKILL],
+    ["class-diary-2026-12-07-language",/^Grammar · Regular and irregular plural nouns/,["shelf","butterfly","sheep"],SKILL],
+    ["class-diary-2026-12-07-language",/^Closed Syllable/,["short","rabbit","picnic","cactus"],SKILL],
+    ["class-diary-2026-12-07-language",/^Words rhyme/,["rhymeDef","truck","tree"],SKILL],
+    ["class-diary-2026-12-07-language",/^Inflection ending -ing/,["kick","run","sit"],SKILL]
   ];
   window.buildPracticeSummary({
     key:"weekly-la-u2-w5-w6",label:"Tổng hợp kiến thức Tuần 5&6",set:"Unit 2",subjectKey:"language",idPrefix:"la-u2-w5-w6",

@@ -1,4 +1,4 @@
-// TỔNG HỢP KIẾN THỨC — Math Test 6 (sau Test 5 ngày 11/11): Lessons 40–48 + Close Reading Math Review (Class Diary 12/11–03/12/2026; 02/12 và 03/12 thêm L46–48, chưa thấy diary báo Test 6).
+// TỔNG HỢP KIẾN THỨC — Math Test 6 (sau Test 5 ngày 11/11): Lessons 40–49 + Close Reading Math Review (Class Diary 12/11–07/12/2026; 02/12, 03/12 thêm L46–48, 07/12 thêm L49 order numbers; chưa thấy diary báo Test 6).
 // Nhóm "Tổng hợp kiến thức Test 6". Một dạng “Practice Test - Part 1…n” (quy tắc 16/11):
 //   Part 1 = Practice Sheet — dạng linh động kiểu phiếu bài tập (feedback-math-flexible-quiz), số liệu lấy y Workbook/slide trong diary;
 //   Part 2…n = PICK các thẻ chính của bài Math theo ngày (có ảnh Workbook/slide, ghi Source). Link Bonus (nếu có) chia đều.
@@ -15,8 +15,8 @@
   const tens=(n,left=0,color="yellow")=>({kind:"counters",cols:10,rows:[...Array.from({length:n},()=>[color,10]),...(left?[[color,left]]:[])]});
   const KID="emoji:🧒",line=(n,at,mark)=>({kind:"row",items:Array.from({length:n},(_,i)=>i===at-1?`emoji:${mark}`:KID)});
   const EO=["even","odd"];
-  const SOURCES=["math-lesson-40-numbers-11-20","math-lesson-41-using-numbers-11-20","math-lesson-42-ordinals","math-lesson-43-44-tens-even-odd","math-lesson-45-groups-of-ten","math-review-2026-11-27-close-reading","math-lesson-46-47-tens-ones-expand-form","math-lesson-48-before-after-between"];
-  const SRC="Source: Lessons 40–48 slides and Workbook pages (Class Diary 12/11–03/12/2026) · new question types";
+  const SOURCES=["math-lesson-40-numbers-11-20","math-lesson-41-using-numbers-11-20","math-lesson-42-ordinals","math-lesson-43-44-tens-even-odd","math-lesson-45-groups-of-ten","math-review-2026-11-27-close-reading","math-lesson-46-47-tens-ones-expand-form","math-lesson-48-before-after-between","math-lesson-49-order-numbers"];
+  const SRC="Source: Lessons 40–49 slides and Workbook pages (Class Diary 12/11–07/12/2026) · new question types";
   const TO=(t,o)=>({kind:"table",head:["Tens","Ones"],rows:[[String(t),String(o)]]});
   const chart=(from,ask)=>({kind:"row",items:Array.from({length:10},(_,i)=>from+i===ask?"?":`text:${from+i}`)});
   const SHEET=[
@@ -59,7 +59,11 @@
       fill("x26","20 + 6 = ___","26","➕"),
       vis(fill("b53","One before 53 is ___.","52"),chart(51,52)),
       vis(fill("btw","The number between 52 and 54 is ___.","53"),chart(51,53))
-    ],"35 = 3 tens 5 ones · 2 tens 6 ones = 26 · 20 + 6 = 26 · One before 53 is 52 · The number between 52 and 54 is 53.")
+    ],"35 = 3 tens 5 ones · 2 tens 6 ones = 26 · 20 + 6 = 26 · One before 53 is 52 · The number between 52 and 54 is 53."),
+    math("Practice Sheet · Order numbers (Lesson 49)",SRC,[
+      vis(choice("least49","Look at the tens digit. Which number is the least?",["37","73","76"],"37"),{kind:"table",head:["Number","Tens","Ones"],rows:[["76","7","6"],["37","3","7"],["73","7","3"]]}),
+      choice("order49","Order from least to greatest: 73, 76, 37",["37, 73, 76","76, 73, 37","73, 37, 76"],"37, 73, 76","📶")
+    ],"37 has the fewest tens, so it is the least. 76 has more ones than 73, so 76 is greater. 37, 73, 76.")
   ];
   const T40="Numbers 11 to 20",T42="Ordinals",T43="Count by 10s · even and odd",T45="Groups of 10",T46="Tens and ones · hundred chart";
   const PICK=[
@@ -82,14 +86,16 @@
     ["math-lesson-46-47-tens-ones-expand-form",/^Lesson 47 · Expand Form/,null,T46],
     ["math-lesson-48-before-after-between",/^Homework check · Workbook lesson 46/,null,T46],
     ["math-lesson-48-before-after-between",/^Homework check · Workbook lesson 47/,null,T46],
-    ["math-lesson-48-before-after-between",/^Lesson 48/,null,T46]
+    ["math-lesson-48-before-after-between",/^Lesson 48/,null,T46],
+    ["math-lesson-49-order-numbers",/^Homework check · Workbook lesson 48/,["b27","b62","a41","a85","w21","w74","fido"],T46],
+    ["math-lesson-49-order-numbers",/^Lesson 49/,null,T46]
   ];
   window.buildPracticeSummary({
     key:"weekly-math-test-6",label:"Tổng hợp kiến thức Test 6",subjectKey:"math",idPrefix:"math-test-6",
     subject:{name:"Math",icon:"🧮",accent:"#ff8a3d",soft:"#fff1e6"},
     sources:SOURCES,pick:PICK,
-    sub:"Test 6 · Lessons 40–48 · Workbook pages and lesson slides",
+    sub:"Test 6 · Lessons 40–49 · Workbook pages and lesson slides",
     notesTitle:"Remember — Math Test 6",linkByline:"Links from the Class Diaries (Math)",
-    test:{cards:SHEET,subtitle:"Practice Sheet · new question types",groups:[["Numbers 11 to 20","Lessons 40–41 · ten-frames",1],["Ordinals","Lesson 42 · who is in line?",1],["Counting by 10s","Lesson 43 · tens",1],["Even and odd","Lesson 44 · pairs",1],["Groups of 10 and left over","Lesson 45",1],["Tens and ones","Lessons 46–48 · expand form · hundred chart",1]]}
+    test:{cards:SHEET,subtitle:"Practice Sheet · new question types",groups:[["Numbers 11 to 20","Lessons 40–41 · ten-frames",1],["Ordinals","Lesson 42 · who is in line?",1],["Counting by 10s","Lesson 43 · tens",1],["Even and odd","Lesson 44 · pairs",1],["Groups of 10 and left over","Lesson 45",1],["Tens and ones","Lessons 46–48 · expand form · hundred chart",1],["Order numbers","Lesson 49 · least to greatest",1]]}
   });
 })();
