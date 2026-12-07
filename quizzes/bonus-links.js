@@ -1301,4 +1301,58 @@
       remember:["Word Power: sound · energy · communicate","Sound: a frog croaks · an owl says hoo, hoo · a wolf howls. Move: a bee dances · a peacock opens its feathers · a dog wags its tail","A cat hisses and puffs up: Stay away! · A puppy scratches at the door: to go outside · A calf says moo: with a sound","People and animals can communicate."],
       cards:chunk(AT12.rows,8).map((rows,k)=>({...card("Animal Talk!",k?"Sound or move? · Animal Talk":"Word Power · Sound or move?",rows.map(([tag,q,a,wrong,icon,img],i)=>({...ch(`at${k}${i}`,`${tag}: ${q}`,[a,...wrong],a,icon),...(img?{img,bigImg:true}:{})})),rows.map(([,q,a])=>`${q} → ${a}`).join(" · ")),img:"assets/mascot/academy/science.webp"}))});
   }
+  // ───────── 112. Video "Nessy Spelling Strategy | Plurals -s -es" (đọc phụ đề + khung hình) — LA 04/12 ─────────
+  bonus({id:"bonus-video-nessy-plurals-s-es",urls:["https://youtu.be/lD1OaD4FBqM","https://www.youtube.com/watch?v=lD1OaD4FBqM"],title:"Plurals -s -es",source:"Video · Nessy Spelling Strategy",
+    remember:["A plural means more than one. The s tells us there is more than one: duck → ducks","Use -es after one of these hissing sounds: box → boxes · glass → glasses · dish → dishes · bunch → bunches"],
+    cards:[{...card("Plurals -s -es","Watch the video. The Plural-a-tor makes more than one.",[
+      ch("more","The machine makes ___.",["more than one","only one","nothing"],"more than one","🤖"),
+      ch("tail","The special tail at the end of a word is called a ___.",["plural","verb","name"],"plural","🐟"),
+      ch("s","The s tells us there is more than one ___.",["duck","box","dish"],"duck","🦆"),
+      ch("ducks","one duck → lots of ___",["ducks","duckes","duck"],"ducks","🦆"),
+      ch("hiss","Use -es after one of these ___ sounds.",["hissing","quiet","long"],"hissing","🐍"),
+      {...ch("box","one box → ___",["boxes","boxs","box"],"boxes","📦"),img:"assets/2026-12-04/la-nessy-es.webp",bigImg:true},
+      ch("glass","one glass → ___",["glasses","glasss","glass"],"glasses","🥛"),
+      ch("dish","one dish → ___",["dishes","dishs","dish"],"dishes","🍽️"),
+      ch("bunch","one bunch → ___",["bunches","bunchs","bunch"],"bunches","🍌"),
+      multi("es","Which plurals end in -es? Choose 4.",["boxes","glasses","dishes","bunches","ducks"],["boxes","glasses","dishes","bunches"],"🔤")
+    ],"The s tells us there is more than one: duck → ducks. Use -es after one of these hissing sounds: boxes · glasses · dishes · bunches.")}]});
+
+  // ───────── 113. Baamboozle 63540 "Irregular Plural Nouns" (24 câu nguyên văn, /game/63540 + ?page=2; lựa chọn sai tự dựng, tránh dạng cũng đúng như scarfs/hoofs/persons/tunas) — LA 04/12 ─────────
+  const BZ_IPN_63540=[["I have 10 ___ (scarf) in my closet.","scarves","scarfes"],["Kim has 2 ___ (child) aged four and six.","children","childs"],["I brush my ___ (tooth) in the morning.","teeth","tooths"],
+    ["Cats like to chase ___ (mouse).","mice","mouses"],["Two ___ (half) make a whole.","halves","halfs"],["My ___ (hamster) are cute.","hamsters","hamsteres"],
+    ["There are several ___ (ox) on the road.","oxen","oxes"],["Four ___ (man) entered the shop.","men","mans"],["___ (woman) like wearing ___ (dress).","women, dresses","womans, dresss"],
+    ["Deer and ___ (moose) are still found in the state.","moose","mooses"],["We saw a flock of ___ (goose) in the lake.","geese","gooses"],["There are always lots of ___ (fish) in the sea.","fish","fishs"],
+    ["We wear socks on our ___ (foot).","feet","foots"],["People say that cats have 9 ___ (life).","lives","lifes"],["The horse's ___ (hoof) need to be cleaned.","hooves","hoofes"],
+    ["Paul wants to buy four ___ (loaf) of bread.","loaves","loafs"],["I like ___ (sheep). They are soft and cute.","sheep","sheeps"],["I see ___ (person) walking along the street.","people","persones"],
+    ["The ___ (leaf) are falling from the trees.","leaves","leafs"],["The fisherman was fishing for ___ (tuna).","tuna","tunaes"],["The ___ (policeman) were driving their cars.","policemen","policemans"],
+    ["Did you know that ___ (wolf) howl at the moon?","wolves","wolfs"],["I put three ___ (knife) on the table.","knives","knifes"],["We need two ___ (die) to play this game.","dice","dices"]];
+  bonus({id:"bonus-baamboozle-irregular-plural-nouns-63540",urls:["https://www.baamboozle.com/game/63540"],title:"Irregular Plural Nouns",source:"Game · Baamboozle · 24 questions",
+    remember:["f / fe → ves: scarf → scarves · half → halves · life → lives · hoof → hooves · loaf → loaves · leaf → leaves · wolf → wolves · knife → knives","New word: child → children · tooth → teeth · mouse → mice · ox → oxen · man → men · woman → women · goose → geese · foot → feet · person → people · policeman → policemen · die → dice","Same: moose · fish · sheep · tuna"],
+    cards:chunk(BZ_IPN_63540,8).map((rows,k)=>card("Irregular Plural Nouns",`Write the plural of the word in brackets. (${k*8+1}–${k*8+rows.length})`,rows.map(([q,a,b],i)=>ch(`ipn${k}${i}`,q,[a,b],a,"🔢")),rows.map(([q,a])=>q.replace(/___ \(([^)]*)\)/g,"("+"$1"+")")+" → "+a).join(" · ")))});
+
+  // ───────── 114. TinyTap "The Digraph Game" (Jane Hray; game.json + ảnh slide; 24 tranh, bỏ 2 slide chim giới thiệu + 1 slide nhân vật hoạt hình) — LA 04/12 ─────────
+  const TT_DG=[["chick","ch"],["thumb","th"],["whale","wh"],["sheep","sh"],["thirty","th"],["chair","ch"],["shark","sh"],["whiskers","wh"],["whisper","wh"],["thief","th"],["cheese","ch"],["shirt","sh"],
+    ["whistle","wh"],["chips","ch"],["thimble","th"],["cherry","ch"],["shoes","sh"],["whipped cream","wh"],["cheerleader","ch"],["theater","th"],["wheel","wh"],["chop","ch",1],["phone","ph",1],["think","th",1]];
+  bonus({id:"bonus-tinytap-the-digraph-game",urls:["https://www.tinytap.com/activities/gesa/play/the-digraph-game"],title:"The Digraph Game",source:"Game · TinyTap · 24 pictures",
+    remember:["sh: sheep · shark · shirt · shoes","th: thumb · thirty · thief · thimble · theater · think","ch: chick · chair · cheese · chips · cherry · cheerleader · chop","wh: whale · whiskers · whisper · whistle · whipped cream · wheel","ph: phone"],
+    cards:chunk(TT_DG,8).map((rows,k)=>card("The Digraph Game",`Look at the picture. Which digraph does the word begin with? (${k*8+1}–${k*8+rows.length})`,
+      rows.map(([w,dg,ph],i)=>({...sel(`tt${k}${i}`,`__${w.slice(dg.length)} — which digraph is missing?`,ph?["sh","th","ch","wh","ph"]:["sh","th","ch","wh"],dg,"🔤"),img:`assets/2026-12-04/tt-${w.replace(/ /g,"-")}.webp`,bigImg:true})),
+      rows.map(([w,dg])=>`${w} (${dg})`).join(" · ")))});
+
+  // ───────── 115. Video "Know and Follow Rules" (Cheri J. Meiners, đọc phụ đề — chỉ dựng câu từ ý) — Wellbeing 04/12 ─────────
+  bonus({id:"bonus-video-know-and-follow-rules",subjectKey:"wellbeing",urls:["https://youtu.be/9S5Ishxz_g8","https://www.youtube.com/watch?v=9S5Ishxz_g8"],title:"Know and Follow Rules",source:"Video · Cheri J. Meiners · story",
+    remember:["Rules help us know what to do. Rules help us learn: listen, follow directions, do your best.","Rules help us show respect, be polite, make things fair and keep everyone safe.","When we all know and follow rules, it helps us get along."],
+    cards:[{...card("Know and Follow Rules","Watch the story. Choose the answer.",[
+      ch("know","We have rules to help us know what to ___.",["do","eat","buy"],"do","📋"),
+      ch("where","We have rules for play and rules for ___.",["work","sleep","dinner"],"work","✏️"),
+      ch("listen","One rule I know is to listen. I look at the person ___.",["talking","sleeping","running"],"talking","👂"),
+      ch("help","If I want help, I can ___.",["ask","shout","hide"],"ask","🙋"),
+      ch("first","I follow directions. I do things the ___ time I am told.",["first","third","last"],"first","1️⃣"),
+      ch("hands","I keep my hands and feet to ___.",["myself","my friends","the toys"],"myself","🙌"),
+      ch("permission","I ask ___ to use things that aren’t mine.",["permission","nobody","my pet"],"permission","🙏"),
+      multi("polite","Rules remind me to be polite. What do I say? Choose 3.",["please","thank you","excuse me","go away"],["please","thank you","excuse me"],"💬"),
+      ch("turn","When I play games, I wait my ___.",["turn","bus","lunch"],"turn","⏳"),
+      ch("hall","Rules help keep everyone safe. In the hallway I ___.",["walk","run","jump"],"walk","🚶"),
+      ch("along","When we all know and follow rules, it helps us ___.",["get along","get lost","get angry"],"get along","🤝")
+    ],"Rules help us know what to do. Listen and look at the person talking. Follow directions the first time. Keep your hands and feet to yourself. Ask permission. Say please, thank you and excuse me. Wait your turn. Walk in the hallway. Following rules helps us get along."),img:"assets/mascot/academy/success.webp"}]});
 })();
