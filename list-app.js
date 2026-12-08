@@ -861,10 +861,22 @@ function readingCardMarkup(reading){
   };
   const noteCells=item=>{
     // Ví dụ có hình: "Example: [img:assets/…] Tiêu đề ¦ Bước 1 ¦ Bước 2" → ảnh slide + các bước đánh số (09/11/2026).
+    // Bảng theo sách: "[table:Cột 1|Cột 2] Tiêu đề ¦ ô 1 = ô 2 ¦ …" → bảng có tiêu đề cột như slide (08/12/2026).
+    const tb=String(item).match(/^\[table:([^|\]]+)\|([^\]]+)\]\s*(.+)$/);
+    if(tb){const [caption,...rows]=tb[3].split(/\s*¦\s*/);return [{kind:"table",head:[tb[1],tb[2]],caption,rows:rows.map(row=>{const [a,...b]=row.split(/\s*=\s*/);return {a,b:b.join(" = ")}})}]}
     const ex=String(item).match(/^Example:\s*\[img:([^\]]+)\]\s*(.+)$/);
     if(ex){const [title,...steps]=ex[2].split(/\s*¦\s*/);return [{kind:"example",img:ex[1],title,steps}]}
+    // "Short e: leg · head … bed. Short u: umbrella · bug" → tách từng câu "Term: a · b" để mỗi nhóm thành 1 bảng từ (08/12/2026).
+    const segs=String(item).split(/(?<=\.)\s+(?=[A-Z][^.:·]{0,40}:\s)/);
+    if(segs.length>1&&segs.some(seg=>/^[^:·]{1,40}:\s+[^:]*\s[·•]\s/.test(seg))) return segs.flatMap(noteCells);
     const head=String(item).match(/^([^:·]{1,40}):\s+(.+)$/);
-    if(head&&/\s[·•]\s/.test(head[2])&&!head[2].includes(":")) return [{kind:"def",term:head[1],chips:head[2].replace(/\.$/,"").split(/\s+[·•]\s+/)}];
+    if(head&&/\s[·•]\s/.test(head[2])&&!head[2].includes(":")){
+      const chips=head[2].replace(/\.$/,"").split(/\s+[·•]\s+/);
+      // Câu dẫn trước danh sách ("Some words have a blend at the end of the word. vest") → tách ra làm dòng giải thích.
+      const lead=chips[0].match(/^(.{20,}?[.?!])\s+(\S.{0,30})$/);
+      if(lead) chips[0]=lead[2];
+      return [{kind:"def",term:head[1],lead:lead?.[1],chips}];
+    }
     const parts=String(item).split(/\s+[·•]\s+/);
     // "Bears and crabs use claws. Frogs use their tongue." → tách câu nếu câu nào cũng là dạng con vật + hành động.
     const sentences=parts.length===1?parts[0].split(/(?<=\.)\s+(?=[A-Z])/):[];
@@ -874,18 +886,35 @@ function readingCardMarkup(reading){
   const tableMarkup=(rows,head)=>rows.length?`<table class="note-grid"><thead><tr><th>${head[0]}</th><th>${head[1]}</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeHtml(row.a)}</td><td>${escapeHtml(row.b)}</td></tr>`).join("")}</tbody></table>`:"";
   const dayMarkup=items=>{
     const cells=items.flatMap(noteCells);
-    const plain=cells.filter(cell=>cell.kind==="def"||cell.kind==="note"||cell.kind==="example");
-    return `${plain.length?`<div class="note-table">${layoutCells(plain).map(cellMarkup).join("")}</div>`:""}${tableMarkup(cells.filter(cell=>cell.kind==="sf"),["Animal structure","Function"])}${tableMarkup(cells.filter(cell=>cell.kind==="animal"),["Animal","What it has or does"])}`;
+    const plain=cells.filter(cell=>cell.kind==="def"||cell.kind==="note"||cell.kind==="example"||cell.kind==="table");
+    return `${plain.length?`<div class="note-table">${groupShort(layoutCells(plain)).join("")}</div>`:""}${tableMarkup(cells.filter(cell=>cell.kind==="sf"),["Animal structure","Function"])}${tableMarkup(cells.filter(cell=>cell.kind==="animal"),["Animal","What it has or does"])}`;
   };
   // Ô dài/chip chiếm cả dòng; ô lẻ cuối hàng (không có ô bên cạnh) cũng kéo cả dòng để bảng không bị ô trống.
   const layoutCells=cells=>{
-    const wide=cells.map(cell=>Boolean(cell.chips)||cell.kind==="example"||(cell.term||"").length+(cell.text||"").length>70);
+    const wide=cells.map(cell=>Boolean(cell.chips)||cell.kind==="example"||cell.kind==="table"||(cell.term||"").length+(cell.text||"").length>70);
     let col=0;
     return cells.map((cell,i)=>{
       if(wide[i]){col=0;return {...cell,wide:true}}
       if(col===0&&(i===cells.length-1||wide[i+1])) return {...cell,wide:true};
       col=1-col;return cell;
     });
+  };
+  // Danh sách ngắn (từ vựng, ý 1–3 chữ) → bảng không viền 2/3/4 cột theo độ dài, gọn trang (08/12/2026).
+  const colsFor=texts=>{const m=Math.max(...texts.map(t=>String(t).length));return Math.min(texts.length,m<=9?4:m<=16?3:2)};
+  const wordsGrid=(texts,render)=>`<span class="note-words cols-${colsFor(texts)}">${texts.map(t=>`<span>${render(t)}</span>`).join("")}</span>`;
+  const SHORT_CELL=28;
+  const isShortCell=cell=>(cell.kind==="note"||cell.kind==="def")&&!cell.chips&&(cell.term?cell.term.length+2:0)+String(cell.text||"").length<=SHORT_CELL;
+  const groupShort=cells=>{
+    const out=[];
+    for(let i=0;i<cells.length;){
+      let j=i;while(j<cells.length&&isShortCell(cells[j])) j++;
+      if(j-i>=4){
+        const run=cells.slice(i,j),texts=run.map(c=>(c.term?c.term+": ":"")+c.text);
+        out.push(`<div class="note-cell wide">${wordsGrid(texts.map((_,k)=>k),k=>{const c=run[k];return `${c.term?(PLAIN_LABEL.test(c.term)?`<span class="note-label">${escapeHtml(c.term)}</span>`:`<b>${escapeHtml(c.term)}</b>`):""}${emph(c.text,c.term)}`}).replace(/cols-\d/,`cols-${colsFor(texts)}`)}</div>`);
+        i=j;
+      }else{out.push(cellMarkup(cells[i]));i++}
+    }
+    return out;
   };
   // In đậm theo Class Diary: nhãn trước ":" là từ khoá (trừ nhãn chung như Example/Define/Writing Trait/Lesson n),
   // chữ diary in đậm (HFW, THURSDAY, Protection, Characters/Setting/Events, Genre: Fantasy), từ được Define.
@@ -898,10 +927,12 @@ function readingCardMarkup(reading){
     return safe;
   };
   const cellMarkup=cell=>{
+    if(cell.kind==="table") return `<div class="note-cell wide note-book-table">${cell.caption?`<span class="note-table-caption">${escapeHtml(cell.caption)}</span>`:""}${tableMarkup(cell.rows,cell.head.map(escapeHtml))}</div>`;
     if(cell.kind==="example") return `<div class="note-cell wide note-example"><span class="note-label">Example</span><div class="note-example-body"><strong>${escapeHtml(cell.title)}</strong><img src="${escapeHtml(cell.img)}" alt="${escapeHtml(cell.title)}" loading="lazy"><ol>${cell.steps.map(step=>`<li>${escapeHtml(step)}</li>`).join("")}</ol></div></div>`;
     const label=cell.term?(PLAIN_LABEL.test(cell.term)?`<span class="note-label">${escapeHtml(cell.term)}</span>`:`<b>${escapeHtml(cell.term)}</b>`):"";
     const hfw=/high-frequency/i.test(cell.term||"");
-    const body=cell.chips?`<span class="note-chips">${cell.chips.map(chip=>`<span>${hfw?`<b>${escapeHtml(chip)}</b>`:escapeHtml(chip)}</span>`).join("")}</span>`:`<span>${emph(cell.text,cell.term)}</span>`;
+    const chipText=chip=>hfw?`<b>${escapeHtml(chip)}</b>`:escapeHtml(chip);
+    const body=cell.chips?(cell.lead?`<span>${emph(cell.lead,cell.term)}</span>`:"")+(cell.chips.length>=4?wordsGrid(cell.chips,chipText):`<span class="note-chips">${cell.chips.map(chip=>`<span>${chipText(chip)}</span>`).join("")}</span>`):`<span>${emph(cell.text,cell.term)}</span>`;
     return `<div class="note-cell${cell.wide?" wide":""}">${label}${body}</div>`;
   };
   // Link online (thẻ Bonus) có nội dung liên quan → thêm mục ghi nhớ, tiêu đề = tên link. Chỉ thêm ở thẻ REMEMBER đầu tiên.

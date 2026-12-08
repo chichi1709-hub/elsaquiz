@@ -708,3 +708,18 @@ html{scroll-behavior:auto}body{overflow-y:auto;overscroll-behavior-y:auto}.top-n
 .picture-word-bank .word-bank-choice,.picture-word-bank .word-bank-chip{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px}
 .picture-word-bank img{width:72px;height:56px;object-fit:contain}
 @media (max-width:520px){.match-board{gap:8px 40px}.match-item img{height:54px}.picture-word-bank img{width:58px;height:46px}}
+
+/* REMEMBER v4: danh sách ngắn → bảng không viền 2/3/4 cột (08/12/2026) */
+.note-words{display:grid;gap:3px 22px;margin:4px 0 2px;padding-left:4px}
+.note-words.cols-1{grid-template-columns:1fr}
+.note-words.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.note-words.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.note-words.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.note-words>span{position:relative;padding-left:14px;overflow-wrap:anywhere}
+.note-words>span::before{content:"•";position:absolute;left:0;color:#9b69e8;font-weight:900}
+.note-cell>b+.note-words,.note-cell>.note-label+.note-words{margin-top:2px}
+.note-cell:has(>.note-words){display:block}
+@media (max-width:560px){.note-words.cols-4{grid-template-columns:repeat(3,minmax(0,1fr))}.note-words.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note-book-table{display:block}
+.note-book-table .note-table-caption{display:block;font-weight:800;color:#5b3fc4}
+.note-book-table .note-grid{margin-top:6px}

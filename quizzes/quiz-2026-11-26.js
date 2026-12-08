@@ -207,8 +207,8 @@
           "(26/11) Genre: nonfiction text — gives facts about real places · can use maps to give information.",
           "(26/11) Review the high-frequency words: around, by, many, place, walk.",
           "(26/11) Review the consonant digraphs ch, wh, and ph, and the trigraph -tch.",
-          "(26/11) Page 153: A school with red bricks. · Page 155: A playground. · Page 157: A post office.",
-          "(26/11) Topic: Place on a map. Details: They use a map to find a school. · They find the playground. · They find the post office.",
+          "(26/11) [table:Map|What the Map Shows] Follow the Map — the maps in “Which Way on the Map?” (Reading and Writing Companion, page 163) ¦ Map on page 153 = A school with red bricks. ¦ Map on page 155 = A playground. ¦ Map on page 157 = A post office.",
+          "(26/11) [table:Topic or detail|From “Which Way on the Map?”] Topic and details (Reading and Writing Companion, page 165) ¦ Topic = Place on a map. ¦ Detail = They use a map to find a school. ¦ Detail = They find the playground. ¦ Detail = They find the post office.",
           "(26/11) Irregular plural nouns: "+IRR,
           "(26/11) I noticed that Maria used proper nouns and irregular nouns.",
           "(26/11) Homework: Practice Book, pages 152 and 153."
