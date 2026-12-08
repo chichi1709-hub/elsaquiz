@@ -1,11 +1,13 @@
 // TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 · hệ thống "Unit Test" · bộ "Practice Test - Plus".
 // User 08/12/2026: "dựa theo folder NKL/Tháng 12/đề tham khảo/ để tạo thêm bài Practice Test - Plus".
 // Nguồn: 9 phiếu ảnh (Image*.jpg) + PDF "LA_Grade1_20_Questions_Each" (11 trang × 20 câu).
-//   Plus 1 Reading (PDF tr.8) + Captions (PDF tr.10)      Plus 2 HFW (Image 2) + Maps (PDF tr.9)
-//   Plus 3 Phonemic (PDF tr.5) + Alliteration (PDF tr.11)  Plus 4 Digraphs (PDF tr.2 + Image 5)
-//   Plus 5 Spelling digraphs (Image) + Contractions (PDF tr.1)
-//   Plus 6 Plurals -s/-es (Image 1, 7, 8 + PDF tr.4)       Plus 7 Irregular plurals (Image 3 + PDF tr.3)
-//   Plus 8 Revise the draft (Image 4) + Proper nouns (Image 6)  Plus 9 Punctuation (PDF tr.7) + Commas (PDF tr.6)
+// Thứ tự (user 08/12): Plus 1–5 = KHỚP đầu mục diary 07/12 · Plus 6–9 = kiến thức Unit 2 cũ.
+//   Plus 1 Maps (EQ, PDF tr.9) + Spelling digraphs (Image)   Plus 2 Digraphs (PDF tr.2 + Image 5)
+//   Plus 3 Plurals -s/-es (Image 1, 7, 8)                     Plus 4 Irregular plurals (Image 3 + PDF tr.3)
+//   Plus 5 Revise the draft (Image 4) + Proper nouns (Image 6)
+//   Plus 6 Phonemic (PDF tr.5) + Alliteration (PDF tr.11)     Plus 7 Reading (PDF tr.8) + Captions (PDF tr.10)
+//   Plus 8 HFW (Image 2) + Punctuation (PDF tr.7)              Plus 9 Contractions (PDF tr.1) + Apostrophe + Commas (PDF tr.6)
+//   (bỏ 5 câu trùng lặp để mỗi bài 30–35 câu: 2 câu contraction trong câu, 3 câu viết hoa/dấu câu lặp lại)
 // Hai truyện "Rainy Days" / "Sharing with a Friend": phiếu chỉ có câu hỏi, không có bài đọc, và diary cũng không có
 //   → viết truyện ngắn khớp đúng các câu hỏi của phiếu. Câu phiếu bị lỗi/mơ hồ thì bỏ (vd. "hop + th", "lazy lion / little dog").
 // Ảnh: cắt từ phiếu bằng web/_reference/tao_anh_la_u2_plus.py → assets/la-u2-plus/. REMEMBER chép nguyên văn Class Diary.
@@ -87,7 +89,7 @@
     la("High-Frequency Words","Words: walk · many · by · place · around. Look at the picture. Choose the word.",
       HFW.slice(10).map(([s,a,skip],i)=>pic(choice(`hf${i+11}`,s,hfwOpts(a,skip),a,"🔤"),`hfw-${i+10}`)),
       HFW.slice(10).map(([s,a])=>s.replace("___",a)).join(" · ")),
-    la("Maps","A map shows where places are.",[
+    la("Build Background · Maps","Essential question: How can you find your way around? A map shows where places are.",[
       choice("m1","What does a map show?",["where places are","what time it is","how old you are"],"where places are","🗺️"),
       choice("m2","What is a symbol?",["a thing that stands for something else","the name of a street","a big building"],"a thing that stands for something else","⭐"),
       choice("m3","What tells what the symbols on a map stand for?",["the map key","the title","the compass"],"the map key","🔑"),
@@ -200,11 +202,7 @@
       CLUES.map(([a,b,w])=>`${a} + ${b} → ${w}`).join(" · ")),wordBank:SP},
     la("Contractions","A contraction is 2 words joined together. We take away some letters and replace them with an apostrophe (’).",
       CON.map(([two,c,wrong],i)=>choice(`ct${i+1}`,`${two} → ___`,[c,...wrong],c,"✂️")),
-      CON.map(([two,c])=>`${two} → ${c}`).join(" · ")),
-    la("Contractions in sentences","Choose the contraction.",[
-      choice("cs1","He is going to school. → ___ going to school.",["He’s","Hes","He’is"],"He’s","🎒"),
-      choice("cs2","It is raining. → ___ raining.",["It’s","Its","It’is"],"It’s","🌧️")
-    ],"He is → He’s · It is → It’s")
+      CON.map(([two,c])=>`${two} → ${c}`).join(" · "))
   ];
 
   // ───────── Plus 6 · Plural nouns -s / -es ─────────
@@ -298,8 +296,8 @@
     ],"Where is my hat? · I like my dog. · Stop running! · Can you help me? · It is sunny today."),
     la("Punctuation · End marks","Choose the end mark: . (telling) ? (asking) ! (strong feeling)",[
       select("em1","What is your name ___",END,"?","❓"),select("em2","I have a red bag ___",END,".","👜"),select("em3","Watch out ___",END,"!","⚠️"),
-      select("em4","We play in the park ___",END,".","🏞️"),select("em5","Where is Lucy ___",END,"?","👧"),select("em6","Hooray ___",END,"!","🎉")
-    ],"What is your name? · I have a red bag. · Watch out! · We play in the park. · Where is Lucy? · Hooray!"),
+      select("em4","We play in the park ___",END,".","🏞️"),select("em5","Where is Lucy ___",END,"?","👧")
+    ],"What is your name? · I have a red bag. · Watch out! · We play in the park. · Where is Lucy?"),
     la("Punctuation · Apostrophe","The apostrophe (’) stands for the missing letter i in is.",[
       choice("ap1","It s my book. → ___",["It’s my book.","Its my book.","It s my book."],"It’s my book.","📘"),
       choice("ap2","She s happy. → ___",["She’s happy.","Shes happy.","She s happy."],"She’s happy.","😊"),
@@ -309,10 +307,8 @@
       choice("fx1","my brother s pen is pink? → ___",["My brother’s pen is pink.","My brothers pen is pink?","My brother’s pen is pink?"],"My brother’s pen is pink.","🖊️"),
       choice("fx2","its raining today → ___",["It’s raining today.","Its raining today.","It’s raining today?"],"It’s raining today.","🌧️"),
       choice("fx3","do you like apples. → ___",["Do you like apples?","Do you like apples.","Do you like apples!"],"Do you like apples?","🍎"),
-      choice("fx4","the sun is hot. — Which word needs a capital letter?",["the","sun","hot"],"the","☀️"),
-      choice("fx5","i can hop like a frog — Which word needs a capital letter?",["i","hop","frog"],"i","🐸"),
-      select("fx6","i can hop like a frog ___",END,".","🐸")
-    ],"My brother’s pen is pink. · It’s raining today. · Do you like apples? · The sun is hot. · I can hop like a frog."),
+      select("em6","Hooray ___",END,"!","🎉")
+    ],"My brother’s pen is pink. · It’s raining today. · Do you like apples? · Hooray!"),
     la("Commas in a series","In a list with three or more nouns, a comma is used after all but the last noun.",[
       choice("k1","In a list with three or more nouns, a comma is used after all but the last ___.",["noun","word","sentence"],"noun","📏"),
       choice("k2","“I like apples, bananas, and grapes.” How many commas?",["2","3","1"],"2","🔢"),
@@ -349,17 +345,19 @@
     pl:{label:"Game: Regular and irregular plural nouns (Wordwall)",url:"https://wordwall.net/resource/4945505/regular-and-irregular-plural-nouns"}
   };
   const links=(n,keys)=>keys.length?[{id:`bonus-la-u2-plus-p${n}`,title:"Bonus · Video & game",byline:"Links from the Class Diary 07/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
+  // User 08/12: dồn các bài KHỚP diary 07/12 lên Plus 1–5 (theo thứ tự đầu mục diary), kiến thức Unit 2 cũ để Plus 6–9.
+  const D="Class Diary 07/12 · ",OLD="Earlier Unit 2 lessons · ";
   const PARTS=[
-    {cards:P1,sub:"Reading Comprehension · Captions",groups:[["Reading · Rainy Days","practice story",1],["Reading · Sharing with a Friend","practice story",1],["Compare the stories","problem · characters",1],["Captions","words that tell about a picture",1]],
+    {cards:[P2[2],P5[0]],sub:D+"Build Background: Maps · Spelling: Consonant Digraphs",groups:[["Build Background · Maps","How can you find your way around?",1],["Spelling: Consonant Digraphs","use the clues",1]]},
+    {cards:P4,sub:D+"Phonics: Consonant digraphs ch, -tch, wh, ph · sh, th, -ng",groups:[["Consonant digraphs","beginning · ending · which word",4],["ch, -tch, wh, ph","read the sentence · pictures",1],["Ending sound in catch","pictures",1]]},
+    {cards:P6,sub:D+"Grammar: Plural nouns -s / -es",groups:[["Plural nouns with -es","pictures",2],["-s or -es?","ss · z · x · sh · ch",2]],links:["pl"]},
+    {cards:P7,sub:D+"Grammar: Irregular plural nouns",groups:[["Irregular plural nouns","pictures",2],["One and more than one","new words",1]],links:["pl"]},
+    {cards:P8,sub:D+"Grammar: Irregular plurals · Revise the Draft · Proper nouns",groups:[["Revise the Draft","irregular plural nouns",1],["Proper Nouns","capital letters",1]],links:["pl","noun"]},
+    {cards:P3,sub:OLD+"Phonemic Awareness · Alliteration",groups:[["Phonemic Awareness","beginning · middle · final sounds",4],["Alliteration","same beginning sound",1]]},
+    {cards:P1,sub:OLD+"Reading Comprehension · Captions",groups:[["Reading · Rainy Days","practice story",1],["Reading · Sharing with a Friend","practice story",1],["Compare the stories","problem · characters",1],["Captions","words that tell about a picture",1]],
       readings:[{id:"plus-rainy",title:"Rainy Days",byline:"Practice story",mode:"reference",text:RAINY},{id:"plus-share",title:"Sharing with a Friend",byline:"Practice story",mode:"reference",text:SHARE}]},
-    {cards:P2,sub:"High-Frequency Words · Maps",groups:[["High-Frequency Words","walk · many · by · place · around",2],["Maps","symbols · map key · compass",1]]},
-    {cards:P3,sub:"Phonemic Awareness · Alliteration",groups:[["Phonemic Awareness","beginning · middle · final sounds",4],["Alliteration","same beginning sound",1]]},
-    {cards:P4,sub:"Phonics: Consonant digraphs sh, ch, th, wh, ph, -ng, -tch",groups:[["Consonant digraphs","beginning · ending · which word",4],["ch, -tch, wh, ph","read the sentence · pictures",1],["Ending sound in catch","pictures",1]]},
-    {cards:P5,sub:"Spelling: Consonant Digraphs · Contractions",groups:[["Spelling: Consonant Digraphs","use the clues",1],["Contractions","apostrophe (’)",2]]},
-    {cards:P6,sub:"Plural nouns -s / -es",groups:[["Plural nouns with -es","pictures",2],["-s or -es?","ss · z · x · sh · ch",2]],links:["pl"]},
-    {cards:P7,sub:"Irregular plural nouns",groups:[["Irregular plural nouns","pictures",2],["One and more than one","new words",1]],links:["pl"]},
-    {cards:P8,sub:"Irregular plurals · Revise the Draft · Proper nouns: capital letters",groups:[["Revise the Draft","irregular plural nouns",1],["Proper Nouns","capital letters",1]],links:["pl","noun"]},
-    {cards:P9,sub:"Punctuation · Commas in a series",groups:[["Punctuation","capital letter · end marks · apostrophe",4],["Commas in a series","three or more nouns",1]]}
+    {cards:[P2[0],P2[1],P9[0],P9[1]],sub:OLD+"High-Frequency Words · Punctuation",groups:[["High-Frequency Words","walk · many · by · place · around",2],["Punctuation","capital letter · end marks",2]]},
+    {cards:[P5[1],P9[2],P9[3],P9[4]],sub:OLD+"Contractions · Apostrophe · Commas in a series",groups:[["Contractions","apostrophe (’)",1],["Punctuation","apostrophe · fix the mistakes",2],["Commas in a series","three or more nouns",1]]}
   ];
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
   PARTS.forEach((p,i)=>{
