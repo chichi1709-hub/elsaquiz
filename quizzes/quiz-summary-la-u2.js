@@ -10,7 +10,7 @@
 //   2.6 Rhyming words: 13/10, 14/10, 19/10, 20/10
 //   2.7 Inflection ending -ing: 26/10, 28/10, 04/11 + video Dl8g2pZ82ME · game -ed/-ing (Wordwall 15261175) → ôn cả -ed (05/10–12/10)
 // Câu hỏi ĐẶT LẠI bằng câu mới dùng từ/ví dụ của diary; định nghĩa trong REMEMBER chép nguyên văn diary. Ảnh dùng lại từ các bài ngày (assets/…).
-// Part 1 = Practice Test theo format đề thật (Reading · HFW · Phonemic · Phonics · Grammar), mở rộng lên 34 câu.
+// P1 (mảng) = Practice Test theo format đề thật (Reading · HFW · Phonemic · Phonics · Grammar), 34 câu — hiển thị là Part 13 (xem ORDER).
 (()=>{
   const L="assets/mascot/academy/language.webp";
   const rotate=(items,key)=>{let hash=0;for(const char of key)hash=(hash*31+char.charCodeAt(0))>>>0;const shift=hash%items.length;return [...items.slice(shift),...items.slice(0,shift)]};
@@ -519,11 +519,26 @@
     {cards:P13,sub:"-ed and -ing endings · Game (Wordwall) · -ed sounds",groups:[["Game · -ed and -ing endings","Wordwall · 10 pictures",1],["-ed ending","already happened · add -ed · -ed sounds",3],["Now or already happened?","-ing · -ed",1]],links:["ed","ing"]}
   ];
   const groupsOf=(cards,parts)=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
-  PARTS.forEach((p,i)=>{
-    const n=i+1;
-    registerQuiz({id:`la-u2-practice-p${n}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
+  // Thứ tự hiển thị (user 08/12/2026): Part khớp đầu mục diary 07/12 lên trước (theo thứ tự diary: EQ/short e → short u → blend words
+  //   → nouns → plurals → closed syllable → rhyming → -ing); kiến thức cũ hơn ở sau (digraphs, -ed, đề thử toàn Unit 2).
+  // id theo chủ đề (la-u2-practice-<key>, không dùng đuôi -pN vì web hiểu -pN là số Part và tự xếp theo số).
+  // Kết quả đã làm ở id cũ la-u2-practice-p<số cũ> được chép sang id mới (bài làm + History) một lần trên máy bé.
+  const ORDER=[[2,"d","short-e"],[3,"d","short-u"],[5,"d","blend"],[7,"d","nouns"],[8,"d","plurals"],[9,"d","irregular"],[10,"d","closed-game"],
+    [11,"d","closed-split"],[6,"d","rhyme"],[12,"d","ing"],[4,"o","digraphs"],[13,"o","ed-ing"],[1,"u","test-format"]];
+  const TAG={d:"Class Diary 07/12",o:"Earlier Unit 2 lessons",u:"Whole Unit 2"};
+  try{
+    const ls=window.localStorage,S="grade1-review-list-v4-",H="grade1-review-history-v1";
+    const map=Object.fromEntries(ORDER.map(([old,,key],i)=>[`la-u2-practice-p${old}`,{id:`la-u2-practice-${key}`,title:`Practice Test - Part ${i+1}`}]));
+    for(const [from,to] of Object.entries(map)){const v=ls.getItem(S+from);if(v&&!ls.getItem(S+to.id)) ls.setItem(S+to.id,v)}
+    const hist=JSON.parse(ls.getItem(H)||"[]");let changed=false;
+    if(Array.isArray(hist)) hist.forEach(e=>{const to=map[e&&e.quizId];if(to){e.quizId=to.id;e.quizTitle=to.title;delete e.lesson;delete e.lessonDate;delete e.part;changed=true}});
+    if(changed) ls.setItem(H,JSON.stringify(hist));
+  }catch(e){}
+  ORDER.forEach(([old,tag,key],i)=>{
+    const n=i+1,p=PARTS[old-1];
+    registerQuiz({id:`la-u2-practice-${key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
       title:`Practice Test - Part ${n}`,
-      subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · Review 07/12 · Part ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
-        groups:groupsOf(p.cards,p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(n),...links(n,p.links)]}});
+      subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · ${TAG[tag]} · Part ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
+        groups:groupsOf(p.cards,p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(key),...links(key,p.links)]}});
   });
 })();
