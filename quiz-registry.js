@@ -69,7 +69,8 @@ window.QUIZ_PART_LIMIT=30;
     return /\)$/.test(title)?title.replace(/\)$/,` · Part ${k+1})`):`${title} (Part ${k+1})`;
   };
   function split(entry){
-    const subject=entry.subject,limit=window.QUIZ_PART_LIMIT;
+    // partLimit riêng (user 08/12: bộ Unit Test LA mỗi bài 30–35 câu) — mặc định 30.
+    const subject=entry.subject,limit=entry.partLimit||window.QUIZ_PART_LIMIT;
     const units=subject.questions.map(item=>unitsOf(subject,item));
     const total=units.reduce((a,b)=>a+b,0);
     if(total<=limit) return [entry];

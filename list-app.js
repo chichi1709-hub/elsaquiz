@@ -1380,7 +1380,7 @@ function renderSummaryCatalog(){
   const openSet=entries.find(entry=>entry.kind==="set"&&entry.id===setKey);
   if(open){
     const stats=summaryStats(open.items),meta=subjectMetaFor(open.subjectKey,open.items[0]);
-    const back=openSet?`<button class="summary-back" type="button" data-summary-set="${escapeHtml(openSet.id)}">◂ ${cam?"":"Tập "}${escapeHtml(openSet.name)}</button>`:`<button class="summary-back" type="button" data-summary-back>${allLabel}</button>`;
+    const back=openSet?`<button class="summary-back" type="button" data-summary-set="${escapeHtml(openSet.id)}">◂ ${cam||tierInfo(openSet.subjectKey,openSet.name)?"":"Tập "}${escapeHtml(openSet.name)}</button>`:`<button class="summary-back" type="button" data-summary-back>${allLabel}</button>`;
     $("#catalogGroups").innerHTML=`${back}
       <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>${kind} · ${escapeHtml(meta[2]).toUpperCase()}${openSet?` · ${escapeHtml(openSet.name).toUpperCase()}`:""}</small><strong class="weekly-title">${escapeHtml(formatUploadDate(open.key))}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
       <div class="catalog-cards">${open.items.map(catalogCardMarkup).join("")}</div></section>`;
