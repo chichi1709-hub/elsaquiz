@@ -51,13 +51,26 @@ function applyBuddyTheme(){document.body.dataset.buddyGender=(getBuddy(chosenCha
 applyBuddyTheme();
 const subjectOrder=["close-reading","language","math","science","wellbeing"];
 // Bài bonus (hidden) không hiện trong Danh sách; chỉ mở từ nút "Do the quiz here" trong thẻ Bonus.
-const quizCatalog=registeredQuizzes.filter(entry=>!entry.hidden).map(({subject,...item})=>item);
+const isCamKey=key=>String(key).startsWith("cam-");
+// Ẩn bài cũ cho Danh sách gọn (user 08/12/2026). Bài vẫn còn trong quizLibrary (link Bonus, History mở được) — muốn hiện lại thì xoá luật ở đây.
+//   LA: Unit 1 · Science: Unit 2 Module 1 · Math: bài trước Test 6 (Lesson 22–39 + bộ Test 5) · Wellbeing: tất cả · Cambridge Primary: tất cả.
+const ARCHIVED_SCIENCE_U2M1=/^(class-diary-2026-10-|science-unit2-module1-|class-diary-2026-11-(0[2-9]|1[0-6])-science)/;
+const MATH_BEFORE_TEST6=/^math-(lessons-2[2-9]|lessons-3[01]|lesson-3\d|review-lessons-32-35)/;
+const isArchived=entry=>{
+  const id=entry.id,key=entry.subjectKey,date=String(entry.uploadDate||""),text=`${entry.title||""} ${entry.subject?.subtitle||""} ${entry.uploadLabel||""}`;
+  if(isCamKey(date)) return true;
+  if(key==="wellbeing") return true;
+  if(key==="language"&&(/Unit 1/.test(text)||/la-u1/.test(date))) return true;
+  if(key==="science"&&(ARCHIVED_SCIENCE_U2M1.test(id)||/^weekly-sci-u2m1/.test(date))) return true;
+  if(key==="math"&&(MATH_BEFORE_TEST6.test(id)||date==="weekly-math-test-5")) return true;
+  return false;
+};
+const quizCatalog=registeredQuizzes.filter(entry=>!entry.hidden&&!isArchived(entry)).map(({subject,...item})=>item);
 let bonusReturnId=null;
 const bonusQuizFor=url=>{const key=window.normalizeBonusUrl?window.normalizeBonusUrl(url):url;const id=(window.BONUS_QUIZ_BY_URL||{})[key];return id&&(quizLibrary[id]||quizLibrary[`${id}-p1`])?id:null};
 const quizLibrary=Object.fromEntries(registeredQuizzes.map(entry=>[entry.id,entry]));
 // Bài "Tổng hợp kiến thức tuần": uploadDate bắt đầu bằng "weekly" → nhóm riêng, đứng đầu Danh sách, không ghi ngày.
 // Bài sách Cambridge (tab "📘 Cambridge", user 27/11): uploadDate "cam-s1-english"… → không hiện ở tab ngày lẫn tab Tổng hợp.
-const isCamKey=key=>String(key).startsWith("cam-");
 const isWeeklyKey=key=>String(key).startsWith("weekly")||isCamKey(key);
 const catalogKeyOrder=(a,b)=>(isWeeklyKey(b)-isWeeklyKey(a))||(isWeeklyKey(a)?a.localeCompare(b):b.localeCompare(a));
 const uploadLabels=Object.fromEntries(quizCatalog.filter(item=>item.uploadLabel).map(item=>[item.uploadDate,item.uploadLabel]));
@@ -1462,10 +1475,13 @@ function renderCatalog(){
   if(catalogTab==="summary"&&!summaryCount) catalogTab="daily";
   if(catalogTab==="cambridge"&&!camCount) catalogTab="daily";
   $("#catalogCountDaily").textContent=dailyCount;$("#catalogCountSummary").textContent=summaryCount;
-  if($("#catalogCountCambridge")) $("#catalogCountCambridge").textContent=camCount;
+  if($("#catalogCountCambridge")){$("#catalogCountCambridge").textContent=camCount;$("#catalogTabCambridge").hidden=!camCount}
   document.querySelectorAll("[data-catalog-tab]").forEach(tab=>{const on=tab.dataset.catalogTab===catalogTab;tab.classList.toggle("active",on);tab.setAttribute("aria-selected",String(on))});
   $(".catalog-filters").hidden=catalogTab!=="daily";
   if(catalogTab!=="daily"){renderSummaryCatalog();return}
+  // Môn không còn bài hiện (vd. Wellbeing đã ẩn) → bỏ khỏi bộ lọc môn.
+  $("#catalogSubjectFilter").querySelectorAll("option").forEach(option=>{option.hidden=option.value!=="all"&&!quizCatalog.some(item=>item.subjectKey===option.value&&!isWeeklyKey(item.uploadDate))});
+  if($("#catalogSubjectFilter").selectedOptions[0]?.hidden) $("#catalogSubjectFilter").value="all";
   const items=catalogFilteredItems($("#catalogSubjectFilter").value,$("#catalogDateFilter").value).filter(item=>!isWeeklyKey(item.uploadDate));
   const dateGroups=catalogGroupsByUploadDate(items);
   $("#catalogEmpty").hidden=items.length>0;
