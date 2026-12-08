@@ -1,12 +1,10 @@
 // TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 · hệ thống "Unit Test" · bộ "Practice Test - Plus".
 // User 08/12/2026: "dựa theo folder NKL/Tháng 12/đề tham khảo/ để tạo thêm bài Practice Test - Plus".
 // Nguồn: 9 phiếu ảnh (Image*.jpg) + PDF "LA_Grade1_20_Questions_Each" (11 trang × 20 câu).
-// Thứ tự (user 08/12): Plus 1–5 = KHỚP đầu mục diary 07/12 · Plus 6–9 = kiến thức Unit 2 cũ.
-//   Plus 1 Maps (EQ, PDF tr.9) + Spelling digraphs (Image)   Plus 2 Digraphs (PDF tr.2 + Image 5)
-//   Plus 3 Plurals -s/-es (Image 1, 7, 8)                     Plus 4 Irregular plurals (Image 3 + PDF tr.3)
-//   Plus 5 Revise the draft (Image 4) + Proper nouns (Image 6)
-//   Plus 6 Phonemic (PDF tr.5) + Alliteration (PDF tr.11)     Plus 7 Reading (PDF tr.8) + Captions (PDF tr.10)
-//   Plus 8 HFW (Image 2) + Punctuation (PDF tr.7)              Plus 9 Contractions (PDF tr.1) + Apostrophe + Commas (PDF tr.6)
+// Thứ tự (user 08/12): Plus 1–9 = KHỚP đầu mục diary 07/12 (theo thứ tự diary) · Plus 10–13 = kiến thức Unit 2 cũ.
+//   Plus 1 Maps + Spelling digraphs · 2 Short e* · 3 Short u* · 4 Digraphs · 5 Plurals -s/-es · 6 Irregular · 7 Revise + Proper nouns
+//   8 Closed syllable* · 9 -ing* · 10 Phonemic + Alliteration · 11 Reading + Captions · 12 HFW + Punctuation · 13 Contractions + Commas
+//   (* = không có phiếu tham khảo → dựng từ từ/câu/hình trong Class Diary)
 //   (bỏ 5 câu trùng lặp để mỗi bài 30–35 câu: 2 câu contraction trong câu, 3 câu viết hoa/dấu câu lặp lại)
 // Hai truyện "Rainy Days" / "Sharing with a Friend": phiếu chỉ có câu hỏi, không có bài đọc, và diary cũng không có
 //   → viết truyện ngắn khớp đúng các câu hỏi của phiếu. Câu phiếu bị lỗi/mơ hồ thì bỏ (vd. "hop + th", "lazy lion / little dog").
@@ -317,54 +315,210 @@
     ],"Count how many nouns. There will always be 1 less comma: "+SER.map(([pre,a,b,c])=>`${pre} ${a}, ${b}, and ${c}.`).join(" · "))
   ];
 
-  // ───────── Remember (nguyên văn Class Diary) ─────────
+  // ───────── Bài thêm theo Class Diary (user 08/12: "tạo thêm bài Plus cho short e, short u, closed syllable, -ing") ─────────
+  // Không có phiếu tham khảo cho 4 mục này → câu hỏi dựng từ từ/câu/hình trong các Class Diary (không trùng câu với Part 2, 3, 10–12).
+  const laD=(section,text,fields,explain,extra={})=>({section,text,type:"compound",img:L,layout:"icon-activity",fields,explain:explain+" Source: Class Diary (LA · Unit 2).",...extra});
+  const picA=(field,path)=>({...field,img:path,bigImg:true});
+  const V=["a","e","i","o","u"];
+
+  // Short e — từ diary 07/12 (leg, tent, pen, bell, desk, web, met, red, pet, men, test, hen, eggs, ten, bread, peck, bed, nest) + 01/10 (e or ea)
+  const PSE=[
+    laD("Short e · Words to read","Short /e/ sound: leg · head. Which vowel is missing?",
+      [["l _ g","🦵"],["t _ nt","⛺"],["b _ ll","🔔"],["d _ sk","🪑"],["n _ st","🪺"],["h _ n","🐔"],["t _ n","🔟"],["_ ggs","🥚"]]
+        .map(([w,e],i)=>select(`sev${i+1}`,`${w} ${e}`,V,"e",e)),
+      "leg · tent · bell · desk · nest · hen · ten · eggs — all have the short e sound."),
+    laD("Short e · Match the picture","Look at the picture. Choose the short e word.",[
+      choice("sem1","🛏️ ___",["bed","bad","bud"],"bed"),choice("sem2","🔴 ___",["red","rod","rid"],"red"),
+      choice("sem3","🐶 my ___",["pet","pat","pot"],"pet"),choice("sem4","👨‍👨‍👦 two ___",["men","man","mine"],"men"),
+      choice("sem5","📝 a spelling ___",["test","toast","taste"],"test"),choice("sem6","🍞 ___",["bread","braid","bead"],"bread")
+    ],"bed · red · pet · men · test · bread"),
+    laD("Short e · e or ea?","The letters e or ea can make the short e sound: leg, bread.",
+      [["bread","ea"],["head","ea"],["leg","e"],["tent","e"],["desk","e"],["bed","e"]].map(([w,a])=>select(`sea-${w}`,`How is short e spelled in ${w}?`,["e","ea"],a,"🔤")),
+      "ea: bread, head · e: leg, tent, desk, bed"),
+    laD("Short e · Rhyming words","Which word rhymes?",[
+      choice("ser1","Which word rhymes with ten?",["hen","tan","tin"],"hen","🔟"),choice("ser2","Which word rhymes with pet?",["met","pat","pit"],"met","🐶"),
+      choice("ser3","Which word rhymes with bed?",["red","bad","bid"],"red","🛏️"),choice("ser4","Which word rhymes with test?",["nest","toast","list"],"nest","📝"),
+      choice("ser5","Which word rhymes with bell?",["tell","tall","till"],"tell","🔔")
+    ],"ten – hen · pet – met · bed – red · test – nest · bell – tell"),
+    laD("Short e · Complete the sentence","Choose the short e word that makes sense.",[
+      choice("ses1","Ten eggs are in the ___.",["nest","desk","tent"],"nest","🪺"),choice("ses2","The hen likes to ___ the seeds.",["peck","pet","pen"],"peck","🐔"),
+      choice("ses3","I sleep in my ___.",["bed","bell","web"],"bed","🛏️"),choice("ses4","We sleep in a ___ when we camp.",["tent","test","ten"],"tent","⛺"),
+      choice("ses5","My dog is my ___.",["pet","peck","pen"],"pet","🐶"),choice("ses6","Ring the ___!",["bell","bed","beg"],"bell","🔔")
+    ],"Ten eggs are in the nest. · The hen likes to peck the seeds. · I sleep in my bed. · We sleep in a tent. · My dog is my pet. · Ring the bell!")
+  ];
+
+  // Short u — 12/10, 15/10 (spelling), 16/10 + 21/10 (Read Together), 07/12 + game 709861 (ảnh su-N)
+  const SUP=[[4,"duck",["dock","deck"]],[7,"cup",["cap","cop"]],[6,"bus",["boss","bass"]],[10,"cub",["cab","cob"]],[11,"tub",["tab","tip"]],[12,"mud",["mad","mid"]],
+    [14,"nuts",["nets","nits"]],[17,"rug",["rag","rig"]],[18,"bug",["bag","big"]],[19,"bun",["ban","bin"]],[1,"hug",["hog","hag"]],[13,"cut",["cat","cot"]]];
+  const FAM=["-ug","-un","-ut","-ub"];
+  const PSU=[
+    laD("Short u · Spelling words","The letter u can make the short u sound you hear in rug. Which vowel is missing?",
+      [["r _ n (go fast)","🏃"],["f _ n (a happy time)","🎉"],["n _ t (a squirrel eats it)","🥜"],["c _ t (use scissors)","✂️"],["b _ g (a little insect)","🐛"],["r _ g (on the floor)","🟫"]]
+        .map(([w,e],i)=>select(`suv${i+1}`,w,V,"u",e)),
+      "run · fun · nut · cut · bug · rug"),
+    laD("Short u · Read Together","Read the sentence. Choose the words with the short u sound.",[
+      picA(multi("sur1","“The pup dug in the mud.” Choose 3.",["pup","dug","mud","the","in"],["pup","dug","mud"],"🐶"),"assets/2026-10-16/read-together-short-u.webp"),
+      multi("sur2","“Gus put the bug in a cup.” Choose 3.",["Gus","bug","cup","the","in"],["Gus","bug","cup"],"🐛"),
+      multi("sur3","“The sun is up and hot.” Choose 2.",["sun","up","hot","and","is"],["sun","up"],"☀️"),
+      picA(multi("sur4","“The bus is coming up.” Choose 2.",["bus","up","is","the"],["bus","up"],"🚌"),"assets/2026-10-21/read-together-short-u.webp"),
+      multi("sur5","“The tub is so much fun.” Choose 3.",["tub","much","fun","so","is"],["tub","much","fun"],"🛁"),
+      multi("sur6","“The cup has gum and bugs.” Choose 3.",["cup","gum","bugs","has","and"],["cup","gum","bugs"],"🥤")
+    ],"pup, dug, mud · Gus, bug, cup · sun, up (hot has short o) · bus, up · tub, much, fun · cup, gum, bugs (has, and have short a)"),
+    laD("Short u · Look at the picture","Look at the picture. Which word matches?",
+      SUP.map(([i,a,x])=>picA(choice(`sup${i}`,"This is a picture of ___.",[a,...x],a,"🔤"),`assets/la-u2/su-${i}.webp`)),
+      SUP.map(([,a])=>a).join(" · ")+" — all short u words."),
+    laD("Short u · Word families","Which word family does each word belong to?",
+      [["hug","-ug"],["rug","-ug"],["jug","-ug"],["run","-un"],["sun","-un"],["bun","-un"],["nut","-ut"],["cut","-ut"],["cub","-ub"],["tub","-ub"]].map(([w,a])=>select(`suf-${w}`,w,FAM,a,"🏠")),
+      "-ug: hug, rug, jug · -un: run, sun, bun · -ut: nut, cut · -ub: cub, tub")
+  ];
+
+  // Closed syllable — 09/11, 10/11 (rocket), 13/11 (word list), 16/11 (Let’s Review)
+  const CL2=["closed syllable","not closed"];
+  const PCS=[
+    laD("Closed syllables · Key ideas","A closed syllable has a short vowel sound. It ends with a consonant.",[
+      choice("ck1","A closed syllable has a ___ vowel sound.",["short","long","silent"],"short","🔤"),
+      choice("ck2","A closed syllable ends with a ___.",["consonant","vowel"],"consonant","🔒"),
+      multi("ck3","Which words are closed syllables? Choose 4.",["cat","dog","pen","mom","go","me"],["cat","dog","pen","mom"],"✅"),
+      choice("ck4","In rab/bit, bas/ket and cab/in, each syllable ends in a consonant and has ___ vowel letter.",["one","two","three"],"one","✂️")
+    ],"A closed syllable has a short vowel sound and ends with a consonant: cat, dog, pen, mom. go and me end with a vowel."),
+    laD("Closed syllables · Circle the words","Is it a closed syllable word?",
+      [["cat","closed syllable"],["sun","closed syllable"],["pig","closed syllable"],["cup","closed syllable"],["bed","closed syllable"],["hat","closed syllable"],["tree","not closed"]]
+        .map(([w,a],i)=>{const f=select(`cc-${w}`,w,CL2,a,"⭕");return i===0?picA(f,"assets/2026-11-16/la-closed-syllables.webp"):f}),
+      "cat, sun, pig, cup, bed, hat end with a consonant and have a short vowel. tree ends with a vowel sound."),
+    laD("Closed syllables · Fill in the missing letter","Add a consonant at the end to make a closed syllable word.",[
+      choice("cm1","pe_ 🖊️",["n","t","g"],"n"),choice("cm2","do_ 🐶",["g","t","n"],"g"),choice("cm3","bu_ 🚌",["s","g","n"],"s"),
+      choice("cm4","fo_ 🦊",["x","g","t"],"x"),choice("cm5","ba_ 👜",["g","t","d"],"g")
+    ],"pen · dog · bus · fox · bag"),
+    laD("Closed or open?","Which one is a closed syllable? (It ends with a consonant.)",
+      [["no","not"],["he","help"],["be","beg"],["me","melt"],["she","shell"],["so","soft"],["go","gob"],["hi","hick"]]
+        .map(([o,c],i)=>choice(`cp${i+1}`,`${o} or ${c}?`,[o,c],c,"🔒")),
+      "Closed: not, help, beg, melt, shell, soft, gob, hick (Class Diary 13/11). Open: no, he, be, me, she, so, go, hi."),
+    laD("Closed syllables · rocket","Split rocket into closed syllables.",[
+      picA(choice("cr1","rocket = ___",["rock/et","ro/cket","rocke/t"],"rock/et","🚀"),"assets/2026-11-10/pic-rocket.webp"),
+      choice("cr2","rock ends in the consonant ___.",["k","o","r"],"k","🔤"),
+      choice("cr3","et ends in the consonant ___.",["t","e"],"t","🔤"),
+      choice("cr4","So both vowel sounds are ___.",["short","long"],"short","✅")
+    ],"rock / et: rock ends in k and has one vowel letter (o); et ends in t and has one vowel letter (e). So both vowel sounds are short."),
+    laD("Closed syllables · Read the words aloud","red · big · pen · fox · bag",[
+      choice("ca1","red, big, pen, fox, bag are ___ syllables.",["closed","open"],"closed","📖"),
+      choice("ca2","Which vowel sound do you hear in big?",["short i","long i"],"short i","🐘"),
+      choice("ca3","Which word is NOT a closed syllable?",["me","red","fox"],"me","❓")
+    ],"red, big, pen, fox, bag are closed syllables with short vowels. me ends with a vowel → open.")
+  ];
+
+  // -ing — 26/10, 28/10, 04/11 (ảnh), 07/12 (fix the sentence)
+  const ADDS=[["run","double"],["cut","double"],["hop","double"],["sit","double"],["swim","double"],["jump","just add -ing"],["climb","just add -ing"],["clean","just add -ing"],["play","just add -ing"],["kick","just add -ing"]];
+  const PING=[
+    laD("Inflection ending -ing","Add the ending -ing to an action word to tell what is happening now.",[
+      choice("ig1","The verbs with -ing show an action that is happening ___.",["now","yesterday","tomorrow"],"now","⏰"),
+      choice("ig2","Which word shows an action that is happening now?",["climbing","climbed"],"climbing","🧗"),
+      choice("ig3","jumping → the action word is ___.",["jump","jumpi","jumpin"],"jump","🦘"),
+      choice("ig4","running → the action word is ___.",["run","runn","runni"],"run","🏃")
+    ],"-ing = happening now: climbing, eating, punching, cleaning, writing. jump → jumping · run → running"),
+    laD("What is happening now?","Look at the picture. Choose the answer.",[
+      picA(choice("ih1","What is the boy doing? He is ___ chicken.",["eating","eat","eats"],"eating","🍗"),"assets/2026-10-28/ing-eat-chicken.webp"),
+      picA(choice("ih2","What is the cat doing? It is ___ the bag.",["punching","punch","punches"],"punching","🥊"),"assets/2026-10-28/ing-punch.webp"),
+      picA(choice("ih3","What is the cat doing? It is ___ a car.",["driving","driveing","drive"],"driving","🚗"),"assets/2026-11-04/ing-drive.webp"),
+      picA(choice("ih4","What are the children doing? They are ___.",["dancing","danceing","dance"],"dancing","💃"),"assets/2026-11-04/ing-dance.webp"),
+      picA(choice("ih5","Which sentence matches the picture?",["The monkey is climbing the tree.","The monkey is climb the tree.","The monkey climbing the tree."],"The monkey is climbing the tree.","🐒"),"assets/2026-10-28/ing-climb.webp"),
+      picA(choice("ih6","Which sentence matches the picture?",["Tom is cleaning the house.","Tom is clean the house.","Tom cleaning the house."],"Tom is cleaning the house.","🧹"),"assets/2026-10-28/ing-clean.webp"),
+      picA(choice("ih7","Which sentence matches the picture?",["The girl is writing a letter.","The girl is writting a letter.","The girl is write a letter."],"The girl is writing a letter.","✉️"),"assets/2026-10-28/ing-write.webp"),
+      picA(choice("ih8","Which sentence matches the picture?",["Spongebob is washing the dishes.","Spongebob is wash the dishes.","Spongebob washing the dishes."],"Spongebob is washing the dishes.","🍽️"),"assets/2026-11-04/ing-wash.webp")
+    ],"eating · punching · driving (drop the e) · dancing (drop the e) · The monkey is climbing the tree. · Tom is cleaning the house. · The girl is writing a letter. · Spongebob is washing the dishes."),
+    laD("Inflection ending -ing · Fix the sentence","He is kick the ball ✗ → He is kicking the ball ✔. Which sentence is correct?",[
+      ["The boy is jump up and down.","The boy is jumping up and down.",["The boy is jumpping up and down.","The boy jumping up and down."]],
+      ["The dog is run in the park.","The dog is running in the park.",["The dog is runing in the park.","The dog running in the park."]],
+      ["The kangaroo is hop.","The kangaroo is hopping.",["The kangaroo is hoping.","The kangaroo hopping."]],
+      ["The cat is sit on the mat.","The cat is sitting on the mat.",["The cat is siting on the mat.","The cat sitting on the mat."]],
+      ["The girl is swim in the pond.","The girl is swimming in the pond.",["The girl is swiming in the pond.","The girl swimming in the pond."]],
+      ["The bird is fly in the sky.","The bird is flying in the sky.",["The bird is flyying in the sky.","The bird flying in the sky."]]
+    ].map(([d,ok,x],i)=>choice(`ifx${i+1}`,`“${d}” ✗ Which sentence is correct?`,[ok,...x],ok,"✏️")),
+      "jumping · running · hopping · sitting · swimming · flying — and keep “is” before the -ing word."),
+    laD("Add -ing · Double the last letter?","Some short words double the last letter before -ing: run → running.",
+      ADDS.map(([w,a])=>select(`idb-${w}`,w,["double","just add -ing"],a,"✍️")),
+      "Double: running, cutting, hopping, sitting, swimming · Just add -ing: jumping, climbing, cleaning, playing, kicking"),
+    laD("Find the -ing word","Read the sentence. Which word has the -ing ending?",[
+      choice("ifw1","The boy is eating chicken.",["eating","boy","chicken"],"eating","🍗"),
+      choice("ifw2","The cat is punching the bag.",["punching","cat","bag"],"punching","🥊"),
+      choice("ifw3","Tom is cleaning the house.",["cleaning","Tom","house"],"cleaning","🧹"),
+      choice("ifw4","The girl is writing a letter.",["writing","girl","letter"],"writing","✉️")
+    ],"eating · punching · cleaning · writing")
+  ];
+
+  // ───────── Remember (nguyên văn Class Diary) — gắn nhãn chủ đề, mỗi bài chỉ hiện các ghi nhớ liên quan ─────────
   const NOTES=[
-    "(02/12) Irregular plural nouns: Irregular plural nouns use new words to name more than one. They do not end in -s or -es.",
-    "(27/11) Symbol: a thing that stands for something else",
-    "(27/11) Topic: Maps. Details: Maps show us where we are and how to get around. · There are maps for all kinds of places. · Maps have symbols and a key that tells what the symbols stand for.",
-    "(25/11) Plural nouns with -es: Add the ending -es to naming words that end in ss, z, x, sh, and ch to make them mean “more than one.” dish + es = dishes",
-    "(18/11) This is a map. A map shows where places are. The family is using the map. The map could help them find a place they want to go.",
-    "(18/11) How We Find Our Way Around: phones · compass · street signs · ask for help · buildings and landmarks",
-    "(18/11) Consonant digraphs: The letters ch and tch stand for the sound you hear at the beginning of chip and the end of ditch. The letters wh stand for the sound at the beginning of when. The letters ph stand for the sound at the end of graph.",
-    "(13/11) Proper nouns name specific people, places, or things and begin with a capital letter.",
-    "(06/11) Proper nouns: name specific people, places, or things. A proper noun begins with a capital letter. Example: Elm Park School",
-    "(05/11) Consonant digraphs sh, th, -ng: Two letters make one sound. fish · thin · ring",
-    "(03/11) Poems also use alliteration, or words that start with the same sound (sand, stones, seaweed).",
-    "(21/10) A sentence begins with a capital letter and ends with a punctuation mark: Oh no!",
-    "(21/10) Commas in a series: I need bread, milk, oranges, and eggs.",
-    "(20/10) Captions can tell us more information about a picture. We find them in non-fiction texts.",
-    "(20/10) Contractions: I’m · let’s · we’re · don’t · didn’t · isn’t · doesn’t",
-    "(16/10) A contraction is 2 words joined together. We take away some letters and replace them with an apostrophe (’).",
-    "(14/10) The apostrophe (’) stands for the missing letter i in is.",
-    "(07/10) Phonemic Awareness: beginning, middle and final sounds — bat /b/, bed /e/, wig /g/.",
-    "(05/10) In a list with three or more nouns, a comma is used after all but the last noun.",
-    "(05/10) Count how many nouns. There will always be 1 less comma."];
-  const notes=n=>({id:`notes-la-u2-plus-p${n}`,title:"Remember — Language Arts Unit 2",byline:"Practice worksheets · Class Diary 05/10–02/12/2026",mode:"notes",text:NOTES.join("\n")});
+    ["se","(07/12) Short /e/ sound: leg · head"],
+    ["su","(07/12) Short /u/ sound: umbrella · bug · hug · up"],
+    ["cs","(07/12) Closed syllable: rab/bit · bas/ket · cab/in"],
+    ["ing","(07/12) Inflection ending -ing: He is kick the ball ✗ → He is kicking the ball ✔"],
+    ["irr","(02/12) Irregular plural nouns: Irregular plural nouns use new words to name more than one. They do not end in -s or -es."],
+    ["maps","(27/11) Symbol: a thing that stands for something else"],
+    ["maps","(27/11) Topic: Maps. Details: Maps show us where we are and how to get around. · There are maps for all kinds of places. · Maps have symbols and a key that tells what the symbols stand for."],
+    ["pl","(25/11) Plural nouns with -es: Add the ending -es to naming words that end in ss, z, x, sh, and ch to make them mean “more than one.” dish + es = dishes"],
+    ["maps","(18/11) This is a map. A map shows where places are. The family is using the map. The map could help them find a place they want to go."],
+    ["maps","(18/11) How We Find Our Way Around: phones · compass · street signs · ask for help · buildings and landmarks"],
+    ["dg","(18/11) Consonant digraphs: The letters ch and tch stand for the sound you hear at the beginning of chip and the end of ditch. The letters wh stand for the sound at the beginning of when. The letters ph stand for the sound at the end of graph."],
+    ["cs","(16/11) Closed syllable: A closed syllable has a short vowel sound. It ends with a consonant. Examples: cat, dog, pen, mom."],
+    ["cs","(13/11) Closed Syllable: gob · soft · not · shell · help · beg · welt · hick · ill · melt"],
+    ["pn","(13/11) Proper nouns name specific people, places, or things and begin with a capital letter."],
+    ["cs","(10/11) Syllables: dog (1) · ap/ple (2) · la/dy/bug (3) · sal/a/man/der (4)"],
+    ["cs","(09/11) Closed syllable: When a syllable ends in a consonant and has one vowel letter, the vowel sound is usually short. This is called a closed syllable."],
+    ["pn","(06/11) Proper nouns: name specific people, places, or things. A proper noun begins with a capital letter. Example: Elm Park School"],
+    ["dg","(05/11) Consonant digraphs sh, th, -ng: Two letters make one sound. fish · thin · ring"],
+    ["ing","(04/11) Inflectional Ending -ing: Add the ending -ing to an action word to tell what is happening now. run → running · jump → jumping"],
+    ["allit","(03/11) Poems also use alliteration, or words that start with the same sound (sand, stones, seaweed)."],
+    ["ing","(28/10) The verbs with -ing show an action that is happening now: climbing · eating · punching · cleaning · writing"],
+    ["ing","(26/10) Add the ending -ing to an action word to tell what is happening now: jump → jumping."],
+    ["sent","(21/10) A sentence begins with a capital letter and ends with a punctuation mark: Oh no!"],
+    ["com","(21/10) Commas in a series: I need bread, milk, oranges, and eggs."],
+    ["su","(21/10) Short u: The bus is coming up. The tub is so much fun. The cup has gum and bugs."],
+    ["cap","(20/10) Captions can tell us more information about a picture. We find them in non-fiction texts."],
+    ["con","(20/10) Contractions: I’m · let’s · we’re · don’t · didn’t · isn’t · doesn’t"],
+    ["con","(16/10) A contraction is 2 words joined together. We take away some letters and replace them with an apostrophe (’)."],
+    ["su","(16/10) Short u: The pup dug in the mud. Gus put the bug in a cup. The sun is up and hot."],
+    ["su","(15/10) Short u spelling words: run · fun · nut · cut · bug · rug"],
+    ["con","(14/10) The apostrophe (’) stands for the missing letter i in is."],
+    ["su","(12/10) The letter u can make the short u sound you hear in rug."],
+    ["su","(12/10) The middle sound in mud, cub, and fun is /u/."],
+    ["pa","(07/10) Phonemic Awareness: beginning, middle and final sounds — bat /b/, bed /e/, wig /g/."],
+    ["com","(05/10) In a list with three or more nouns, a comma is used after all but the last noun."],
+    ["com","(05/10) Count how many nouns. There will always be 1 less comma."],
+    ["se","(01/10) The letters e or ea can make the short e sound: leg, bread."]];
+  const notes=(key,tags)=>({id:`notes-la-u2-plus-${key}`,title:"Remember — Language Arts Unit 2",byline:"Class Diary · Unit 2",mode:"notes",text:NOTES.filter(([t])=>tags.includes(t)).map(([,l])=>l).join("\n")});
   const LINK={
+    su:{label:"Game: Short vowel u (Baamboozle)",url:"https://www.baamboozle.com/index.php/game/709861"},
     noun:{label:"Video: What is a Noun?",url:"https://youtu.be/9cu7C07pNbA"},
-    pl:{label:"Game: Regular and irregular plural nouns (Wordwall)",url:"https://wordwall.net/resource/4945505/regular-and-irregular-plural-nouns"}
+    pl:{label:"Game: Regular and irregular plural nouns (Wordwall)",url:"https://wordwall.net/resource/4945505/regular-and-irregular-plural-nouns"},
+    oc:{label:"Game: Open and Closed Syllables (Baamboozle)",url:"https://www.baamboozle.com/game/465723"},
+    ing:{label:"Video: What Are You Doing? (-ing)",url:"https://youtu.be/Dl8g2pZ82ME"},
+    ed:{label:"Game: -ed and -ing endings (Wordwall)",url:"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"}
   };
-  const links=(n,keys)=>keys.length?[{id:`bonus-la-u2-plus-p${n}`,title:"Bonus · Video & game",byline:"Links from the Class Diary 07/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
-  // User 08/12: dồn các bài KHỚP diary 07/12 lên Plus 1–5 (theo thứ tự đầu mục diary), kiến thức Unit 2 cũ để Plus 6–9.
+  const links=(key,keys)=>keys.length?[{id:`bonus-la-u2-plus-${key}`,title:"Bonus · Video & game",byline:"Links from the Class Diary 07/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
+  // Thứ tự (user 08/12): Plus đầu = KHỚP đầu mục diary 07/12 theo đúng thứ tự diary (2.1 EQ → 2.2 Phonics → 2.4 Grammar → 2.5 Closed Syllable → 2.7 -ing);
+  //   Plus sau = kiến thức Unit 2 cũ. id theo chủ đề (không theo số) để đổi thứ tự sau này không lệch bài đã làm.
   const D="Class Diary 07/12 · ",OLD="Earlier Unit 2 lessons · ";
   const PARTS=[
-    {cards:[P2[2],P5[0]],sub:D+"Build Background: Maps · Spelling: Consonant Digraphs",groups:[["Build Background · Maps","How can you find your way around?",1],["Spelling: Consonant Digraphs","use the clues",1]]},
-    {cards:P4,sub:D+"Phonics: Consonant digraphs ch, -tch, wh, ph · sh, th, -ng",groups:[["Consonant digraphs","beginning · ending · which word",4],["ch, -tch, wh, ph","read the sentence · pictures",1],["Ending sound in catch","pictures",1]]},
-    {cards:P6,sub:D+"Grammar: Plural nouns -s / -es",groups:[["Plural nouns with -es","pictures",2],["-s or -es?","ss · z · x · sh · ch",2]],links:["pl"]},
-    {cards:P7,sub:D+"Grammar: Irregular plural nouns",groups:[["Irregular plural nouns","pictures",2],["One and more than one","new words",1]],links:["pl"]},
-    {cards:P8,sub:D+"Grammar: Irregular plurals · Revise the Draft · Proper nouns",groups:[["Revise the Draft","irregular plural nouns",1],["Proper Nouns","capital letters",1]],links:["pl","noun"]},
-    {cards:P3,sub:OLD+"Phonemic Awareness · Alliteration",groups:[["Phonemic Awareness","beginning · middle · final sounds",4],["Alliteration","same beginning sound",1]]},
-    {cards:P1,sub:OLD+"Reading Comprehension · Captions",groups:[["Reading · Rainy Days","practice story",1],["Reading · Sharing with a Friend","practice story",1],["Compare the stories","problem · characters",1],["Captions","words that tell about a picture",1]],
+    {key:"maps",cards:[P2[2],P5[0]],sub:D+"Build Background: Maps · Spelling: Consonant Digraphs",groups:[["Build Background · Maps","How can you find your way around?",1],["Spelling: Consonant Digraphs","use the clues",1]],notes:["maps","dg"]},
+    {key:"short-e",cards:PSE,sub:D+"Phonics: Short e",groups:[["Short e · Words to read","Class Diary 07/12",2],["e or ea?","leg · bread",1],["Short e · Rhyme and read","rhyming words · sentences",2]],notes:["se"]},
+    {key:"short-u",cards:PSU,sub:D+"Phonics: Short u",groups:[["Short u · Spelling words","run · fun · nut · cut · bug · rug",1],["Short u · Read Together","Class Diary 16/10 and 21/10",1],["Short u · Pictures","Baamboozle pictures",1],["Short u · Word families","-ug · -un · -ut · -ub",1]],notes:["su"],links:["su"]},
+    {key:"digraphs",cards:P4,sub:D+"Phonics: Consonant digraphs ch, -tch, wh, ph · sh, th, -ng",groups:[["Consonant digraphs","beginning · ending · which word",4],["ch, -tch, wh, ph","read the sentence · pictures",1],["Ending sound in catch","pictures",1]],notes:["dg"]},
+    {key:"plurals",cards:P6,sub:D+"Grammar: Plural nouns -s / -es",groups:[["Plural nouns with -es","pictures",2],["-s or -es?","ss · z · x · sh · ch",2]],notes:["pl"],links:["pl"]},
+    {key:"irregular",cards:P7,sub:D+"Grammar: Irregular plural nouns",groups:[["Irregular plural nouns","pictures",2],["One and more than one","new words",1]],notes:["irr"],links:["pl"]},
+    {key:"revise",cards:P8,sub:D+"Grammar: Irregular plurals · Revise the Draft · Proper nouns",groups:[["Revise the Draft","irregular plural nouns",1],["Proper Nouns","capital letters",1]],notes:["irr","pn"],links:["pl","noun"]},
+    {key:"closed",cards:PCS,sub:D+"Closed Syllable",groups:[["Closed syllables · Key ideas","short vowel · ends with a consonant",1],["Circle and fill in","Class Diary 16/11",2],["Closed or open?","Class Diary 13/11",1],["Split and read","rocket · read aloud",2]],notes:["cs"],links:["oc"]},
+    {key:"ing",cards:PING,sub:D+"Inflection ending -ing",groups:[["Inflection ending -ing","happening now",1],["What is happening now?","pictures",1],["Fix the sentence","He is kicking the ball",1],["Add -ing","double the last letter?",1],["Find the -ing word","read the sentence",1]],notes:["ing"],links:["ing","ed"]},
+    {key:"sounds",cards:P3,sub:OLD+"Phonemic Awareness · Alliteration",groups:[["Phonemic Awareness","beginning · middle · final sounds",4],["Alliteration","same beginning sound",1]],notes:["pa","allit"]},
+    {key:"reading",cards:P1,sub:OLD+"Reading Comprehension · Captions",groups:[["Reading · Rainy Days","practice story",1],["Reading · Sharing with a Friend","practice story",1],["Compare the stories","problem · characters",1],["Captions","words that tell about a picture",1]],notes:["cap"],
       readings:[{id:"plus-rainy",title:"Rainy Days",byline:"Practice story",mode:"reference",text:RAINY},{id:"plus-share",title:"Sharing with a Friend",byline:"Practice story",mode:"reference",text:SHARE}]},
-    {cards:[P2[0],P2[1],P9[0],P9[1]],sub:OLD+"High-Frequency Words · Punctuation",groups:[["High-Frequency Words","walk · many · by · place · around",2],["Punctuation","capital letter · end marks",2]]},
-    {cards:[P5[1],P9[2],P9[3],P9[4]],sub:OLD+"Contractions · Apostrophe · Commas in a series",groups:[["Contractions","apostrophe (’)",1],["Punctuation","apostrophe · fix the mistakes",2],["Commas in a series","three or more nouns",1]]}
+    {key:"hfw",cards:[P2[0],P2[1],P9[0],P9[1]],sub:OLD+"High-Frequency Words · Punctuation",groups:[["High-Frequency Words","walk · many · by · place · around",2],["Punctuation","capital letter · end marks",2]],notes:["sent"]},
+    {key:"contractions",cards:[P5[1],P9[2],P9[3],P9[4]],sub:OLD+"Contractions · Apostrophe · Commas in a series",groups:[["Contractions","apostrophe (’)",1],["Punctuation","apostrophe · fix the mistakes",2],["Commas in a series","three or more nouns",1]],notes:["con","com"]}
   ];
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
   PARTS.forEach((p,i)=>{
     const n=i+1;
-    registerQuiz({id:`la-u2-plus-p${n}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
+    registerQuiz({id:`la-u2-plus-${p.key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
       title:`Practice Test - Plus ${n}`,
       subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · Practice worksheets · Plus ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
-        groups:groupsOf(p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(n),...links(n,p.links||[])]}});
+        groups:groupsOf(p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(p.key,p.notes),...links(p.key,p.links||[])]}});
   });
 })();
