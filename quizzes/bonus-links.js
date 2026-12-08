@@ -269,7 +269,7 @@
       "structure → body part that helps an animal survive · function → job of a body part · eyes → help animals see · legs → help animal walk · wings → help animal fly · antennae → help animal find food · exoskeleton → protects body and sheds as the animal grows"),img:"assets/mascot/academy/science.webp"}]});
   // ───────── 25. Video "Contractions – Phonics Mix" (English4abc) ─────────
   const C2=[["you are","you’re"],["he is","he’s"],["she is","she’s"],["it is","it’s"],["we are","we’re"],["they are","they’re"],["that is","that’s"],["who is","who’s"]];
-  bonus({id:"bonus-video-contractions",remember:["A contraction joins two words into one with an apostrophe (’).","’s = is: he’s · she’s · it’s · that’s · who’s","’re = are: you’re · we’re · they’re"],urls:["https://www.youtube.com/watch?v=0_NVE-yttBE"],title:"Contractions (song)",source:"Video · English4abc · Contractions Phonics Mix",
+  bonus({id:"bonus-video-contractions",remember:["A contraction joins two words into one with an apostrophe (’).","’s = is: he’s · she’s · it’s · that’s · who’s","’re = are: you’re · we’re · they’re"],urls:["https://www.youtube.com/watch?v=0_NVE-yttBE","https://youtu.be/0_NVE-yttBE"],title:"Contractions (song)",source:"Video · English4abc · Contractions Phonics Mix",
     cards:[card("Contractions","Listen to the song. Answer the questions.",[
       ch("what","A contraction joins ___ into one word.",["two words","two letters","two sentences"],"two words","🔗"),
       ch("mark","Which mark do we use in a contraction?",["an apostrophe (’)","a comma (,)","a period (.)"],"an apostrophe (’)","✏️")],
@@ -1377,4 +1377,27 @@
     cards:[card("-ed and -ing endings","Match. Add the ending. Choose the right word.",
       G0712.eding.rows.map((r,i)=>({...ch(`ei${i}`,`${r.base} + ${r.end} → ___`,[r.answer,...r.wrong],r.answer,"✍️"),img:r.img,bigImg:true})),
       G0712.eding.rows.map(r=>`${r.base} + ${r.end} → ${r.answer}`).join(" · "))]});
+
+  // ───────── 119. Wordwall 20384141 "Consonant digraph game" (15 tranh, bỏ checkers vì game ghi đáp án sh; dữ liệu window.LA_GAMES_0812) — LA 08/12 ─────────
+  const G0812=window.LA_GAMES_0812||{},S0812=window.SCI_GAMES_0812||{};
+  if(G0812.digraph) bonus({id:"bonus-wordwall-consonant-digraph-20384141",urls:[G0812.digraph.url],title:"Consonant digraph game",source:"Game · Wordwall · 14 pictures",
+    remember:["ch: chest · chicken · cheese","sh: shower · sheep · ship · shark · shoes","th: thirty · thumb · tooth · father (voiced th, like the, that, this)","ph: phone · wh: whale"],
+    cards:[...chunk(G0812.digraph.rows,7).map((rows,k)=>card("Consonant digraph game",`Look at the picture. Which digraph is missing? (${k*7+1}–${k*7+rows.length})`,
+      rows.map((r,i)=>({...sel(`dg${k}${i}`,`${r.blank} — which digraph is missing?`,r.choices,r.answer,"🔤"),img:r.img,bigImg:true})),
+      rows.map(r=>`${r.word} (${r.answer})`).join(" · "))),
+      card("Consonant digraph game","Look at the picture. Which th sound?",[{...fixed("voiced","father — which th sound do you hear?",G0812.digraph.voiced.choices,G0812.digraph.voiced.answer,"🗣️"),img:G0812.digraph.voiced.img,bigImg:true}],
+        "father has the voiced th sound, like the, that, this. thumb has the unvoiced th sound.")]});
+
+  // ───────── 120. Baamboozle 549403 "Singular and Plural Nouns" (23 thẻ → 21, ảnh của game chụp lại) — LA 08/12 ─────────
+  if(G0812.plurals) bonus({id:"bonus-baamboozle-singular-plural-nouns-549403",urls:[G0812.plurals.url],title:"Singular and Plural Nouns",source:"Game · Baamboozle · 21 pictures",
+    remember:["Singular = 1 noun. Plural = 2 or more nouns: add s. dog → dogs · flower → flowers · kitten → kittens · frog → frogs"],
+    cards:chunk(G0812.plurals.rows,7).map((rows,k)=>card("Singular and Plural Nouns",`What is the correct plural noun? (${k*7+1}–${k*7+rows.length})`,
+      rows.map((r,i)=>({...ch(`sp${k}${i}`,`What is the correct plural noun of ${r.word}?`,[r.answer,r.wrong],r.answer,"🔢"),img:r.img,bigImg:true})),
+      rows.map(r=>`${r.word} → ${r.answer}`).join(" · ")))});
+
+  // ───────── 121. Wordwall 121855980 "Sound vibrations" (7 cặp, ảnh của game) — Science 08/12 (homework) ─────────
+  if(S0812.vibrations) bonus({id:"bonus-wordwall-sound-vibrations-121855980",subjectKey:"science",urls:[S0812.vibrations.url],title:"Sound vibrations",source:"Game · Wordwall · 7 pictures",
+    remember:["Make a sound when vibrating: piano · guitar · dog barking · firetruck","Not vibrating: apple · chair · ball"],
+    cards:[{...card("Sound vibrations","Does it make a sound when vibrating?",S0812.vibrations.rows.map((r,i)=>({...sel(`sv${i}`,r.thing,S0812.vibrations.choices,r.answer,"🎈"),img:r.img,bigImg:true})),
+      "Make a sound when vibrating: piano, guitar, dog barking, firetruck. Not vibrating: apple, chair, ball."),img:"assets/mascot/academy/science.webp"}]});
 })();

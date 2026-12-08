@@ -10,6 +10,10 @@
 //   2.6 Rhyming words: 13/10, 14/10, 19/10, 20/10
 //   2.7 Inflection ending -ing: 26/10, 28/10, 04/11 + video Dl8g2pZ82ME · game -ed/-ing (Wordwall 15261175) → ôn cả -ed (05/10–12/10)
 // Câu hỏi ĐẶT LẠI bằng câu mới dùng từ/ví dụ của diary; định nghĩa trong REMEMBER chép nguyên văn diary. Ảnh dùng lại từ các bài ngày (assets/…).
+// 08/12/2026 (diary ôn tập cuối cùng trước bài thi 09/12, user: “bài LA ngày 7/12 và hôm nay là nội dung chính của quiz Unit 2”):
+//   thêm P14–P20 theo 7 đầu mục diary 08/12 (2.1 digraph game · 2.2 contraction · 2.3 commas in series · 2.4 notebook · 2.5 reading ·
+//   2.6 singular/plural · 2.7 beginning/middle/final sound), ĐỦ nội dung 5 game/video (window.LA_GAMES_0812 trong quiz-2026-12-08.js);
+//   Optional worksheet giữ nguyên, là mục riêng (mode "worksheet") trong Part reading. Thứ tự: 08/12 → 07/12 → cũ → đề thử.
 // P1 (mảng) = Practice Test theo format đề thật (Reading · HFW · Phonemic · Phonics · Grammar), 34 câu — hiển thị là Part 13 (xem ORDER).
 (()=>{
   const L="assets/mascot/academy/language.webp";
@@ -74,8 +78,9 @@
       choice("t31","one bun → two ___",["buns","bunes","bun"],"buns","🍔"),
       choice("t32","one box → three ___",["boxes","boxs","box"],"boxes","📦"),
       choice("t33","one child → two ___",["children","childs","childes"],"children","🧒"),
-      choice("t34","The ducklings are ___ in the pond.",["swimming","swiming","swim"],"swimming","🦆")
-    ],"Max is a name → proper noun, capital letter. baker, bread are nouns. one bun → two buns · one box → three boxes (-es) · one child → two children (irregular) · swim → swimming.")
+      choice("t34","The ducklings are ___ in the pond.",["swimming","swiming","swim"],"swimming","🦆"),
+      choice("t35","“Our community is a fun place!” Max says. It is fun! → ___ fun!",["It’s","He’s","We’re"],"It’s","💬")
+    ],"It is → It’s (contraction). Max is a name → proper noun, capital letter. baker, bread are nouns. one bun → two buns · one box → three boxes (-es) · one child → two children (irregular) · swim → swimming.")
   ];
 
   // ───────── Part 2 · Build background + Phonics: short e ─────────
@@ -469,8 +474,136 @@
       "happening now: jumping, helping, playing · already happened: jumped, helped, played")
   ];
 
+  // ═════════ Class Diary 08/12 (Unit 2 Review, thi 09/12) ═════════
+  const G8=window.LA_GAMES_0812||{digraph:{rows:[],voiced:{}},video:{pairs:[]},contractions:{rows:[],words:[],not:[]},commas:{rows:[]},plurals:{rows:[]},worksheet:[],fix:[],story:[],sounds:[]};
+  const OK=["It’s correct!","It’s NOT correct!"];
+  const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  // ───────── Part 14 · 2.1 Consonant digraph · Game (Wordwall 20384141, 14 tranh) ─────────
+  const P14=[
+    ...chunk(G8.digraph.rows,7).map((rows,k)=>la("Consonant digraph · Game",`Game (Wordwall): Look at the picture. Which digraph is missing? (${k*7+1}–${k*7+rows.length})`,
+      rows.map(r=>pic(select("dg"+r.word,`${r.blank} — which digraph is missing?`,r.choices,r.answer,"🔤"),r.img)),rows.map(r=>`${r.word} (${r.answer})`).join(" · "))),
+    la("Consonant digraph · th sound","Look at the picture. Say the word.",[pic(fixed("voiced","father — which th sound do you hear?",G8.digraph.voiced.choices||[],G8.digraph.voiced.answer,"🗣️"),G8.digraph.voiced.img)],
+      "father has the voiced th sound, like the, that, this. thumb has the unvoiced th sound."),
+    la("Consonant digraph · Find the word","Use the words from the game.",[
+      choice("bsh","Which word begins with sh?",["shark","chest","thumb"],"shark","🦈"),
+      choice("bch","Which word begins with ch?",["cheese","sheep","phone"],"cheese","🧀"),
+      choice("bth","Which word begins with th?",["thirty","shower","whale"],"thirty","3️⃣"),
+      choice("eth","Which word ends with th?",["tooth","ship","chicken"],"tooth","🦷"),
+      choice("bph","Which word begins with ph (the /f/ sound)?",["phone","thumb","shoes"],"phone","📱"),
+      choice("bwh","Which word begins with wh?",["whale","sheep","cheese"],"whale","🐋"),
+      choice("odd","Which word does NOT begin with sh?",["chicken","ship","shoes"],"chicken","🐔")
+    ],"sh: shark, ship, shoes · ch: cheese, chicken · th: thirty, tooth (th at the end) · ph: phone · wh: whale.")
+  ];
+  // ───────── Part 15 · 2.2 Contraction · slide + video 0_NVE-yttBE ─────────
+  const VP=G8.video.pairs,VONE=VP.map(p=>p[1]),VTWO=VP.map(p=>p[0]);
+  const P15=[
+    la("Contraction","Think about the slide: He + is = He’s.",[
+      choice("c1","How many words join together to make a contraction?",["2","1","3"],"2","🔗"),
+      choice("c2","Which mark takes the place of the missing letters?",["an apostrophe (’)","a comma (,)","a question mark (?)"],"an apostrophe (’)","✏️"),
+      choice("c3","He is → He’s. Which letter is taken away?",["i","h","s"],"i","✂️"),
+      choice("c4","Which sentence uses a contraction?",["He’s going to school.","He is going to school.","He goes to school."],"He’s going to school.","🏫")
+    ],"A contraction is 2 words joined together. We take away some letters and replace them with an apostrophe (’). He + is = He’s: the letter i is taken away."),
+    la("Contraction · Video","Video: two words become one. Choose the contraction.",VP.map(([two,one])=>select("a"+one,`${two} → ___`,VONE,one,"🎵")),VP.map(([a,b])=>`${a} → ${b}`).join(" · ")),
+    la("Contraction · Video","Which two words make the contraction?",VP.map(([two,one])=>select("b"+one,`${one} = ___`,VTWO,two,"🔍")),VP.map(([a,b])=>`${b} = ${a}`).join(" · ")),
+    la("Contraction · Video sentences","Say the sentence with a contraction.",VP.map(([two,one,sent],i)=>{
+      const others=VP.filter((_,j)=>j!==i).map(p=>cap(p[1]));const opts=[cap(one),others[i%others.length],others[(i+3)%others.length]];
+      return choice("s"+one,`${sent.replace(cap(one),cap(two))} → ${sent.replace(cap(one),"___")}`,opts,cap(one),"💬")}),VP.map(p=>p[2]).join(" "))
+  ];
+  // ───────── Part 16 · 2.2 Contraction · Game (Baamboozle 1116709, 21 thẻ + 2 thẻ isn’t/aren’t) ─────────
+  const P16=[
+    ...chunk(G8.contractions.rows,7).map((rows,k)=>la("Contraction · Game",`Game (Baamboozle): Say it with a contraction. (${k*7+1}–${k*7+rows.length})`,
+      rows.map(([q,a],i)=>select(`g${k}${i}`,q,G8.contractions.words,a,"💬")),rows.map(([q,a])=>`${q} → ${a}`).join(" · "))),
+    la("Contraction · not","Two ways to say “not”.",[
+      ...G8.contractions.not.map(([q,blank,a,c],i)=>choice("n"+i,`${q} → ${blank}`,c,a,"❌")),
+      choice("dont","I do not like rain. → I ___ like rain.",["don’t","can’t","isn’t"],"don’t","🌧️"),
+      choice("cant","She can not swim. → She ___ swim.",["can’t","don’t","aren’t"],"can’t","🏊")
+    ],"No, it isn’t. · No, they aren’t. · do not → don’t · can not → can’t.")
+  ];
+  // ───────── Part 17 · 2.3 Commas in series · slide + Game (Baamboozle 114894, 24 thẻ) ─────────
+  const P17=[
+    la("Commas in series","Think about the slide: I play with dolls, blocks, and kites.",[
+      choice("k1","We use commas when a list has ___ or more nouns.",["3","2","1"],"3","📝"),
+      choice("k2","Commas ___ the nouns in a list.",["separate","join","hide"],"separate","✂️"),
+      multi("k3","“I play with dolls, blocks, and kites.” Which words come right before a comma? Choose 2.",["dolls","blocks","kites","play"],["dolls","blocks"],"🧸")
+    ],"When a writer makes a list of 3 or more nouns, they have to use a comma ( , ) to separate them. I play with dolls, blocks, and kites."),
+    ...chunk(G8.commas.rows,8).map((rows,k)=>la("Commas in series · Game",`Game (Baamboozle): Is the comma use correct? (${k*8+1}–${k*8+rows.length})`,
+      rows.map(([t,c],i)=>fixed(`m${k}${i}`,t,OK,c?OK[0]:OK[1],c?"✅":"🔍")),rows.map(([t,c])=>`${c?"✓":"✗"} ${t}`).join(" · ")+" — every noun in the list has a comma after it, also before “and” / “or”.")),
+    la("Commas in series · Your turn","Where do the commas go?",[
+      choice("k4","“We see cats dogs and birds.” Where do the commas go?",["after cats and after dogs","after We and after see","after birds"],"after cats and after dogs","🐈"),
+      choice("k5","Which one needs commas?",["red blue and green","a red ball","the big dog"],"red blue and green","🎨")
+    ],"We see cats, dogs, and birds. · red, blue, and green.")
+  ];
+  // ───────── Part 18 · 2.4 Notebook (fix each sentence) + 2.5 Reading Comprehension (Curly) + Optional worksheet ─────────
+  const P18=[
+    la("Notebook · Fix each sentence","What does each sentence need?",[
+      choice("f1","“can you hop like a frog” — What does it need?",["a capital letter and a question mark","commas","an apostrophe"],"a capital letter and a question mark","🐸"),
+      choice("f2","“Its not my ball.” — What does it need?",["an apostrophe: it is → it’s","a question mark","commas"],"an apostrophe: it is → it’s","⚽"),
+      choice("f3","“The dogs bone is big.” — What does it need?",["an apostrophe to show the bone belongs to the dog","a question mark","commas in a list"],"an apostrophe to show the bone belongs to the dog","🦴"),
+      choice("f4","“I like apples bananas and grapes.” — What does it need?",["commas to separate the list","a question mark","an apostrophe"],"commas to separate the list","🍎")
+    ],"Can you hop like a frog? · It’s not my ball. · The dog’s bone is big. · I like apples, bananas, and grapes."),
+    la("Fix the sentence · Your turn","Use the same rules.",[
+      choice("f5","“where is my hat” — Which end mark does it need?",["a question mark (?)","a period (.)","a comma (,)"],"a question mark (?)","👒"),
+      choice("f6","“The cats toy is red.” — Whose toy is it?",["the cat’s","the dog’s","the boy’s"],"the cat’s","🐱"),
+      choice("f7","“Hes my friend.” — Hes should be the contraction of ___.",["he is","he has","his"],"he is","🧒"),
+      choice("f8","“I see a pig a cow and a hen.” — How many commas does it need?",["2","1","3"],"2","🐷")
+    ],"Where is my hat? · The cat’s toy is red. · He’s my friend. · I see a pig, a cow, and a hen."),
+    la("Reading Comprehension · Curly","Read the story. Answer the questions.",[
+      fixed("r1","What was the doll called?",["Carly","Crissy","Cathy","Curly"],"Curly","🎎"),
+      fixed("r2","Which shop did they go to?",["paper shop","carpet shop","toy shop"],"carpet shop","🏬"),
+      fixed("r3","Where was Curly left?",["in the car","in the street","in the shop"],"in the shop","📍"),
+      fixed("r4","What did the girl do when she lost the doll?",["shouted","cried","went to sleep"],"cried","😢"),
+      choice("what","What is Curly?",["a doll","a girl","a dog"],"a doll","🧸"),
+      choice("why","Why did the girl cry?",["She could not find Curly.","She was hungry.","She fell down."],"She could not find Curly.","❓"),
+      choice("who","Who gave Curly back?",["the man","Mum","her friend"],"the man","🤝"),
+      fixed("first","What happens FIRST?",["Mum took me to the carpet shop.","I cried when I could not find Curly.","We went back and the man gave her to me."],"Mum took me to the carpet shop.","1️⃣"),
+      fixed("last","What happens LAST?",["We went back and the man gave her to me.","I left Curly in the shop.","Mum took me to the carpet shop."],"We went back and the man gave her to me.","🔚")
+    ],G8.story.join(" "),{readingId:"u2curly"})
+  ];
+  // ───────── Part 19 · 2.6 Singular and Plural Nouns · slide + worksheet + Game (Baamboozle 549403, 21 tranh) ─────────
+  const P19=[
+    la("Singular and Plural","Think about the slide and the worksheet.",[
+      choice("p1","A singular noun means you have ___.",["1 noun","2 nouns","no nouns"],"1 noun","☝️"),
+      choice("p2","A plural noun means you have ___.",["2 or more nouns","1 noun","no nouns"],"2 or more nouns","✌️"),
+      choice("p3","To make most nouns plural, we add ___.",["s or es","ing","ed"],"s or es","➕"),
+      choice("p4","one box → many ___",["boxes","boxs","boxies"],"boxes","📦"),
+      choice("p5","Which noun is plural?",["dogs","dog","a dog"],"dogs","🐕"),
+      choice("p6","one bus → two ___",["buses","buss","bus"],"buses","🚌"),
+      choice("p7","Which word needs -es to make it plural?",["waitress","door","towel"],"waitress","🍽️")
+    ],"Singular means when you have 1 noun. Plural means when you have 2 or more nouns. Add s or es. If the noun ends in -s, -ss, -sh, -ch, -x, or -z, add -es: bus → buses, waitress → waitresses."),
+    la("Singular and Plural · Worksheet","Write the plural form of each noun.",G8.worksheet.map(([w,pl])=>({id:"w"+w,label:`${w} = ___`,type:"fill",answer:[pl],icon:"✍️"})),G8.worksheet.map(([w,pl])=>`${w} → ${pl}`).join(" · ")),
+    ...chunk(G8.plurals.rows,7).map((rows,k)=>la("Singular and Plural · Game",`Game (Baamboozle): What is the correct plural noun? (${k*7+1}–${k*7+rows.length})`,
+      rows.map(r=>pic(choice("g"+r.word,`What is the correct plural noun of ${r.word}?`,[r.answer,r.wrong],r.answer,"🔢"),r.img)),rows.map(r=>`${r.word} → ${r.answer}`).join(" · ")))
+  ];
+  // ───────── Part 20 · 2.7 Beginning, middle, and final sound ─────────
+  const SN2=[["bug","middle","/u/",["/b/","/u/","/g/"],"🐛"],["desk","final","/k/",["/d/","/e/","/k/"],"🗄️"],["ship","beginning","/sh/",["/sh/","/i/","/p/"],"🚢"],["bed","middle","/e/",["/b/","/e/","/d/"],"🛏️"],
+    ["phone","beginning","/f/",["/f/","/p/","/h/"],"📱"],["fish","final","/sh/",["/f/","/i/","/sh/"],"🐟"],["sun","beginning","/s/",["/s/","/u/","/n/"],"☀️"],["ten","final","/n/",["/t/","/e/","/n/"],"🔟"],
+    ["map","middle","/a/",["/m/","/a/","/p/"],"🗺️"],["rug","middle","/u/",["/r/","/u/","/g/"],"🟫"],["leg","final","/g/",["/l/","/e/","/g/"],"🦵"],["hen","beginning","/h/",["/h/","/e/","/n/"],"🐔"],
+    ["cup","final","/p/",["/k/","/u/","/p/"],"☕"],["chin","beginning","/ch/",["/ch/","/i/","/n/"],"🙂"]];
+  const P20=[
+    la("Beginning, middle, and final sound","Class Diary words: cat · zebra · pig · hat · car · pen.",G8.sounds.map(([w,pos,a,c,icon])=>select("d"+w,`What is the ${pos} sound in ${w}?`,c,a,icon)),
+      "Beginning sounds: cat /c/ · zebra /z/. Middle sounds: pig /i/ · hat /a/. Final sounds: car /r/ · pen /n/."),
+    la("Beginning, middle, and final sound · Unit 2 words","Say the word. Listen for the sound.",SN2.map(([w,pos,a,c,icon])=>select("u"+w,`What is the ${pos} sound in ${w}?`,c,a,icon)),
+      SN2.map(([w,pos,a])=>`${w}: ${pos} ${a}`).join(" · ")),
+    la("Same sound","Which word has the same sound?",[
+      choice("same1","Which word has the same beginning sound as cat?",["cup","hat","pig"],"cup","🐱"),
+      choice("same2","Which word has the same middle sound as pig?",["fish","hat","car"],"fish","🐷"),
+      choice("same3","Which word has the same final sound as pen?",["sun","pig","cat"],"sun","🖊️"),
+      choice("same4","Which word has the same middle sound as hat?",["map","pen","bug"],"map","👒")
+    ],"cat – cup (/c/ at the beginning) · pig – fish (/i/ in the middle) · pen – sun (/n/ at the end) · hat – map (/a/ in the middle).")
+  ];
+
   // ───────── Remember (định nghĩa nguyên văn diary, gom theo Class Diary) + links ─────────
   const NOTES=[
+    "(08/12) Consonant digraph: ch: chest · chicken · cheese · sh: shower · sheep · ship · shark · shoes · th: thirty · thumb · tooth · ph: phone · wh: whale",
+    "(08/12) Contraction: A contraction is 2 words joined together. To do this - we have to take away some letters and replace them with an apostrophe → ’",
+    "(08/12) He + is = He’s. He is going to school. → He’s going to school.",
+    "(08/12) [table:Two words|Contraction] Video: two words become one ¦ "+G8.video.pairs.map(([a,b])=>`${a} = ${b}`).join(" ¦ "),
+    "(08/12) Commas in series: When a writer makes a list of 3 or more nouns, they have to use a comma ( , ) to separate them. I play with dolls, blocks, and kites.",
+    "(08/12) [table:Fix each sentence|Write it correctly] Notebook ¦ "+G8.fix.map(([a,b])=>`${a} = ${b}`).join(" ¦ "),
+    "(08/12) Singular and Plural: Singular means when you have 1 noun. Plural means when you have 2 or more nouns.",
+    "(08/12) What do we have to do to a noun if we want to make it plural? ADD S OR ES. A box → many boxes · a dog → 50 dogs",
+    "(08/12) Plural rules: To make regular nouns plural, add -s to the end: cat → cats. If the singular noun ends in -s, -ss, -sh, -ch, -x, or -z, add -es at the end to make it plural: bus → buses.",
+    "(08/12) [table:Sound|Examples] Beginning, middle, and final sound ¦ Beginning sounds = cat · zebra ¦ Middle sounds = pig · hat ¦ Final sounds = car · pen",
     "(07/12) Essential question: "+EQ5,
     "(07/12) Short /e/ sound: leg · head",
     "(07/12) Short /u/ sound: umbrella · bug · hug · up",
@@ -491,16 +624,21 @@
     "(13/10) Rhyme: Bug and rug rhyme because they both end with the same sounds.",
     "(12/10) Short u: The letter u can make the short u sound you hear in rug.",
     "(07/10) -ed ending: Add the ending -ed to an action word to tell about something that already happened."];
-  const notes=n=>({id:`notes-la-u2-p${n}`,title:"Remember — Language Arts Unit 2",byline:"Unit 2 Weeks 1–5 · Class Diary 01/10–07/12/2026",mode:"notes",text:NOTES.join("\n")});
+  const notes=n=>({id:`notes-la-u2-p${n}`,title:"Remember — Language Arts Unit 2",byline:"Unit 2 Weeks 1–5 · Class Diary 01/10–08/12/2026",mode:"notes",text:NOTES.join("\n")});
   const LINK={
     su:{label:"Game: Short vowel u (Baamboozle)",url:"https://www.baamboozle.com/index.php/game/709861"},
     noun:{label:"Video: What is a Noun?",url:"https://youtu.be/9cu7C07pNbA"},
     pl:{label:"Game: Regular and irregular plural nouns (Wordwall)",url:"https://wordwall.net/resource/4945505/regular-and-irregular-plural-nouns"},
     oc:{label:"Game: Open and Closed Syllables (Baamboozle)",url:"https://www.baamboozle.com/game/465723"},
     ing:{label:"Video: What Are You Doing? (-ing)",url:"https://youtu.be/Dl8g2pZ82ME"},
-    ed:{label:"Game: -ed and -ing endings (Wordwall)",url:"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"}
+    ed:{label:"Game: -ed and -ing endings (Wordwall)",url:"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"},
+    dg8:{label:"Game: Consonant digraph game (Wordwall)",url:"https://wordwall.net/resource/20384141/consonant-digraph-game"},
+    conv:{label:"Video: Contractions",url:"https://youtu.be/0_NVE-yttBE"},
+    cong:{label:"Game: Basic Grammar Contractions (Baamboozle)",url:"https://www.baamboozle.com/game/1116709"},
+    com:{label:"Game: Commas in a Series (Baamboozle)",url:"https://www.baamboozle.com/game/114894"},
+    plg:{label:"Game: Singular and Plural Nouns (Baamboozle)",url:"https://www.baamboozle.com/game/549403"}
   };
-  const links=(n,keys)=>keys.length?[{id:`bonus-la-u2-p${n}`,title:"Bonus · Video & game",byline:"Links from the Class Diary 07/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
+  const links=(n,keys,day="07/12")=>keys.length?[{id:`bonus-la-u2-p${n}`,title:"Bonus · Video & game",byline:`Links from the Class Diary ${day}`,mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
   // groups: [tiêu đề, phụ đề, số thẻ]
   const PARTS=[
     {cards:P1,sub:"Practice Test · test format (Reading · HFW · Phonemic · Phonics · Grammar)",groups:[["Reading Comprehension","Max and the Map",1],["High-Frequency Words","Unit 2",1],["Phonemic Awareness","blend · middle sound · rhyme",1],["Phonics","short e, u · blends · digraphs",1],["Grammar","nouns · plurals · -ing",1]],
@@ -516,29 +654,45 @@
     {cards:P10,sub:"Closed Syllable · Game Open and Closed Syllables (Baamboozle · 29 syllables)",groups:[["Closed Syllable","short vowel",1],["Game · Open and Closed Syllables","Baamboozle · 29 syllables",3]],links:["oc"]},
     {cards:P11,sub:"Closed Syllable · Split the word · Count the syllables",groups:[["Split the word","closed syllables",2],["Syllables","count the beats",1],["Closed or open?","consonant or vowel at the end",1]],links:["oc"]},
     {cards:P12,sub:"Inflection ending -ing · Video What Are You Doing?",groups:[["Inflection ending -ing","fix the sentence",1],["What is happening now?","pictures",1],["Video · What Are You Doing?","-ing",1],["Add -ing","spelling",1]],links:["ing"]},
-    {cards:P13,sub:"-ed and -ing endings · Game (Wordwall) · -ed sounds",groups:[["Game · -ed and -ing endings","Wordwall · 10 pictures",1],["-ed ending","already happened · add -ed · -ed sounds",3],["Now or already happened?","-ing · -ed",1]],links:["ed","ing"]}
+    {cards:P13,sub:"-ed and -ing endings · Game (Wordwall) · -ed sounds",groups:[["Game · -ed and -ing endings","Wordwall · 10 pictures",1],["-ed ending","already happened · add -ed · -ed sounds",3],["Now or already happened?","-ing · -ed",1]],links:["ed","ing"]},
+    {cards:P14,sub:"Consonant digraph · Game (Wordwall · 14 pictures)",groups:[["Consonant digraph · Game","Wordwall · pictures",2],["th sound","voiced th",1],["Find the word","sh · ch · th · ph · wh",1]],links:["dg8"],day:"08/12"},
+    {cards:P15,sub:"Contraction · slide · Video (two words become one)",groups:[["Contraction","He + is = He’s",1],["Video · Contractions","two words → one word",2],["Video · Sentences","You’re clever!",1]],links:["conv"],day:"08/12"},
+    {cards:P16,sub:"Contraction · Game Basic Grammar Contractions (Baamboozle · 23 cards)",groups:[["Game · Basic Grammar Contractions","Baamboozle",3],["Contractions with not","isn’t · aren’t · don’t · can’t",1]],links:["cong","conv"],day:"08/12"},
+    {cards:P17,sub:"Commas in series · Game Commas in a Series (Baamboozle · 24 cards)",groups:[["Commas in series","3 or more nouns",1],["Game · Commas in a Series","correct or not?",3],["Your turn","where do the commas go?",1]],links:["com"],day:"08/12"},
+    {cards:P18,sub:"Notebook: Fix each sentence · Reading Comprehension: Curly · Optional worksheet",groups:[["Notebook · Fix each sentence","capital letter · ? · ’ · commas",1],["Fix the sentence · Your turn","same rules",1],["Reading Comprehension","Curly",1]],
+      readings:[{id:"u2curly",title:"Curly",byline:"Reading Comprehension · Class Diary 08/12",mode:"reference",images:["assets/2026-12-08/la-story.webp","assets/2026-12-08/la-story-q.webp"],text:G8.story.join("\n")},...(G8.worksheetLA?[G8.worksheetLA]:[])],links:[],day:"08/12"},
+    {cards:P19,sub:"Singular and Plural Nouns · Worksheet · Game (Baamboozle · 21 pictures)",groups:[["Singular and Plural","add s or es",1],["Worksheet","write the plural form",1],["Game · Singular and Plural Nouns","Baamboozle · pictures",3]],links:["plg"],day:"08/12"},
+    {cards:P20,sub:"Beginning, middle, and final sound",groups:[["Class Diary words","cat · pig · car",1],["Unit 2 words","beginning · middle · final",1],["Same sound","which word matches?",1]],links:[],day:"08/12"}
   ];
   const groupsOf=(cards,parts)=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
   // Thứ tự hiển thị (user 08/12/2026): Part khớp đầu mục diary 07/12 lên trước (theo thứ tự diary: EQ/short e → short u → blend words
   //   → nouns → plurals → closed syllable → rhyming → -ing); kiến thức cũ hơn ở sau (digraphs, -ed, đề thử toàn Unit 2).
   // id theo chủ đề (la-u2-practice-<key>, không dùng đuôi -pN vì web hiểu -pN là số Part và tự xếp theo số).
   // Kết quả đã làm ở id cũ la-u2-practice-p<số cũ> được chép sang id mới (bài làm + History) một lần trên máy bé.
-  const ORDER=[[2,"d","short-e"],[3,"d","short-u"],[5,"d","blend"],[7,"d","nouns"],[8,"d","plurals"],[9,"d","irregular"],[10,"d","closed-game"],
-    [11,"d","closed-split"],[6,"d","rhyme"],[12,"d","ing"],[4,"o","digraphs"],[13,"o","ed-ing"],[1,"u","test-format"]];
-  const TAG={d:"Class Diary 07/12",o:"Earlier Unit 2 lessons",u:"Whole Unit 2"};
+  // 08/12: các Part của diary 08/12 lên ĐẦU (đúng thứ tự diary 2.1 → 2.7); Part digraphs cũ cũng thuộc đầu mục 2.1 nên đi cùng.
+  const ORDER=[[14,"e","digraph-game"],[4,"e","digraphs"],[15,"e","contractions"],[16,"e","contractions-game"],[17,"e","commas"],[18,"e","fix-reading"],[19,"e","plurals-game"],[20,"e","sounds"],
+    [2,"d","short-e"],[3,"d","short-u"],[5,"d","blend"],[7,"d","nouns"],[8,"d","plurals"],[9,"d","irregular"],[10,"d","closed-game"],
+    [11,"d","closed-split"],[6,"d","rhyme"],[12,"d","ing"],[13,"o","ed-ing"],[1,"u","test-format"]];
+  const TAG={e:"Class Diary 08/12",d:"Class Diary 07/12",o:"Earlier Unit 2 lessons",u:"Whole Unit 2"};
   try{
     const ls=window.localStorage,S="grade1-review-list-v4-",H="grade1-review-history-v1";
     const map=Object.fromEntries(ORDER.map(([old,,key],i)=>[`la-u2-practice-p${old}`,{id:`la-u2-practice-${key}`,title:`Practice Test - Part ${i+1}`}]));
     for(const [from,to] of Object.entries(map)){const v=ls.getItem(S+from);if(v&&!ls.getItem(S+to.id)) ls.setItem(S+to.id,v)}
     const hist=JSON.parse(ls.getItem(H)||"[]");let changed=false;
-    if(Array.isArray(hist)) hist.forEach(e=>{const to=map[e&&e.quizId];if(to){e.quizId=to.id;e.quizTitle=to.title;delete e.lesson;delete e.lessonDate;delete e.part;changed=true}});
+    const cur=Object.fromEntries(ORDER.map(([,,key],i)=>[`la-u2-practice-${key}`,`Practice Test - Part ${i+1}`]));
+    if(Array.isArray(hist)) hist.forEach(e=>{const to=map[e&&e.quizId];if(to){e.quizId=to.id;e.quizTitle=to.title;delete e.lesson;delete e.lessonDate;delete e.part;changed=true}
+      else if(e&&cur[e.quizId]&&e.quizTitle!==cur[e.quizId]){e.quizTitle=cur[e.quizId];delete e.lesson;delete e.lessonDate;delete e.part;changed=true}});
     if(changed) ls.setItem(H,JSON.stringify(hist));
   }catch(e){}
+  // User 08/12/2026: “đẩy toàn bộ quiz liên quan đến class diary hôm nay và hôm qua lên thành các parts đầu” → bộ Unit Test xếp CHUNG
+  //   Practice Test + Plus theo hạng: 08/12 (Practice 100+, Plus 200+) → 07/12 (Practice 300+, Plus 400+) → kiến thức cũ (500+, 600+).
+  //   Hai file đẩy bài vào window.LA_U2_QUEUE; quiz-summary-la-u2-plus.js (nạp sau) sắp theo hạng rồi registerQuiz (thứ tự hiện trên web).
+  const QUEUE=window.LA_U2_QUEUE=window.LA_U2_QUEUE||[];
   ORDER.forEach(([old,tag,key],i)=>{
     const n=i+1,p=PARTS[old-1];
-    registerQuiz({id:`la-u2-practice-${key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
+    QUEUE.push({rank:(tag==="e"?100:tag==="d"?300:500)+i,entry:{id:`la-u2-practice-${key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
       title:`Practice Test - Part ${n}`,
       subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · ${TAG[tag]} · Part ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
-        groups:groupsOf(p.cards,p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(key),...links(key,p.links)]}});
+        groups:groupsOf(p.cards,p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(key),...links(key,p.links,p.day)]}}});
   });
 })();

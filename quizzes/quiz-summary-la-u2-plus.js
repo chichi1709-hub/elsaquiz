@@ -491,9 +491,14 @@
     pl:{label:"Game: Regular and irregular plural nouns (Wordwall)",url:"https://wordwall.net/resource/4945505/regular-and-irregular-plural-nouns"},
     oc:{label:"Game: Open and Closed Syllables (Baamboozle)",url:"https://www.baamboozle.com/game/465723"},
     ing:{label:"Video: What Are You Doing? (-ing)",url:"https://youtu.be/Dl8g2pZ82ME"},
-    ed:{label:"Game: -ed and -ing endings (Wordwall)",url:"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"}
+    ed:{label:"Game: -ed and -ing endings (Wordwall)",url:"http://wordwall.net/resource/15261175/english/ed-and-ing-endings"},
+    dg8:{label:"Game: Consonant digraph game (Wordwall)",url:"https://wordwall.net/resource/20384141/consonant-digraph-game"},
+    conv:{label:"Video: Contractions",url:"https://youtu.be/0_NVE-yttBE"},
+    cong:{label:"Game: Basic Grammar Contractions (Baamboozle)",url:"https://www.baamboozle.com/game/1116709"},
+    com:{label:"Game: Commas in a Series (Baamboozle)",url:"https://www.baamboozle.com/game/114894"},
+    plg:{label:"Game: Singular and Plural Nouns (Baamboozle)",url:"https://www.baamboozle.com/game/549403"}
   };
-  const links=(key,keys)=>keys.length?[{id:`bonus-la-u2-plus-${key}`,title:"Bonus · Video & game",byline:"Links from the Class Diary 07/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
+  const links=(key,keys)=>keys.length?[{id:`bonus-la-u2-plus-${key}`,title:"Bonus · Video & game",byline:"Links from the Class Diaries 07/12 and 08/12",mode:"bonus",links:keys.map(k=>LINK[k]),text:""}]:[];
   // Thứ tự (user 08/12): Plus đầu = KHỚP đầu mục diary 07/12 theo đúng thứ tự diary (2.1 EQ → 2.2 Phonics → 2.4 Grammar → 2.5 Closed Syllable → 2.7 -ing);
   //   Plus sau = kiến thức Unit 2 cũ. id theo chủ đề (không theo số) để đổi thứ tự sau này không lệch bài đã làm.
   const D="Class Diary 07/12 · ",OLD="Earlier Unit 2 lessons · ";
@@ -514,11 +519,25 @@
     {key:"contractions",cards:[P5[1],P9[2],P9[3],P9[4]],sub:OLD+"Contractions · Apostrophe · Commas in a series",groups:[["Contractions","apostrophe (’)",1],["Punctuation","apostrophe · fix the mistakes",2],["Commas in a series","three or more nouns",1]],notes:["con","com"]}
   ];
   const groupsOf=parts=>{let start=0;return parts.map(([title,subtitle,count],index)=>{const group={title:`${index+1}. ${title}`,subtitle,start,end:start+count-1};start+=count;return group})};
-  PARTS.forEach((p,i)=>{
+  // 08/12 (diary ôn tập cuối trước bài thi 09/12): bài trùng đầu mục diary 08/12 lên ĐẦU theo thứ tự diary
+  //   (2.1 digraph → 2.2/2.3 contraction + commas → 2.5 reading → 2.6 plurals → 2.7 beginning/middle/final sounds), kèm link game 08/12.
+  const FIRST8={digraphs:["dg8"],contractions:["conv","cong","com"],reading:[],plurals:["plg"],sounds:[]};
+  const ORDERED=[...Object.keys(FIRST8).map(k=>PARTS.find(p=>p.key===k)).filter(Boolean)
+      .map(p=>({...p,sub:"Class Diary 08/12 · "+p.sub.replace(D,"").replace(OLD,""),links:[...FIRST8[p.key],...(p.links||[])]})),
+    ...PARTS.filter(p=>!(p.key in FIRST8))];
+  try{const ls=window.localStorage,H="grade1-review-history-v1",hist=JSON.parse(ls.getItem(H)||"[]");let changed=false;
+    const cur=Object.fromEntries(ORDERED.map((p,i)=>[`la-u2-plus-${p.key}`,`Practice Test - Plus ${i+1}`]));
+    if(Array.isArray(hist)) hist.forEach(e=>{if(e&&cur[e.quizId]&&e.quizTitle!==cur[e.quizId]){e.quizTitle=cur[e.quizId];delete e.lesson;delete e.lessonDate;delete e.part;changed=true}});
+    if(changed) ls.setItem(H,JSON.stringify(hist));}catch(e){}
+  const QUEUE=window.LA_U2_QUEUE=window.LA_U2_QUEUE||[];
+  ORDERED.forEach((p,i)=>{
     const n=i+1;
-    registerQuiz({id:`la-u2-plus-${p.key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
+    QUEUE.push({rank:(p.key in FIRST8?200:p.sub.startsWith(D)?400:600)+i,entry:{id:`la-u2-plus-${p.key}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",partLimit:35,
       title:`Practice Test - Plus ${n}`,
       subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · Practice worksheets · Plus ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
-        groups:groupsOf(p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(p.key,p.notes),...links(p.key,p.links||[])]}});
+        groups:groupsOf(p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(p.key,p.notes),...links(p.key,p.links||[])]}}});
   });
+  // Đăng ký chung bộ Unit Test theo hạng: bài diary 08/12 → 07/12 (cả Practice lẫn Plus) lên đầu, kiến thức cũ cuối.
+  QUEUE.sort((a,b)=>a.rank-b.rank).forEach(item=>registerQuiz(item.entry));
+  QUEUE.length=0;
 })();

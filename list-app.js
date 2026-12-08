@@ -932,7 +932,7 @@ function readingCardMarkup(reading){
   // In đậm theo Class Diary: nhãn trước ":" là từ khoá (trừ nhãn chung như Example/Define/Writing Trait/Lesson n),
   // chữ diary in đậm (HFW, THURSDAY, Protection, Characters/Setting/Events, Genre: Fantasy), từ được Define.
   const PLAIN_LABEL=/^(example|define|writing trait|writing skill|homework check|lesson \d+)$/i;
-  const DIARY_BOLD=[/^(Characters) are /,/^The (setting) is /,/^The (events) are /,/^(Protection) keeps /,/\b(THURSDAY)\b/,/^(Fantasy)\./,/^A (contraction) is /,/^A (singular noun) names /,/^A (plural noun) names /,/^(Setting) is /,/^(Events) are /,/\b(in the next lesson)\b/,/^(The Story of Martin Luther King Jr\.)/];
+  const DIARY_BOLD=[/^(Characters) are /,/^The (setting) is /,/^The (events) are /,/^(Protection) keeps /,/\b(THURSDAY)\b/,/\b(TOMORROW)\b/,/^(Fantasy)\./,/^A (contraction) is /,/^A (singular noun) names /,/^A (plural noun) names /,/^(Setting) is /,/^(Events) are /,/\b(in the next lesson)\b/,/^(The Story of Martin Luther King Jr\.)/];
   const emph=(text,term)=>{
     let safe=escapeHtml(text);
     const rules=/^define$/i.test(term||"")?[/^(?:A |An |To )?(\w+) (?:is|are|means) /,/^When you (\w+) /]:DIARY_BOLD;
@@ -956,8 +956,9 @@ function readingCardMarkup(reading){
   const daysMarkup=days?`<ol class="notes-days">${days.map(day=>`<li><h3>${day.heading?escapeHtml(day.heading):`Class Diary ${escapeHtml(day.date)}`}</h3>${dayMarkup(day.items)}</li>`).join("")}${linkNotes.map(note=>`<li class="notes-link"><h3>${escapeHtml(note.title)}</h3>${dayMarkup(note.items)}</li>`).join("")}</ol>`:"";
   const listening=reading.mode==="listen";
   // "notes": khối Ghi nhớ quy tắc · "bonus": danh sách link luyện thêm (không tính điểm).
-  const notes=reading.mode==="notes",bonus=reading.mode==="bonus";
-  const reference=reading.mode==="reference"||notes||bonus;
+  // "worksheet": phiếu Optional worksheet của Homework — giữ NGUYÊN ảnh phiếu, có nút làm phiếu ngay trên web (user 08/12/2026).
+  const notes=reading.mode==="notes",bonus=reading.mode==="bonus",worksheet=reading.mode==="worksheet";
+  const reference=reading.mode==="reference"||notes||bonus||worksheet;
   const sourceLink=reading.url?`<a class="reading-source-link" href="${escapeHtml(reading.url)}" target="_blank" rel="noopener noreferrer">▶ ${listening?"Listen to the story video":"Open the source"}</a>`:"";
   const extraLinks=(reading.links||[]).map(link=>{
     const quizId=bonusQuizFor(link.url);
@@ -966,9 +967,12 @@ function readingCardMarkup(reading){
     const doHere=inline?`<button class="reading-source-link do-here" type="button" data-bonus-toggle="${escapeHtml(quizId)}" aria-expanded="${open?"true":"false"}">${open?"▲ Hide the quiz":"✏️ Do the quiz here"}</button>`:"";
     const panel=inline?`<div class="bonus-inline"${open?"":" hidden"}>${open?bonusInlineMarkup(quizId):""}</div>`:"";
     return `<div class="bonus-item"><span class="bonus-link"><b>${escapeHtml(link.label)}</b><a class="reading-source-link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">▶ Open online</a>${doHere}</span>${panel}</div>`;
-  }).join("");
-  const instruction=notes?"Read these notes first.":bonus?"Extra practice from the class diary (not scored).":reference?"Use this source page for the questions in this section.":listening?"Listen to the complete story collection before answering its questions.":"Read this complete text before answering its questions.";
-  const eyebrow=notes?"REMEMBER":bonus?"BONUS":reference?"LOOK AT THIS SOURCE PAGE":listening?"LISTEN TO THE WHOLE STORY FIRST":"READ THE WHOLE TEXT FIRST";
+  }).join("")+(worksheet&&reading.quiz&&reading.quiz!==active&&quizLibrary[reading.quiz]?(()=>{
+    const open=bonusInlineState[reading.quiz]?.open;
+    return `<div class="bonus-item"><span class="bonus-link"><b>${escapeHtml(reading.quizLabel||"Do the worksheet on the web")}</b><button class="reading-source-link do-here" type="button" data-bonus-toggle="${escapeHtml(reading.quiz)}" aria-expanded="${open?"true":"false"}">${open?"▲ Hide the quiz":"✏️ Do the quiz here"}</button></span><div class="bonus-inline"${open?"":" hidden"}>${open?bonusInlineMarkup(reading.quiz):""}</div></div>`;
+  })():"");
+  const instruction=notes?"Read these notes first.":worksheet?"Homework from the class diary (optional, not scored). The worksheet is kept as it is.":bonus?"Extra practice from the class diary (not scored).":reference?"Use this source page for the questions in this section.":listening?"Listen to the complete story collection before answering its questions.":"Read this complete text before answering its questions.";
+  const eyebrow=notes?"REMEMBER":worksheet?"OPTIONAL WORKSHEET":bonus?"BONUS":reference?"LOOK AT THIS SOURCE PAGE":listening?"LISTEN TO THE WHOLE STORY FIRST":"READ THE WHOLE TEXT FIRST";
   return `<section class="reading-library${reference?" reading-reference":""}" id="reading-${escapeHtml(reading.id)}"><div class="reading-library-heading"><h2>${escapeHtml(reading.title)}</h2><p>${instruction}</p>${reading.say?`<p class="say-row">${sayButton(reading.say===true?reading.text:reading.say,"Listen to the text")}</p>`:""}</div><article class="reading-card">
     <header><p class="eyebrow">${eyebrow}</p><p>${escapeHtml(reading.byline||"")}</p></header>
     ${sourceLink}${extraLinks?`<div class="reading-links">${extraLinks}</div>`:""}
@@ -980,7 +984,7 @@ function readingCardMarkup(reading){
 // Bonus quiz làm ngay trong thẻ Bonus: bấm "Do the quiz here" → câu hỏi của link sổ ra bên dưới (không tính điểm bài chính).
 const bonusInlineState={};
 const bonusQuestions=id=>Object.keys(quizLibrary).filter(key=>key===id||key.startsWith(`${id}-p`)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).flatMap(key=>subjectFor(key).questions);
-const bonusAnswerText=field=>Array.isArray(field.answer)?(field.type==="fill"?field.answer[0]:field.answer.join(", ")):field.answer;
+const bonusAnswerText=field=>field.type==="text-any"?"any answer":Array.isArray(field.answer)?(field.type==="fill"?field.answer[0]:field.answer.join(", ")):field.answer;
 
 function bonusInlineMarkup(id){
   const state=bonusInlineState[id]||(bonusInlineState[id]={open:false,values:{},checked:false});
@@ -997,6 +1001,7 @@ function bonusInlineMarkup(id){
       const name=`bq-${id}-${ci}-${field.id}`;
       let input;
       if(field.type==="select") input=`<select data-bq="${key}"${state.checked?" disabled":""}><option value="">Choose…</option>${field.choices.map(choice=>`<option value="${escapeHtml(choice)}"${value===choice?" selected":""}>${escapeHtml(choice)}</option>`).join("")}</select>`;
+      else if(field.type==="text-any") input=`<textarea data-bq="${key}" rows="2" placeholder="Write your answer"${state.checked?" disabled":""}>${escapeHtml(value||"")}</textarea>`;
       else if(field.type==="fill") input=`<input type="text" data-bq="${key}" value="${escapeHtml(value||"")}" placeholder="Type your answer"${state.checked?" disabled":""}>`;
       else{
         const multi=field.type==="multi",picked=multi?(Array.isArray(value)?value:[]):[value];
@@ -1031,7 +1036,7 @@ function attachBonusInline(){
 function bindBonusPanel(panel,id){
   const state=bonusInlineState[id];
   const redraw=scroll=>{panel.innerHTML=bonusInlineMarkup(id);bindBonusPanel(panel,id);if(scroll) panel.scrollIntoView({block:"start",behavior:"smooth"})};
-  panel.querySelectorAll("[data-bq]").forEach(input=>input.addEventListener(input.tagName==="INPUT"&&input.type==="text"?"input":"change",()=>{
+  panel.querySelectorAll("[data-bq]").forEach(input=>input.addEventListener((input.tagName==="INPUT"&&input.type==="text")||input.tagName==="TEXTAREA"?"input":"change",()=>{
     const key=input.dataset.bq;
     if(input.type==="checkbox") state.values[key]=[...panel.querySelectorAll(`[data-bq="${CSS.escape(key)}"]:checked`)].map(box=>box.value);
     else state.values[key]=input.value;
@@ -1047,7 +1052,7 @@ function bindBonusPanel(panel,id){
 function readingLibraryMarkup(subject,position="start"){
   if(!Array.isArray(subject.readings)||!subject.readings.length) return "";
   const linked=new Set(subject.questions.map(item=>item.readingId).filter(Boolean));
-  const atEnd=reading=>reading.mode==="bonus";
+  const atEnd=reading=>reading.mode==="bonus"||reading.mode==="worksheet";
   return subject.readings.filter(reading=>!linked.has(reading.id)&&(position==="end")===atEnd(reading)).map(readingCardMarkup).join("");
 }
 

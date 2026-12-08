@@ -723,3 +723,5 @@ html{scroll-behavior:auto}body{overflow-y:auto;overscroll-behavior-y:auto}.top-n
 .note-book-table{display:block}
 .note-book-table .note-table-caption{display:block;font-weight:800;color:#5b3fc4}
 .note-book-table .note-grid{margin-top:6px}
+/* Optional worksheet (Homework của diary, user 08/12/2026): ô viết tự do trong phần làm phiếu ngay trên web */
+.bq-field textarea{flex:1 1 100%;width:100%;min-height:56px;border:2px solid #e3deea;border-radius:10px;padding:6px 10px;font:inherit;resize:vertical}
