@@ -1,6 +1,6 @@
 // BỘ KHUNG BÀI TỔNG HỢP dạng MỘT loại “Practice Test - Part 1…n” (quy tắc user 16/11/2026), dùng cho các bộ tổng hợp từ 30/11/2026.
 // window.buildPracticeSummary({
-//   key:"weekly-…", label:"Tổng hợp kiến thức …", set:"Unit 2" (tuỳ chọn), subjectKey, subject:{name,icon,accent,soft}, idPrefix:"la-u2-w5-w6",
+//   key:"weekly-…", label:"Tổng hợp kiến thức …", set:"Progress Test" (tuỳ chọn; LA = tên hệ thống kiểm tra, Science = "Unit 2 Module 2"), subjectKey, subject:{name,icon,accent,soft}, idPrefix:"la-u2-w5-w6",
 //   sources:[id bài ngày…]  → Remember ghép từ thẻ notes (mới nhất trước) + link Bonus gom từ thẻ bonus (xáo trộn, CHIA ĐỀU cho các Part),
 //   test:{cards,groups,readings,subtitle} (Part 1, giữ nguyên thứ tự — đề thử / Practice Sheet), overview:[thẻ] (tuỳ chọn),
 //   pick:[[id bài ngày, /regex section/, [id ý]|null, "Chủ đề"]] → chỉ lấy ý chính của từng bài ngày (không chép hết),

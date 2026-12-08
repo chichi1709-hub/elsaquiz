@@ -1,4 +1,4 @@
-// TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 Week 5 (+ Week 6 khi có diary) · Class Diary từ 18/11/2026. Nhóm "Tổng hợp kiến thức Tuần 5&6", tập "Unit 2".
+// TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 Week 5 (+ Week 6 khi có diary) · Class Diary từ 18/11/2026. Nhóm "Tổng hợp kiến thức Tuần 5&6", hệ thống "Progress Test" (LA chia 3 hệ thống kiểm tra, user 08/12).
 // Một dạng duy nhất “Practice Test - Part 1…n” (quy tắc user 16/11): Part 1 = đề thử đúng format bài kiểm tra thật
 //   (Reading 1–6 · HFW 7–10 · Phonemic 11–13 · Phonics 14–17 · Grammar 18–20; bài đọc “A Walk to the Park” tự viết bằng từ của Week 5);
 //   Part 2…n = PICK ý chính từ các bài LA theo ngày; link Bonus chia đều. Dùng window.buildPracticeSummary (summary-builder.js).
@@ -92,7 +92,7 @@
     ["class-diary-2026-12-07-language",/^Inflection ending -ing/,["kick","run","sit"],SKILL]
   ];
   window.buildPracticeSummary({
-    key:"weekly-la-u2-w5-w6",label:"Tổng hợp kiến thức Tuần 5&6",set:"Unit 2",subjectKey:"language",idPrefix:"la-u2-w5-w6",
+    key:"weekly-la-u2-w5-w6",label:"Tổng hợp kiến thức Unit 2 · Tuần 5&6",set:"Progress Test",subjectKey:"language",idPrefix:"la-u2-w5-w6",
     subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff"},
     sources:SOURCES,pick:PICK,
     sub:"Week 5 · Essential Question: How can you find your way around? · All knowledge of the lessons",

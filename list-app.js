@@ -1295,6 +1295,21 @@ function catalogCardMarkup(item){
 // Bấm tập → danh sách các bộ trong tập (theo thứ tự học); bấm bộ → toàn bộ quiz của bộ đó; nút quay lại từng cấp.
 const SUMMARY_SUBJECTS=[["language","📖","Language Arts"],["science","🔬","Science"],["math","🧮","Math"]];
 const SUMMARY_LIMIT=3;
+// LA chia theo 3 hệ thống bài kiểm tra (user 08/12/2026): Progress Test (2 tuần/lần), Unit Test (cuối mỗi Unit), Benchmark Assessment (định kỳ).
+// Bộ tổng hợp LA gắn uploadSet = tên hệ thống; thứ tự cố định; hệ thống chưa có bài vẫn hiện thẻ trống (Benchmark: chờ diary).
+const SUMMARY_TIERS={language:[
+  ["Progress Test","📝","Kiểm tra 2 tuần/lần · mỗi bộ ôn 2 tuần học"],
+  ["Unit Test","🏁","Kiểm tra cuối mỗi Unit · ôn toàn bộ Unit"],
+  ["Benchmark Assessment","🎯","Kiểm tra định kỳ"]]};
+const tierInfo=(subjectKey,name)=>(SUMMARY_TIERS[subjectKey]||[]).find(([n])=>n===name);
+const tierIndex=(subjectKey,name)=>{const list=SUMMARY_TIERS[subjectKey]||[];const i=list.findIndex(([n])=>n===name);return i<0?list.length:i};
+function summaryTierEmptyMarkup(subjectKey,[name,icon,note]){
+  return `<article class="catalog-card summary-collection summary-set summary-tier-empty ${escapeHtml(subjectKey)}">
+    <div class="catalog-subject-icon" aria-hidden="true">${icon}</div>
+    <div class="catalog-card-copy"><p class="catalog-version">HỆ THỐNG KIỂM TRA</p><h2>${escapeHtml(name)}</h2><p>${escapeHtml(note)}</p>
+      <small>Chưa có bài — sẽ tạo khi Class Diary có bài ${escapeHtml(name)}.</small></div>
+  </article>`;
+}
 let summaryOpen=null,summarySetOpen=null;const summaryExpanded=new Set();
 // Tab "📘 Cambridge" dùng chung bộ máy này: cấp đầu là 2 tập "Cambridge Stage 1/2" (uploadSet), mỗi tập 3 bộ English/Maths/Science, mỗi bộ = quiz theo unit.
 const camTab=()=>catalogTab==="cambridge";
@@ -1343,11 +1358,11 @@ function summaryCollectionMarkup(entry){
 }
 function summarySetMarkup(set){
   const items=set.collections.flatMap(entry=>entry.items),stats=summaryStats(items),percent=Math.round(stats.done/stats.total*100);
-  const cam=set.subjectKey==="cambridge";
+  const cam=set.subjectKey==="cambridge",tier=tierInfo(set.subjectKey,set.name);
   const parts=set.collections.map(entry=>`<li>${cam?escapeHtml(subjectFor(entry.items[0].id).icon):"📚"} ${escapeHtml(formatUploadDate(entry.key))} <span>· ${cam?`${new Set(entry.items.map(item=>baseQuizId(item.id))).size} units · `:""}${entry.items.length} bài</span></li>`).join("");
   return `<article class="catalog-card summary-collection summary-set ${escapeHtml(set.subjectKey)}${stats.done===stats.total?" is-done":""}">
-    <div class="catalog-subject-icon" aria-hidden="true">${cam?"📘":"🗂️"}</div>
-    <div class="catalog-card-copy"><p class="catalog-version">${cam?`SÁCH CAMBRIDGE · ${set.collections.length} MÔN`:`TẬP TỔNG HỢP · ${set.collections.length} BỘ`}</p><h2>${escapeHtml(set.name)}</h2>
+    <div class="catalog-subject-icon" aria-hidden="true">${cam?"📘":tier?tier[1]:"🗂️"}</div>
+    <div class="catalog-card-copy"><p class="catalog-version">${cam?`SÁCH CAMBRIDGE · ${set.collections.length} MÔN`:`${tier?"HỆ THỐNG KIỂM TRA":"TẬP TỔNG HỢP"} · ${set.collections.length} BỘ`}</p><h2>${escapeHtml(set.name)}</h2>${tier?`<p>${escapeHtml(tier[2])}</p>`:""}
       <ul class="summary-set-list">${parts}</ul>
       <small>${stats.total} bài quiz · ${stats.questions} câu · ✅ ${stats.done}/${stats.total} bài đã nộp</small>
       <div class="summary-progress" aria-hidden="true"><span style="width:${percent}%"></span></div></div>
@@ -1373,7 +1388,7 @@ function renderSummaryCatalog(){
     summaryOpen=null;
     const items=openSet.collections.flatMap(entry=>entry.items),stats=summaryStats(items),meta=subjectMetaFor(openSet.subjectKey,items[0]);
     $("#catalogGroups").innerHTML=`<button class="summary-back" type="button" data-summary-back>${allLabel}</button>
-      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>${cam?"SÁCH CAMBRIDGE":`TẬP TỔNG HỢP · ${escapeHtml(meta[2]).toUpperCase()}`}</small><strong class="weekly-title">${escapeHtml(openSet.name)}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
+      <section class="catalog-date-group weekly-group"><header class="catalog-date-heading"><div><small>${cam?"SÁCH CAMBRIDGE":`${tierInfo(openSet.subjectKey,openSet.name)?"HỆ THỐNG KIỂM TRA":"TẬP TỔNG HỢP"} · ${escapeHtml(meta[2]).toUpperCase()}`}</small><strong class="weekly-title">${escapeHtml(openSet.name)}</strong></div><span>✅ ${stats.done}/${stats.total} bài đã nộp</span></header>
       <div class="catalog-cards">${openSet.collections.map(summaryCollectionMarkup).join("")}</div></section>`;
   }else if(cam){
     summaryOpen=null;summarySetOpen=null;
@@ -1388,11 +1403,17 @@ function renderSummaryCatalog(){
     const latest=key=>{const first=collections.find(entry=>entry.subjectKey===key);return first?first.order:-1};
     const subjects=[...SUMMARY_SUBJECTS,...extra].map((meta,index)=>({meta,index})).sort((x,y)=>(latest(y.meta[0])-latest(x.meta[0]))||(x.index-y.index)).map(({meta})=>meta);
     $("#catalogGroups").innerHTML=subjects.map(([key,icon,name])=>{
-      const list=entries.filter(entry=>entry.subjectKey===key),count=collections.filter(entry=>entry.subjectKey===key).length;
-      const shown=summaryExpanded.has(key)?list:list.slice(0,SUMMARY_LIMIT);
-      const more=list.length>SUMMARY_LIMIT?`<button class="summary-more" type="button" data-summary-more="${key}">${summaryExpanded.has(key)?"Thu gọn ▴":`Xem thêm ${list.length-SUMMARY_LIMIT} mục ▾`}</button>`:"";
-      return `<section class="summary-subject ${key}"><header class="summary-subject-heading"><span aria-hidden="true">${icon}</span><strong>${escapeHtml(name)}</strong><small>${count} bộ tổng hợp</small></header>
-        ${list.length?`<div class="catalog-cards">${shown.map(entry=>entry.kind==="set"?summarySetMarkup(entry):summaryCollectionMarkup(entry.entry)).join("")}</div>${more}`:'<p class="summary-none">Chưa có bài tổng hợp cho môn này.</p>'}</section>`;
+      const tiers=SUMMARY_TIERS[key]||[];
+      // Môn có hệ thống kiểm tra: các tập hệ thống lên đầu theo thứ tự cố định, sau đó tới bộ khác (theo độ mới).
+      const list=entries.filter(entry=>entry.subjectKey===key).map((entry,i)=>({entry,i}))
+        .sort((x,y)=>(tierIndex(key,x.entry.kind==="set"?x.entry.name:"")-tierIndex(key,y.entry.kind==="set"?y.entry.name:""))||(x.i-y.i)).map(({entry})=>entry);
+      const count=collections.filter(entry=>entry.subjectKey===key).length;
+      const empties=tiers.filter(([name])=>!list.some(entry=>entry.kind==="set"&&entry.name===name)).map(tier=>summaryTierEmptyMarkup(key,tier)).join("");
+      const limit=Math.max(SUMMARY_LIMIT,tiers.length);
+      const shown=summaryExpanded.has(key)?list:list.slice(0,limit);
+      const more=list.length>limit?`<button class="summary-more" type="button" data-summary-more="${key}">${summaryExpanded.has(key)?"Thu gọn ▴":`Xem thêm ${list.length-limit} mục ▾`}</button>`:"";
+      return `<section class="summary-subject ${key}"><header class="summary-subject-heading"><span aria-hidden="true">${icon}</span><strong>${escapeHtml(name)}</strong><small>${tiers.length?`${tiers.length} hệ thống kiểm tra · `:""}${count} bộ tổng hợp</small></header>
+        ${list.length?`<div class="catalog-cards">${shown.map(entry=>entry.kind==="set"?summarySetMarkup(entry):summaryCollectionMarkup(entry.entry)).join("")}${empties}</div>${more}`:'<p class="summary-none">Chưa có bài tổng hợp cho môn này.</p>'}</section>`;
     }).join("");
   }
   const top=()=>window.scrollTo({top:0,behavior:"smooth"});

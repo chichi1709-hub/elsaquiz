@@ -1,4 +1,4 @@
-// TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 (Week 1 → Week 5) · Class Diary 01/10 → 07/12/2026. Nhóm "Tổng hợp kiến thức · LA Unit 2".
+// TỔNG HỢP KIẾN THỨC — Language Arts Unit 2 (Week 1 → Week 5) · Class Diary 01/10 → 07/12/2026. Nhóm "Tổng hợp kiến thức Unit 2", hệ thống "Unit Test".
 // User 07/12: "tạo bài quiz tổng hợp cho LA unit 2. Đặc biệt chú ý đến đường link game trong diary ngày 7/12/2026. Chú ý cả ví dụ và đặt lại câu trong diary".
 // Nguồn: tờ overview unittwoweekone…four2023.pdf (Big Idea, EQ, genre, HFW, spelling, grammar, structural analysis) + Week 5 theo diary 18/11–07/12;
 //   định nghĩa oral vocabulary chép nguyên văn từ diary (đã có trong các đề ngày); câu hỏi ĐẶT LẠI bằng câu mới dùng ví dụ của diary
@@ -278,7 +278,7 @@
   ];
   PARTS.forEach((p,i)=>{
     const n=i+1;
-    registerQuiz({id:`la-u2-practice-p${n}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức · LA Unit 2",uploadSet:"Unit 2",subjectKey:"language",
+    registerQuiz({id:`la-u2-practice-p${n}`,uploadDate:"weekly-la-u2",uploadLabel:"Tổng hợp kiến thức Unit 2",uploadSet:"Unit Test",subjectKey:"language",
       title:`Practice Test - Part ${n}`,
       subject:{name:"Language Arts",icon:"📚",accent:"#9b69e8",soft:"#f5efff",subtitle:`Unit 2 · Weeks 1–5 · Part ${n}/${PARTS.length} · ${p.sub}`,scoreByField:true,
         groups:groupsOf(p.groups),questions:p.cards,readings:[...(p.readings||[]),notes(n),...links(n,p.links)]}});
