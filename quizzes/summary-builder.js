@@ -5,6 +5,7 @@
 //   test:{cards,groups,readings,subtitle} (Part 1, giữ nguyên thứ tự — đề thử / Practice Sheet), overview:[thẻ] (tuỳ chọn),
 //   pick:[[id bài ngày, /regex section/, [id ý]|null, "Chủ đề"]] → chỉ lấy ý chính của từng bài ngày (không chép hết),
 //   sub:"…", notesTitle:"Remember — …", linkByline:"…", extraReadings:[…],
+//   lead:[{cards,groups,readings,subtitle}] (tuỳ chọn) → Part cố định đặt NGAY SAU Part 1, trước Part 2…n xáo trộn (vd. Math: Part 1 = buổi ôn của cô, Part 2 = Practice Sheet),
 //   extra:[{cards,groups,readings,subtitle,links:[url…]}] (tuỳ chọn; link Bonus chia đều cho Part 1…n, Part extra giữ đủ link của nó) → Part riêng đặt SAU Part 2…n, giữ nguyên thứ tự (vd. Part bài homework có hình đối chiếu) })
 // Part 2…n: overview + pick, xáo trộn cố định rồi chia đều ≤ 30 ý/Part (thẻ nhiều ý xếp trước vào Part ít ý nhất).
 // File này phải nằm TRƯỚC các file quiz-summary-* dùng nó và SAU các file quiz theo ngày trong index.html.
@@ -40,7 +41,7 @@
       for(const x of order){const b=buckets.reduce((a,c)=>c.n<a.n?c:a);b.items.push(x);b.n+=size(x)}
       if(buckets.every(b=>b.n<=limit)) break;
     }
-    const extra=o.extra||[],first=o.test?1:0,PARTS=first+buckets.length+extra.length;
+    const extra=o.extra||[],lead=o.lead||[],first=(o.test?1:0)+lead.length,PARTS=first+buckets.length+extra.length;
     // Link Bonus: gom, xáo trộn, chia đều cho các Part.
     const links=new Map();
     for(const [,src] of sources)(src.subject.readings||[]).filter(r=>r.mode==="bonus").forEach(r=>(r.links||[]).forEach(l=>{if(!links.has(l.url)) links.set(l.url,l)}));
@@ -54,6 +55,12 @@
     if(o.test) registerQuiz({...base,id:`${o.idPrefix}-practice-p1`,title:"Practice Test - Part 1",
       subject:subject(`${o.sub} · Part 1/${PARTS}${o.test.subtitle?` · ${o.test.subtitle}`:""}`,groupsOf(o.test.groups),o.test.cards,
         [...(o.test.readings||[]),notesCard(`notes-${o.idPrefix}-p1`),...bonusOf(0)])});
+    lead.forEach((e,j)=>{
+      const n=(o.test?1:0)+j+1;
+      registerQuiz({...base,id:`${o.idPrefix}-practice-p${n}`,title:`Practice Test - Part ${n}`,
+        subject:subject(`${o.sub} · Part ${n}/${PARTS}${e.subtitle?` · ${e.subtitle}`:""}`,groupsOf(e.groups),e.cards,
+          [...(e.readings||[]),notesCard(`notes-${o.idPrefix}-p${n}`),...bonusOf(n-1)])});
+    });
     buckets.forEach((b,k)=>{
       const items=b.items.sort((a,c)=>a.order-c.order),questions=items.map(x=>x.q);
       const runs=[];items.forEach(x=>{const last=runs[runs.length-1];if(last&&last[0]===x.topic) last[2]++;else runs.push([x.topic,"",1])});

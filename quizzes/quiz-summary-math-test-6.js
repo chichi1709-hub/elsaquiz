@@ -1,6 +1,8 @@
-// TỔNG HỢP KIẾN THỨC — Math Test 6 (sau Test 5 ngày 11/11): Lessons 40–49 + Close Reading Math Review (Class Diary 12/11–07/12/2026; 02/12, 03/12 thêm L46–48, 07/12 thêm L49 order numbers; chưa thấy diary báo Test 6).
+// TỔNG HỢP KIẾN THỨC — Math Test 6 (sau Test 5 ngày 11/11): Lessons 40–49 + Close Reading Math Review (Class Diary 12/11–10/12/2026; 02/12, 03/12 thêm L46–48, 07/12 thêm L49 order numbers;
+//   09/12 + 10/12 = buổi cô ôn key concepts L40–44 / L45–49, diary 10/12 báo Test “in the next lesson”).
 // Nhóm "Tổng hợp kiến thức Test 6". Một dạng “Practice Test - Part 1…n” (quy tắc 16/11):
-//   Part 1 = Practice Sheet — dạng linh động kiểu phiếu bài tập (feedback-math-flexible-quiz), số liệu lấy y Workbook/slide trong diary;
+//   Part 1 = Teacher review 09/12–10/12 — key concept từng lesson 40–49 (slide ôn của cô, thẻ từ window.MATH_REVIEW_L40_49 ở file 09/12, 10/12);
+//   Part 2 = Practice Sheet — dạng linh động kiểu phiếu bài tập (feedback-math-flexible-quiz), số liệu lấy y Workbook/slide trong diary (builder: lead);
 //   Part 2…n = PICK các thẻ chính của bài Math theo ngày (có ảnh Workbook/slide, ghi Source). Link Bonus (nếu có) chia đều.
 // Diary Math mới trước Test 6: thêm id vào SOURCES + dòng PICK, thêm câu vào SHEET nếu có dạng mới. Sau Test 6 → bộ mới (Test 7).
 (()=>{
@@ -15,7 +17,7 @@
   const tens=(n,left=0,color="yellow")=>({kind:"counters",cols:10,rows:[...Array.from({length:n},()=>[color,10]),...(left?[[color,left]]:[])]});
   const KID="emoji:🧒",line=(n,at,mark)=>({kind:"row",items:Array.from({length:n},(_,i)=>i===at-1?`emoji:${mark}`:KID)});
   const EO=["even","odd"];
-  const SOURCES=["math-lesson-40-numbers-11-20","math-lesson-41-using-numbers-11-20","math-lesson-42-ordinals","math-lesson-43-44-tens-even-odd","math-lesson-45-groups-of-ten","math-review-2026-11-27-close-reading","math-lesson-46-47-tens-ones-expand-form","math-lesson-48-before-after-between","math-lesson-49-order-numbers"];
+  const SOURCES=["math-lesson-40-numbers-11-20","math-lesson-41-using-numbers-11-20","math-lesson-42-ordinals","math-lesson-43-44-tens-even-odd","math-lesson-45-groups-of-ten","math-review-2026-11-27-close-reading","math-lesson-46-47-tens-ones-expand-form","math-lesson-48-before-after-between","math-lesson-49-order-numbers","math-review-lessons-40-44","math-review-lessons-45-49"];
   const SRC="Source: Lessons 40–49 slides and Workbook pages (Class Diary 12/11–07/12/2026) · new question types";
   const TO=(t,o)=>({kind:"table",head:["Tens","Ones"],rows:[[String(t),String(o)]]});
   const chart=(from,ask)=>({kind:"row",items:Array.from({length:10},(_,i)=>from+i===ask?"?":`text:${from+i}`)});
@@ -88,14 +90,18 @@
     ["math-lesson-48-before-after-between",/^Homework check · Workbook lesson 47/,null,T46],
     ["math-lesson-48-before-after-between",/^Lesson 48/,null,T46],
     ["math-lesson-49-order-numbers",/^Homework check · Workbook lesson 48/,["b27","b62","a41","a85","w21","w74","fido"],T46],
-    ["math-lesson-49-order-numbers",/^Lesson 49/,null,T46]
+    ["math-lesson-49-order-numbers",/^Lesson 49/,null,T46],
+    ["math-review-lessons-40-44",/^Homework check · Workbook 12-7/,null,"Order numbers"]
   ];
+  const R=window.MATH_REVIEW_L40_49||{},REVIEW=[...((R.d09||{}).cards||[]),...((R.d10||{}).cards||[])].map(c=>({...c,section:`Teacher review · ${c.section}`,fields:c.fields.filter(f=>f.id!=="l46b")}));  // bỏ “4 ones is ___” để Part 1 ≤ 30 ý
   window.buildPracticeSummary({
     key:"weekly-math-test-6",label:"Tổng hợp kiến thức Test 6",subjectKey:"math",idPrefix:"math-test-6",
     subject:{name:"Math",icon:"🧮",accent:"#ff8a3d",soft:"#fff1e6"},
     sources:SOURCES,pick:PICK,
     sub:"Test 6 · Lessons 40–49 · Workbook pages and lesson slides",
     notesTitle:"Remember — Math Test 6",linkByline:"Links from the Class Diaries (Math)",
-    test:{cards:SHEET,subtitle:"Practice Sheet · new question types",groups:[["Numbers 11 to 20","Lessons 40–41 · ten-frames",1],["Ordinals","Lesson 42 · who is in line?",1],["Counting by 10s","Lesson 43 · tens",1],["Even and odd","Lesson 44 · pairs",1],["Groups of 10 and left over","Lesson 45",1],["Tens and ones","Lessons 46–48 · expand form · hundred chart",1],["Order numbers","Lesson 49 · least to greatest",1]]}
+    test:{cards:REVIEW,readings:[...((R.d09||{}).readings||[]),...((R.d10||{}).readings||[])],subtitle:"Teacher review 09/12–10/12 · key concepts Lessons 40–49",
+      groups:[["Numbers 11 to 20","Lessons 40–41 · review 09/12",2],["Ordinals","Lesson 42",1],["Counting by 10s","Lesson 43",1],["Odd and even","Lesson 44",1],["Groups of 10 and leftovers","Lesson 45 · review 10/12",1],["Tens and ones · expanded form","Lessons 46–47",2],["Before, after, between","Lesson 48",1],["Ordering three numbers","Lesson 49",1]]},
+    lead:[{cards:SHEET,subtitle:"Practice Sheet · new question types",groups:[["Numbers 11 to 20","Lessons 40–41 · ten-frames",1],["Ordinals","Lesson 42 · who is in line?",1],["Counting by 10s","Lesson 43 · tens",1],["Even and odd","Lesson 44 · pairs",1],["Groups of 10 and left over","Lesson 45",1],["Tens and ones","Lessons 46–48 · expand form · hundred chart",1],["Order numbers","Lesson 49 · least to greatest",1]]}]
   });
 })();
