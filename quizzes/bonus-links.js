@@ -1400,4 +1400,11 @@
     remember:["Make a sound when vibrating: piano · guitar · dog barking · firetruck","Not vibrating: apple · chair · ball"],
     cards:[{...card("Sound vibrations","Does it make a sound when vibrating?",S0812.vibrations.rows.map((r,i)=>({...sel(`sv${i}`,r.thing,S0812.vibrations.choices,r.answer,"🎈"),img:r.img,bigImg:true})),
       "Make a sound when vibrating: piano, guitar, dog barking, firetruck. Not vibrating: apple, chair, ball."),img:"assets/mascot/academy/science.webp"}]});
+
+  // ───────── 122. Wordwall 96472660 "Sound, pitch, volume_Grade 1" (10 câu, không có hình) — Science 15/12 (homework) ─────────
+  const S1512=window.SCI_GAMES_1512||{};
+  if(S1512.pitch) bonus({id:"bonus-wordwall-sound-pitch-volume-96472660",subjectKey:"science",urls:[S1512.pitch.url],title:"Sound, pitch, volume",source:"Game · Wordwall · 10 questions",
+    remember:["High pitch: whistle · bird chirping · flute","Low pitch: drum · tuba","Loud: lion’s roar · fireworks · car horn","Soft: whisper · cat purring"],
+    cards:[{...card("Sound, pitch, volume","High pitch or low pitch? Loud or soft?",S1512.pitch.rows.map((r,i)=>sel(`sp${i}`,r.q,r.choices,r.answer,r.icon)),
+      "High pitch: whistle, bird chirping, flute. Low pitch: drum, tuba. Loud: lion’s roar, fireworks, car horn. Soft: whisper, cat purring."),img:"assets/mascot/academy/science.webp"}]});
 })();
