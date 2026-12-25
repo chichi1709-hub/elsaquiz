@@ -1407,4 +1407,56 @@
     remember:["High pitch: whistle · bird chirping · flute","Low pitch: drum · tuba","Loud: lion’s roar · fireworks · car horn","Soft: whisper · cat purring"],
     cards:[{...card("Sound, pitch, volume","High pitch or low pitch? Loud or soft?",S1512.pitch.rows.map((r,i)=>sel(`sp${i}`,r.q,r.choices,r.answer,r.icon)),
       "High pitch: whistle, bird chirping, flute. Low pitch: drum, tuba. Loud: lion’s roar, fireworks, car horn. Soft: whisper, cat purring."),img:"assets/mascot/academy/science.webp"}]});
+
+  // ───────── 123. Big Book "Mystery Vine" (Google Drive, 19 trang — Cathryn Falwell) — LA 24/12 ─────────
+  bonus({id:"bonus-big-book-mystery-vine",urls:["https://drive.google.com/file/d/1d2lojBup7yNLCgR9YAVJpgmcoHoLluwn/view?usp=drive_link"],title:"Mystery Vine (Big Book)",source:"Big Book · Mystery Vine (Cathryn Falwell) · Realistic Fiction",
+    remember:["Realistic fiction stories are made-up stories that have characters, settings, and events that could happen in real life.","BEGINNING: The family plant some seeds. MIDDLE: They see the mystery vine. They take the pumpkins from the vine. END: They make pumpkin pie and bread, and want to plant another vine next spring."],
+    cards:[card("Mystery Vine","Think about the Big Book. How do plants change as they grow?",[
+      ch("weeds","Last spring they planted lots of seeds. They watched them grow and pulled the ___.",["weeds","flowers","carrots"],"weeds","🌱"),
+      ch("crisp","First came lettuce, crisp and ___.",["crunching","soft","sweet"],"crunching","🥬"),
+      ch("peas","Bright green ___, so good for munching.",["peas","beans","grapes"],"peas","🫛"),
+      ch("line","___ all in a line… But what was that young Mystery Vine?",["Radishes","Pumpkins","Apples"],"Radishes","🌶️"),
+      ch("tomato","With sunny days and summer showers, ___ plants made tiny flowers.",["tomato","pumpkin","lettuce"],"tomato","🍅"),
+      ch("beans","They tied the ___ to poles with twine.",["beans","carrots","pumpkins"],"beans","🪢"),
+      ch("pickles","Cucumbers were good for making ___.",["pickles","pies","juice"],"pickles","🥒"),
+      ch("cold","Fall is here. It’s getting ___. The garden now is looking old.",["cold","hot","wet"],"cold","🍂"),
+      ch("round","Surprise! The Mystery Vine is growing pumpkins, round and ___!",["fine","blue","tiny"],"fine","🎃"),
+      multi("eat","Lots of pumpkins! What do they make to eat? Choose 2.",["pumpkin breads","pies","pizza","ice cream"],["pumpkin breads","pies"],"🥧"),
+      ch("lantern","Jack-o’-___! Trick or treat!",["lanterns","boxes","hats"],"lanterns","🏮"),
+      ch("genre","What is the genre of “Mystery Vine”?",["Realistic Fiction","Play","Fantasy"],"Realistic Fiction","📖")
+    ],"Spring: they planted seeds and pulled the weeds. Lettuce and peas came first, then radishes, tomato flowers, beans tied with twine, carrots and cucumbers. The vine grew yellow blossoms. In the fall the Mystery Vine was growing pumpkins — pumpkin breads, pies and jack-o’-lanterns. They roast the seeds, but save some to plant another Mystery Vine.")]});
+
+  // ───────── 124. Video "Time to Plant!" (YouTube pTDPAQoxXRU — Shared Read RWC p.48, lời thoại theo phụ đề) — LA 24/12 ─────────
+  bonus({id:"bonus-video-time-to-plant",urls:["https://www.youtube.com/watch?v=pTDPAQoxXRU"],title:"Time to Plant!",source:"Video · Shared Read · Wonders Grade 1 Unit 3 · Play",
+    remember:["A play has a cast (characters), a narrator and dialogue.","Sun and water made them grow."],
+    cards:[card("Time to Plant!","Watch the play. Choose the answer.",[
+      ch("ask","Beth: “Dad, can we plant a ___?”",["garden","tree","cake"],"garden","🌻"),
+      ch("fine","Dad: “Yes! That will be ___!”",["fine","bad","late"],"fine","👍"),
+      ch("veg","Gramps: “We can plant ___.”",["vegetables","flowers","rocks"],"vegetables","🥕"),
+      ch("dig","“Dad and I will ___.”",["dig","swim","sing"],"dig","⛏️"),
+      ch("green","“I will set in ___ plants.”",["green","pretty","red"],"green","🌿"),
+      ch("water","“And I will get ___.”",["water","seeds","bags"],"water","💧"),
+      ch("rain","Days pass. The sun shines. Rain plinks and ___.",["plunks","sings","stops"],"plunks","🌧️"),
+      ch("buds","“I can spot ___ on the vines.”",["buds","bugs","birds"],"buds","🌱"),
+      ch("pick","The vegetables got big. “We ___ pick them.”",["should","together","water"],"should","🧺"),
+      ch("ripe","Sun and water made them ___.",["ripe","cold","small"],"ripe","🍅"),
+      ch("plan","“Yikes, that’s a lot! We can’t eat them all.” “I think I have a ___.”",["plan","pie","bike"],"plan","💡"),
+      ch("pretty","“This bag is for you.” “They are such ___ vegetables.”",["pretty","green","old"],"pretty","🛍️")
+    ],"Beth asks to plant a garden. Dad says yes; Gramps says they can plant vegetables; Mike says “Let’s do it together.” They dig, drop in seeds, set in green plants and get water. Sun and water made them grow and made them ripe. They picked piles and piles, so they gave bags of vegetables away: “They are such pretty vegetables.”")]});
+
+  // ───────── 125. Video "PLAYS for Kids — Characteristics and Elements" (YouTube DM45oSN-HGc, Smile and Learn) — LA 24/12 ─────────
+  bonus({id:"bonus-video-plays-for-kids",urls:["https://youtu.be/DM45oSN-HGc","https://www.youtube.com/watch?v=DM45oSN-HGc"],title:"Plays for Kids",source:"Video · Smile and Learn · Characteristics and elements of plays",
+    remember:["A play is performed on a stage. It has dialogues between characters that tell a story.","Elements of a play: the stage, the characters, the script and the audience."],
+    cards:[card("Plays for Kids","Watch the video. Choose the answer.",[
+      ch("where","A play is performed on a ___.",["stage","bus","bed"],"stage","🎭"),
+      ch("dialog","A play is made up of ___ between characters that tell a story.",["dialogues","pictures","songs only"],"dialogues","💬"),
+      multi("elements","The most important elements of a play are… Choose 4.",["the stage","the characters","the script","the audience","the bus"],["the stage","the characters","the script","the audience"],"🧩"),
+      ch("stage","The ___ shows where the characters are and what is happening around them.",["stage","script","audience"],"stage","🏛️"),
+      ch("actors","The ___ play the different characters in the play.",["actors","audience","authors"],"actors","🧑‍🎤"),
+      ch("script","The ___ is the text that the actors perform.",["script","stage","ticket"],"script","📜"),
+      multi("parts","A script has… Choose 2.",["lines","stage directions","prices"],["lines","stage directions"],"📝"),
+      ch("aud","The actors put on the play for the ___.",["audience","stage","script"],"audience","👏"),
+      ch("acts","A long play can be split into acts and ___.",["scenes","chapters only","songs"],"scenes","🎬"),
+      multi("types","The most important types of plays have been… Choose 2.",["comedy","tragedy","recipe"],["comedy","tragedy"],"🎭")
+    ],"A play is performed on a stage and is made up of dialogues between characters. Elements: the stage, the characters (played by actors — main and secondary characters), the script (lines and stage directions) and the audience. Plays are split into acts and scenes. Comedy and tragedy are the most important types.")]});
 })();
